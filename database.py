@@ -1,50 +1,166 @@
+"""MongoDB persistence layer for AETOS with deterministic idempotent upserts.
+
+Every ingested document receives a canonical SHA-256 ``doc_id`` derived from
+its normalized source and identifier/title so repeated pipeline runs update
+existing records cleanly without creating duplicates. All timestamps are stored
+as timezone-aware UTC datetimes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import math
 import os
-from pymongo import MongoClient, ASCENDING
-from dotenv import load_dotenv
+import re
+from datetime import datetime, timezone
+from typing import Any
+
 import pandas as pd
-from datetime import datetime
+from dotenv import load_dotenv
+from pymongo import ASCENDING, MongoClient
+
+import config
 
 load_dotenv()
 
-def get_db_connection():
-    mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
-    client = MongoClient(mongo_uri)
-    db = client.aetos_db
-    
+logger = logging.getLogger(__name__)
+
+
+def _normalize_text(value: Any) -> str:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return ""
+    return re.sub(r"\s+", " ", str(value)).strip().casefold()
+
+
+def _canonicalize_url(raw: str) -> str:
+    cleaned = raw.strip().rstrip("/")
+    # Normalize arXiv http/https and version suffixes (e.g. v1, v2) for stable identity
+    cleaned = re.sub(r"^https?://", "https://", cleaned, flags=re.IGNORECASE)
+    if "arxiv.org/abs/" in cleaned.lower():
+        cleaned = re.sub(r"v\d+$", "", cleaned, flags=re.IGNORECASE)
+    return cleaned.casefold()
+
+
+def generate_document_id(record: dict[str, Any]) -> str:
+    """Compute a deterministic SHA-256 hex document ID for idempotent upserts."""
+    source = _normalize_text(record.get("source") or "unknown")
+    raw_identifier = record.get("source_url") or record.get("id") or ""
+
+    if isinstance(raw_identifier, str) and raw_identifier.strip():
+        canonical_key = f"{source}|{_canonicalize_url(raw_identifier)}"
+    else:
+        title = _normalize_text(record.get("title"))
+        published = _normalize_text(record.get("published"))
+        canonical_key = f"{source}|{title}|{published}"
+
+    return hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()
+
+
+def _clean_record_value(value: Any) -> Any:
+    """Convert pandas/numpy scalars and NaT/NaN into clean BSON-safe Python values."""
+    if value is None or value is pd.NaT:
+        return None
+    if isinstance(value, pd.Timestamp):
+        if pd.isna(value):
+            return None
+        dt = value.to_pydatetime()
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    if hasattr(value, "item") and not isinstance(value, (bytes, bytearray, str)):
+        try:
+            return _clean_record_value(value.item())
+        except (TypeError, ValueError):
+            logger.debug("Could not convert %r with .item(); storing as-is.", type(value))
+    if isinstance(value, list):
+        return [_clean_record_value(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _clean_record_value(v) for k, v in value.items()}
+    return value
+
+
+def ensure_indexes(db: Any) -> None:
+    """Create required MongoDB indexes idempotently."""
+    db.documents.create_index([("doc_id", ASCENDING)], unique=True)
     db.documents.create_index([("title", ASCENDING)])
     db.documents.create_index([("technologies", ASCENDING)])
     db.documents.create_index([("published", ASCENDING)])
     db.documents.create_index([("source", ASCENDING)])
-    
+    db.documents.create_index([("updated_at", ASCENDING)])
+
+
+def get_db_connection(mongo_uri: str | None = None, db_name: str | None = None) -> Any:
+    """Connect to MongoDB and ensure indexes exist on the documents collection."""
+    uri = mongo_uri or os.getenv("MONGO_URI", config.MONGO_URI)
+    database_name = db_name or os.getenv("MONGO_DB_NAME", config.MONGO_DB_NAME)
+    client = MongoClient(uri, serverSelectionTimeoutMS=2000)
+    db = client[database_name]
+    try:
+        ensure_indexes(db)
+    except Exception as exc:  # pragma: no cover - surfaced on real DB ops if down
+        logger.warning("Could not verify MongoDB indexes immediately: %s", exc)
     return db
 
-def save_to_db(df: pd.DataFrame) -> int:
-    if df.empty:
-        print("No data to save")
+
+def prepare_document_record(record: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
+    """Normalize a single document record with deterministic SHA-256 ID and UTC timestamp."""
+    timestamp = now or datetime.now(timezone.utc)
+    cleaned: dict[str, Any] = {
+        str(k): _clean_record_value(v)
+        for k, v in record.items()
+        if k not in {"_id", "created_at"}
+    }
+
+    raw_id = cleaned.get("id")
+    is_url = isinstance(raw_id, str) and raw_id.startswith(("http://", "https://"))
+    if is_url and not cleaned.get("source_url"):
+        cleaned["source_url"] = raw_id
+
+    doc_id = generate_document_id(cleaned)
+    cleaned["doc_id"] = doc_id
+    if not cleaned.get("id"):
+        cleaned["id"] = doc_id
+
+    if "authors" in cleaned and isinstance(cleaned["authors"], list):
+        cleaned["authors"] = [str(a).strip() for a in cleaned["authors"] if a is not None and str(a).strip()]
+
+    cleaned["updated_at"] = timestamp
+    return cleaned
+
+
+def save_to_db(df: pd.DataFrame, *, db: Any | None = None) -> int:
+    """Idempotently upsert a DataFrame of analyzed documents into MongoDB.
+
+    Returns the number of newly inserted or modified documents.
+    """
+    if df is None or df.empty:
+        logger.info("No data to save.")
         return 0
-    
+
     try:
-        db = get_db_connection()
-        records = df.to_dict('records')
-        
-        for record in records:
-            record['updated_at'] = datetime.utcnow()
-            if 'authors' in record and isinstance(record['authors'], list):
-                record['authors'] = [str(a) for a in record['authors']]
-        
-        inserted_count = 0
-        for record in records:
-            result = db.documents.update_one(
-                {'id': record['id']},
-                {'$set': record},
-                upsert=True
+        target_db = db if db is not None else get_db_connection()
+        now = datetime.now(timezone.utc)
+        records = df.to_dict("records")
+
+        affected_count = 0
+        for raw_record in records:
+            prepared = prepare_document_record(raw_record, now=now)
+            doc_id = prepared["doc_id"]
+            result = target_db.documents.update_one(
+                {"doc_id": doc_id},
+                {
+                    "$set": prepared,
+                    "$setOnInsert": {"created_at": now},
+                },
+                upsert=True,
             )
-            if result.upserted_id or result.modified_count > 0:
-                inserted_count += 1
-        
-        print(f"Successfully saved/updated {inserted_count} documents to database")
-        return inserted_count
-        
-    except Exception as e:
-        print(f"Error saving to database: {e}")
+            if getattr(result, "upserted_id", None) is not None or getattr(result, "modified_count", 0) > 0:
+                affected_count += 1
+
+        logger.info("Upserted/updated %s documents in database.", affected_count)
+        return affected_count
+
+    except Exception as exc:
+        logger.error("Error saving to database: %s", exc)
         return 0

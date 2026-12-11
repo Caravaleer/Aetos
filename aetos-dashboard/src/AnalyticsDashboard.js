@@ -11,6 +11,7 @@ import {
   Legend,
   Filler,
 } from 'chart.js';
+import { apiFetch, extractErrorMessage } from './apiClient';
 
 ChartJS.register(
   CategoryScale,
@@ -30,128 +31,264 @@ const chartOptions = {
     legend: {
       position: 'top',
       labels: {
-        color: '#e0e0e0'
-      }
+        color: '#e0e0e0',
+      },
     },
   },
   scales: {
     x: {
       ticks: { color: '#e0e0e0' },
-      grid: { color: 'rgba(255, 255, 255, 0.1)' }
+      grid: { color: 'rgba(255, 255, 255, 0.1)' },
     },
     y: {
       ticks: { color: '#e0e0e0' },
-      grid: { color: 'rgba(255, 255, 255, 0.1)' }
-    }
-  }
+      grid: { color: 'rgba(255, 255, 255, 0.1)' },
+    },
+  },
+};
+
+const SourceBadge = ({ kind }) => (
+  <span className={`source-badge source-badge-${kind}`}>
+    {kind === 'deterministic' ? 'Computed' : 'Model-generated'}
+  </span>
+);
+
+const SignalSources = ({ sources }) => {
+  if (!Array.isArray(sources) || sources.length === 0) return null;
+  return (
+    <span className="signal-sources">
+      {sources.map((src) => {
+        const label = `[${src.ref}]`;
+        const title = src.title || 'Source document';
+        return src.source_url && String(src.source_url).startsWith('http') ? (
+          <a
+            key={`src-${src.ref}`}
+            href={src.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={title}
+          >
+            {label}
+          </a>
+        ) : (
+          <span key={`src-${src.ref}`} title={title}>
+            {label}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
+const SynthesisCard = ({ synthesis }) => {
+  if (!synthesis) return null;
+  const ok = synthesis.status === 'ok' && synthesis.overall_summary;
+  const removedCount =
+    (synthesis.unverified_signals || []).length + (synthesis.unverified_key_players || []).length;
+  const groundingPct = Math.round((synthesis.grounding_score || 0) * 100);
+
+  return (
+    <div className="card">
+      <h3>
+        Topic Synthesis <SourceBadge kind="model" />
+      </h3>
+      {ok ? (
+        <div>
+          <p className="provenance-note">
+            Written by {synthesis.model || 'the model'} from the newest stored abstracts.
+            Grounding: {groundingPct}% of checks passed ({synthesis.guardrail_status});{' '}
+            {removedCount} unsupported item(s) removed.
+          </p>
+          <p>{synthesis.overall_summary}</p>
+          <h5>Emerging signals (each cites its sources)</h5>
+          <ul>
+            {(synthesis.emerging_signals || []).map((item, i) => (
+              <li key={`sig-${i}`}>
+                {item.signal} <SignalSources sources={item.sources} />
+              </li>
+            ))}
+          </ul>
+          <h5>Organizations named in the sources</h5>
+          <ul>
+            {(synthesis.key_players || []).map((player, i) => (
+              <li key={`player-${i}`}>{player}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p>
+          Synthesis {synthesis.status === 'unavailable' ? 'is not configured' : 'failed'}
+          {synthesis.error ? `: ${synthesis.error}` : '.'} The computed charts are unaffected.
+        </p>
+      )}
+    </div>
+  );
 };
 
 const AnalyticsDashboard = ({ topic }) => {
-  const [analyticsData, setAnalyticsData] = useState(null);
+  const [payload, setPayload] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!topic) return;
+    if (!topic) return undefined;
+
+    let cancelled = false;
 
     const fetchAnalytics = async () => {
       setLoading(true);
+      setErrorMessage('');
       try {
-        const response = await fetch(`http://127.0.0.1:5000/api/analytics/synthesis/${encodeURIComponent(topic)}`);
-        if (response.ok) {
-          const data = await response.json();
-          setAnalyticsData(data);
+        const response = await apiFetch(
+          `/api/analytics/synthesis/${encodeURIComponent(topic)}`
+        );
+        const data = await response.json().catch(() => null);
+        if (!cancelled) {
+          if (response.ok && data) {
+            setPayload(data);
+          } else {
+            setErrorMessage(extractErrorMessage(data, 'Unable to load analytics data.'));
+          }
         }
       } catch (error) {
-        console.error("Failed to fetch analytics data:", error);
+        if (!cancelled) {
+          setErrorMessage('Failed to load analytics data from the API.');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchAnalytics();
+    return () => {
+      cancelled = true;
+    };
   }, [topic]);
 
-  if (!topic || loading || !analyticsData) {
+  if (!topic) {
     return null;
   }
 
-  // --- Process data for charts ---
+  if (loading) {
+    return (
+      <div className="analytics-container">
+        <p>Loading analytics for &ldquo;{topic}&rdquo;...</p>
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="analytics-container">
+        <h2>Analytics for &ldquo;{topic}&rdquo;</h2>
+        <p className="analytics-error">{errorMessage}</p>
+      </div>
+    );
+  }
+
+  if (!payload || !payload.analytics) {
+    return null;
+  }
+
+  const analytics = payload.analytics;
+  const notes = analytics.notes || {};
+  const sCurvePoints = Array.isArray(analytics.s_curve) ? analytics.s_curve : [];
+  const trlData = analytics.trl_progression || { history: [], forecast: [] };
+  const convergencePairs = Array.isArray(analytics.convergence) ? analytics.convergence : [];
+  const history = Array.isArray(trlData.history) ? trlData.history : [];
+  const forecast = Array.isArray(trlData.forecast) ? trlData.forecast : [];
+
   const sCurveChartData = {
-    labels: analyticsData.mock_s_curve?.map(d => d.year) || [],
-    datasets: [{
-      label: 'Cumulative Publications (S-Curve)',
-      data: analyticsData.mock_s_curve?.map(d => d.cumulative_count) || [],
-      borderColor: '#4a9eff',
-      backgroundColor: 'rgba(74, 158, 255, 0.2)',
-      fill: true,
-      tension: 0.4
-    }]
+    labels: sCurvePoints.map((d) => d.year),
+    datasets: [
+      {
+        label: 'Cumulative documents',
+        data: sCurvePoints.map((d) => d.cumulative_count),
+        borderColor: '#4a9eff',
+        backgroundColor: 'rgba(74, 158, 255, 0.2)',
+        fill: true,
+        tension: 0.35,
+      },
+    ],
   };
 
   const trlProgressionData = {
-    labels: [
-      ...(analyticsData.mock_trl_progression?.history.map(d => d.year) || []),
-      ...(analyticsData.mock_trl_progression?.forecast.map(d => d.year) || [])
-    ],
+    labels: [...history.map((d) => d.year), ...forecast.map((d) => d.year)],
     datasets: [
       {
-        label: 'Historical Avg. TRL',
-        data: analyticsData.mock_trl_progression?.history.map(d => d.avg_trl) || [],
+        label: 'Mean TRL per year',
+        data: history.map((d) => d.avg_trl),
         borderColor: '#198754',
         fill: false,
-        tension: 0.1
+        tension: 0.15,
       },
       {
-        label: 'Forecasted Avg. TRL',
-        data: [
-          // Add nulls to create a gap for the historical data
-          ...(analyticsData.mock_trl_progression?.history.map(() => null) || []),
-          ...(analyticsData.mock_trl_progression?.forecast.map(d => d.avg_trl) || [])
-        ],
+        label: 'Linear trend (clamped to 1-9)',
+        data: [...history.map(() => null), ...forecast.map((d) => d.avg_trl)],
         borderColor: '#ffc107',
         borderDash: [5, 5],
         fill: false,
-        tension: 0.1
-      }
-    ]
+        tension: 0.15,
+      },
+    ],
   };
 
   return (
     <div className="analytics-container">
-      <h2>Analytics Dashboard for "{topic}"</h2>
+      <h2>Analytics for &ldquo;{topic}&rdquo;</h2>
+      <div className="provenance-strip">
+        <span className="provenance-pill">Documents: {payload.document_count}</span>
+        <span className="provenance-pill">Charts: computed from stored documents</span>
+      </div>
+
       <div className="grid">
+        <SynthesisCard synthesis={payload.synthesis} />
+
         <div className="card">
-          <h3>Signal Analysis</h3>
-          {analyticsData && !analyticsData.error ? (
-            <div>
-              <p><strong>Summary:</strong> {analyticsData.overall_summary}</p>
-              <h5>Emerging Signals:</h5>
-              <ul>{analyticsData.emerging_signals?.map((signal, i) => <li key={i}>{signal}</li>)}</ul>
-              <h5>Key Players:</h5>
-              <ul>{analyticsData.key_players?.map((player, i) => <li key={i}>{player}</li>)}</ul>
-            </div>
-          ) : <p>Not enough data for synthesis.</p>}
-        </div>
-        <div className="card">
-          <h3>Technology Convergence</h3>
-          {analyticsData.convergence && analyticsData.convergence.length > 0 ? (
+          <h3>
+            Technology Co-occurrence <SourceBadge kind="deterministic" />
+          </h3>
+          <p className="provenance-note">{notes.convergence}</p>
+          {convergencePairs.length > 0 ? (
             <ul>
-              {analyticsData.convergence.map((item, i) => (
-                <li key={i}>{item.tech_1} &harr; {item.tech_2} (Strength: {item.strength})</li>
+              {convergencePairs.map((item, i) => (
+                <li key={`conv-${i}`}>
+                  {item.tech_1} &harr; {item.tech_2} ({item.strength} documents)
+                </li>
               ))}
             </ul>
-          ) : <p>Not enough data for convergence analysis.</p>}
+          ) : (
+            <p>Not enough co-occurring technologies.</p>
+          )}
         </div>
+
         <div className="card chart-card">
-          <h3>S-Curve (Adoption Rate)</h3>
+          <h3>
+            Publication S-Curve <SourceBadge kind="deterministic" />
+          </h3>
+          <p className="provenance-note">{notes.s_curve}</p>
           <div className="chart-wrapper">
-            {analyticsData.mock_s_curve ? <Line options={chartOptions} data={sCurveChartData} /> : <p>No S-Curve data generated.</p>}
+            {sCurvePoints.length > 0 ? (
+              <Line options={chartOptions} data={sCurveChartData} />
+            ) : (
+              <p>No dated documents available.</p>
+            )}
           </div>
         </div>
+
         <div className="card chart-card">
-          <h3>TRL Progression & Forecast</h3>
+          <h3>
+            TRL Progression <SourceBadge kind="deterministic" />
+          </h3>
+          <p className="provenance-note">{notes.trl_progression}</p>
           <div className="chart-wrapper">
-            {analyticsData.mock_trl_progression ? <Line options={chartOptions} data={trlProgressionData} /> : <p>No TRL data generated.</p>}
+            {history.length > 0 ? (
+              <Line options={chartOptions} data={trlProgressionData} />
+            ) : (
+              <p>Not enough TRL records to compute progression.</p>
+            )}
           </div>
         </div>
       </div>

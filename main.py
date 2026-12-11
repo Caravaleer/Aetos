@@ -1,77 +1,93 @@
-# main.py hehehehe
+"""Command-line batch run: fetch, analyze and store documents for one topic.
+
+Runs without Celery or the API. Uses up to four threads; the Gemini rate
+limiter in ``intelligence`` is shared between them.
 """
-Run a one-off pipeline locally (non-Celery) that fetches documents, runs
-analysis concurrently (limited threads) and saves results to DB. Useful
-for building initial historical DB.
-"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import logging
 
 import pandas as pd
-import concurrent.futures
 from tqdm import tqdm
+
+import config
+from auth import validate_and_sanitize_topic
+from database import save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
-from database import save_to_db
 from intelligence import get_gemini_analysis
+from safeguards import RetryBudget
 
-def analyze_document(row_tuple):
-    """Helper for ThreadPoolExecutor - expects (index, Series) tuple."""
+logger = logging.getLogger(__name__)
+
+
+def analyze_document(row_tuple, budget: RetryBudget | None = None):
+    """Analyze a single DataFrame row inside a ThreadPoolExecutor."""
     _, row = row_tuple
     try:
-        if len(row['summary'].split()) < 25:
+        summary = str(row.get("summary") or "")
+        if len(summary.split()) < 25:
             return {**row.to_dict(), "TRL": 0, "strategic_summary": "Skipped: Abstract too short."}
-        insights = get_gemini_analysis(row['summary'])
+        insights = get_gemini_analysis(summary, budget=budget)
         merged = row.to_dict()
         if isinstance(insights, dict):
             merged.update(insights)
         return merged
-    except Exception as e:
-        print(f"Error analyzing document: {e}")
+    except Exception as exc:
+        logger.warning("Error analyzing document: %s", exc)
         return {**row.to_dict(), "TRL": 0}
 
-def run_pipeline(topic: str, num_documents: int = 20):  # Increased default
-    print(f"--- Starting AETOS Batch Intelligence Run for topic: '{topic}' ---")
 
-    max_per_source = max(1, num_documents//2)
+def run_pipeline(topic: str, num_documents: int = 20) -> int:
+    """Run one-off local ingestion, safeguarded LLM analysis, and MongoDB persistence."""
+    clean_topic, _ = validate_and_sanitize_topic(topic)
+    logger.info("Starting AETOS batch run for topic='%s' (num_documents=%s)", clean_topic, num_documents)
 
-    print(f"Fetching up to {max_per_source} documents each from arXiv and Patents...")
-    arxiv_df = fetch_arxiv_data(topic, max_results=max_per_source)
-    patents_df = fetch_patent_data(topic, max_results=max_per_source)
+    max_per_source = max(1, num_documents // 2)
+    arxiv_df = fetch_arxiv_data(clean_topic, max_results=max_per_source)
+    patents_df = fetch_patent_data(clean_topic, max_results=max_per_source)
 
-    if arxiv_df is None:
-        arxiv_df = pd.DataFrame()
-    if patents_df is None:
-        patents_df = pd.DataFrame()
+    frames = [df for df in (arxiv_df, patents_df) if isinstance(df, pd.DataFrame) and not df.empty]
+    if not frames:
+        logger.info("No documents fetched. Exiting.")
+        return 0
 
-    combined_df = pd.concat([arxiv_df, patents_df], ignore_index=True, sort=False)
+    combined_df = pd.concat(frames, ignore_index=True, sort=False)
+    combined_df["published"] = pd.to_datetime(combined_df["published"], errors="coerce", utc=True)
 
-    # Parse published dates for sorting/filtering
-    combined_df['published'] = pd.to_datetime(combined_df['published'], errors='coerce')
-
-    MIN_SUMMARY_LENGTH = 150
-    original_count = len(combined_df)
-    combined_df = combined_df.dropna(subset=['summary'])
-    combined_df = combined_df[combined_df['summary'].str.len() >= MIN_SUMMARY_LENGTH]
-    print(f"Filtered {original_count} docs down to {len(combined_df)} high-quality candidates for analysis.")
+    min_summary_length = 150
+    combined_df = combined_df.dropna(subset=["summary"])
+    combined_df = combined_df[combined_df["summary"].astype(str).str.len() >= min_summary_length]
 
     if combined_df.empty:
-        print("No high-quality documents found. Exiting.")
-        return
+        logger.info("No high-quality documents found. Exiting.")
+        return 0
 
-    # Concurrency: keep a small thread pool to avoid overwhelming the LLM or system
-    all_insights = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-        results_iterator = executor.map(analyze_document, combined_df.iterrows())
+    budget = RetryBudget(config.AETOS_JOB_RETRY_BUDGET)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        results_iterator = executor.map(
+            lambda row_tuple: analyze_document(row_tuple, budget), combined_df.iterrows()
+        )
         all_insights = list(tqdm(results_iterator, total=len(combined_df), desc="Analyzing Documents"))
 
-    if all_insights:
-        processed_df = pd.DataFrame(all_insights)
-        processed_df = processed_df[processed_df.get('TRL', 0) != 0]
-        if not processed_df.empty:
-            print(f"Saving {len(processed_df)} successfully analyzed documents to the database.")
-            save_to_db(processed_df)
+    processed_df = pd.DataFrame(all_insights)
+    if "TRL" in processed_df.columns:
+        processed_df = processed_df[processed_df["TRL"] != 0]
 
-    print("--- AETOS Batch Run Finished ---")
+    if processed_df.empty:
+        return 0
+
+    return save_to_db(processed_df)
+
 
 if __name__ == "__main__":
-    topic_of_interest = "quantum cryptography"
-    run_pipeline(topic=topic_of_interest, num_documents=10)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    parser = argparse.ArgumentParser(description="Run AETOS batch intelligence pipeline.")
+    parser.add_argument("--topic", default="quantum cryptography", help="Technology topic to analyze.")
+    parser.add_argument("--num-documents", type=int, default=10, help="Target document count across sources.")
+    args = parser.parse_args()
+    saved = run_pipeline(topic=args.topic, num_documents=args.num_documents)
+    print(f"AETOS batch run complete. Saved/updated {saved} documents.")

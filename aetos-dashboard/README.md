@@ -1,70 +1,38 @@
-# Getting Started with Create React App
+# AETOS dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React front end for the AETOS API (Create React App, Chart.js).
 
-## Available Scripts
+What it does:
 
-In the project directory, you can run:
+- **Analyze Topic** sends `POST /api/analyze/<topic>`. On `202` it polls the returned
+  `status_url` every 2 s until the job reaches `SUCCESS` or `FAILURE`; on `200`
+  (`SYNC_FALLBACK=true` on the server) it uses the inline result.
+- **View Stored** reads existing documents and analytics without starting a job. This is
+  all the read-only demo token can do.
+- The documents table shows each record's model-assigned TRL, summary, technologies and
+  relationships, with its grounding status and score.
+- The analytics section labels each card **Computed** (S-curve, TRL progression,
+  co-occurrence, all from `analytics.py`) or **Model-generated** (topic synthesis). Synthesis
+  signals link to the source documents they cite.
 
-### `npm start`
+## Configuration
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Read at build/start time:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Variable | Default | Purpose |
+|---|---|---|
+| `REACT_APP_API_BASE_URL` | `http://127.0.0.1:5000` | API origin. Must be listed in the server's `ALLOWED_ORIGINS`. |
+| `REACT_APP_DEMO_TOKEN` | empty | Read-only token sent when no JWT is stored. Must match the server's `AETOS_DEMO_TOKEN`. Never put the full API key here: it would be embedded in the bundle. |
 
-### `npm test`
+To run analyses, enter the server's `AETOS_API_KEY` in the API key field. The dashboard
+exchanges it for a JWT via `POST /api/auth/token` and keeps the JWT in `sessionStorage`; the
+key itself is not stored.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Scripts
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm install
+REACT_APP_DEMO_TOKEN=local-demo-readonly npm start   # http://localhost:3000
+npm test -- --watchAll=false
+npm run build                                        # output in build/
+```
