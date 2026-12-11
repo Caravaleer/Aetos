@@ -1,0 +1,202 @@
+# AETOS architecture
+
+This document describes how AETOS is put together, why the boundaries sit where they do,
+and what the current design does not handle.
+
+## 1. Problem and constraints
+
+AETOS turns a topic string into a set of analyzed documents and a few summary views. Two
+properties drive the design:
+
+1. **Most of the per-document data comes from an LLM.** TRL, summary, technologies and
+   relationships are Gemini output. The system can bound and check that output but cannot
+   make it correct.
+2. **Analysis is slow.** A run fetches up to 100 documents and makes one Gemini call per
+   document, subject to rate limits. It does not fit inside an HTTP request.
+
+The earlier version had problems that follow directly from ignoring these: the topic
+synthesis prompt asked Gemini to invent `mock_s_curve` and `mock_trl_progression` arrays
+that were drawn as if they were data; `POST /api/analyze` ran the whole pipeline in the
+request thread with `time.sleep(4.1)` per paper and `time.sleep(60)` on errors; raw topics
+went into MongoDB `$regex`; there was no auth and CORS allowed any origin.
+
+## 2. Components
+
+```text
+ Dashboard (React)                         CLI (main.py)
+      |  X-API-Key / Bearer                     |
+      v                                         v
+ +-----------+   enqueue    +-------+    +---------------------------+
+ | Flask API | -----------> | Redis | -> | Celery worker (worker.py) |
+ |  api.py   |              +-------+    |   ingest -> extract ->    |
+ |  auth.py  | <-- status --------------+|   ground -> upsert        |
+ +-----------+                           +---------------------------+
+      |  read                                    |  upsert by doc_id
+      v                                          v
+ +---------------------------------------------------------------+
+ |                      MongoDB  documents                       |
+ +---------------------------------------------------------------+
+      |
+      v
+ analytics.py (pandas / scikit-learn / NetworkX), computed per request
+```
+
+| Module | Responsibility |
+|---|---|
+| `api.py` | App factory, routes, error handlers, CORS, request IDs |
+| `auth.py` | Credential checks, scopes, topic and job-id validation, error envelope |
+| `worker.py` | Celery task, dispatch (async or `SYNC_FALLBACK`), job status |
+| `ingest.py`, `ingest_patents.py` | Source connectors (arXiv Atom API; Google Patents via Selenium) |
+| `intelligence.py` | Gemini prompts and calls |
+| `safeguards.py` | Sanitization, schemas, grounding, backoff, rate limiter, retry budget |
+| `analytics.py` | Deterministic aggregations over stored documents |
+| `database.py` | Idempotent upserts and indexes |
+
+The API process never calls Gemini during analysis. It calls Gemini in one place: the
+optional synthesis on `GET /api/analytics/synthesis/<topic>`, which can be skipped with
+`?include_synthesis=false`.
+
+## 3. Model output vs computed output
+
+| Field | Source | Notes |
+|---|---|---|
+| `TRL`, `TRL_justification`, `strategic_summary` | Gemini | TRL is schema-checked to an integer in 1..9 |
+| `technologies`, `key_relationships`, `country`, `provider_company` | Gemini | Kept only if found in the abstract |
+| `grounding_score`, `guardrail_status`, `provenance` | `safeguards.evaluate_grounding` | Deterministic |
+| `analytics.s_curve` | `calculate_s_curve` | Count of stored documents per publication year |
+| `analytics.trl_progression` | `calculate_trl_progression` | Yearly mean of model-assigned TRLs and a least-squares line, clamped to 1..9 |
+| `analytics.convergence` | `find_technology_convergence` | Per-document technology pairs, deduplicated case-insensitively, weighted by document count |
+| `synthesis.*` | Gemini | Signals must cite sources; see 4.3 |
+
+`trl_progression` deserves a caveat that the API states in `analytics.notes`: the
+aggregation is deterministic, but its inputs are model judgements. A rising line means the
+model scored newer abstracts higher, not that maturity was measured. The S-curve, likewise,
+counts what AETOS fetched (at most `num_documents` per run, newest first), not the field's
+total output, so it is an index of collection activity as much as of adoption.
+
+## 4. Safeguards for model output
+
+Applied in order to every Gemini call (`safeguards.py`).
+
+### 4.1 Input sanitization
+
+Control and zero-width characters are removed, and known instruction-override phrasings
+("ignore previous instructions", "system:", "set TRL to") are replaced and recorded in
+`provenance.injection_patterns`. The abstract is placed inside `<abstract>` tags with an
+instruction to treat it as data. Pattern matching only catches known phrasings; the
+grounding step is what limits damage from anything it misses, because injected content
+cannot introduce entities that are not in the source text.
+
+### 4.2 Schema validation
+
+`DocumentAnalysisSchema` and `TopicSynthesisSchema` (Pydantic v2) reject: TRL outside 1..9,
+booleans, non-integral floats and non-numeric strings for TRL; empty justifications and
+summaries; malformed relationship triples. Lists are trimmed, deduplicated case-insensitively
+and capped. A validation failure counts as a failed attempt and is retried, because a second
+sample often parses.
+
+### 4.3 Grounding
+
+`evaluate_grounding` normalizes the source text (lowercase, punctuation to spaces) and checks:
+
+- **Entities** (`technologies`, `key_players`, `provider_company`, `country`): exact
+  normalized phrase match, or for multi-word names at least 60% of significant tokens
+  present (simple plural handling). Single-word names must match exactly.
+- **Relationships**: both subject and object must pass the entity check.
+- **Emerging signals** (synthesis only): abstracts are numbered `[1]..[n]` in the prompt and
+  each signal must list the numbers it relies on. A signal is kept only if it cites at least
+  one existing source and at least 40% of its significant tokens appear in the cited
+  abstracts. The API resolves citation numbers to `doc_id`, title and URL.
+
+Failing items are removed from the primary fields and listed under `unverified_*`.
+`grounding_score` is passed checks / total checks. `guardrail_status` is `verified`
+(>= 0.75 and no injection pattern seen), `partial` (>= 0.4) or `flagged`.
+
+This is lexical matching. It catches invented organizations and technologies and citations
+to the wrong abstract; it does not catch a correct entity used in a false claim, and it will
+reject legitimate paraphrases or acronyms that the abstract spells out differently.
+
+### 4.4 Retries and rate limits
+
+- `retry_with_backoff`: up to `AETOS_MAX_RETRIES` attempts with full-jitter backoff,
+  `sleep = uniform(0, min(max_delay, base * 2^attempt))`. `NonRetryableError` (missing API
+  key or SDK) is raised immediately.
+- `RateLimiter`: a token bucket shared by all threads in a process, set by
+  `AETOS_LLM_REQUESTS_PER_MINUTE`. It replaces the fixed per-document sleep; a call waits
+  only as long as needed to stay under the rate.
+- `RetryBudget`: one per job (`AETOS_JOB_RETRY_BUDGET`). Without it, a job over N
+  documents can make 3N calls against an upstream that is down. When the budget is spent,
+  remaining documents get a single attempt each.
+
+The limiter is per process. Two Celery worker processes each get the full rate; a shared
+limit would need Redis-backed counters.
+
+## 5. API security
+
+- **Topic input**: 1-100 characters, letters, digits, spaces and `- _ . +`, enforced before
+  any query. The value is also `re.escape`d before it is used in `$regex`. The allowlist
+  removes regex syntax that enables catastrophic backtracking (`(a+)+$`) and the escape
+  guarantees literal matching even for allowed characters (`.` and `+`).
+- **Authentication**: `X-API-Key` compared with `hmac.compare_digest`; HS256 JWTs with
+  required `sub`, `exp`, `iat`, `iss`; an optional read-only demo token. Unset secrets
+  disable the corresponding mechanism instead of falling back to a default value.
+- **Scopes**: `read:documents`, `read:analytics`, `write:analyze`. The demo token has the
+  two read scopes, so an evaluator can browse but cannot spend Gemini quota.
+- **CORS**: explicit `ALLOWED_ORIGINS`; `*` is rejected at startup.
+- **Responses**: `X-Request-Id` on every response (client value accepted if well-formed),
+  `nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`, and one error envelope:
+  `{"error": {type, code, message, param, request_id}}`.
+
+There is no per-client rate limiting on the API itself and no key rotation; both would be
+needed before exposing it beyond a trusted network.
+
+## 6. Jobs
+
+`POST /api/analyze/<topic>` validates input, then:
+
+- default: checks Redis reachability (250-500 ms TCP probe), enqueues
+  `run_analysis_pipeline_task`, and returns `202` with `job_id`, `status_url` and a
+  `Location` header. If Redis is unreachable it returns `503 job_queue_unavailable` rather
+  than silently running a multi-minute job in the request.
+- `SYNC_FALLBACK=true`: runs the pipeline inline and returns `200` with the result. Job
+  records go to a bounded in-process dict so `GET /api/jobs/<id>` still works; with more
+  than one server process this lookup can miss.
+
+`GET /api/jobs/<id>` returns Celery state. Celery reports unknown IDs as `PENDING`, so a
+mistyped ID looks like a queued job; fixing that requires a job table.
+
+The pipeline result reports `fetched`, `candidates`, `analyzed`, `failed`, `last_error`,
+`saved`, `avg_grounding_score` and `retries_remaining`, so a run that saved nothing because
+Gemini was unreachable is distinguishable from one that found nothing.
+
+## 7. Storage
+
+`doc_id` is `sha256(source | canonical URL)` with `http`/`https` normalized and arXiv
+version suffixes removed, so `v1` and `v2` of a paper update one record. Without a URL it
+falls back to `source | title | published`. Upserts use `$set` for content and
+`$setOnInsert` for `created_at`; a unique index on `doc_id` enforces one record per
+document. Timestamps are timezone-aware UTC.
+
+## 8. Testing
+
+`pytest` runs with no network, Gemini key, MongoDB or Redis:
+
+- MongoDB is `mongomock`, injected via `create_app(db=...)` and `save_to_db(db=...)`.
+- Gemini is a fake model object passed to `intelligence` functions.
+- Celery dispatch and `AsyncResult` are monkeypatched; the broker URL points at a closed port.
+- The rate limiter and backoff take injectable clocks and sleep functions.
+
+`tests/test_safeguards.py` covers sanitization, schema bounds, grounding (including
+citation checks), backoff bounds, the rate limiter and the retry budget.
+`tests/test_analytics.py` covers the three analytics functions. `tests/test_api_security.py`
+covers topic validation, regex escaping against real query behaviour, auth and scopes, CORS,
+job dispatch in each mode, and the analytics response shape.
+
+## 9. Known limitations
+
+- `google-generativeai` is deprecated upstream; moving to `google-genai` is pending.
+- Grounding is lexical (section 4.3).
+- Rate limiting is per process (section 4.4).
+- Google Patents scraping depends on page markup and a local Chrome; it is disabled in the
+  Docker image.
+- `engine.py` and `index.html` are unused prototype files.

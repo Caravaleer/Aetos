@@ -1,92 +1,157 @@
-# analytics.py
-import pandas as pd
-import numpy as np
-import networkx as nx
+"""Deterministic technology analytics engine for AETOS.
+
+Computes adoption S-curves, NetworkX technology co-occurrence convergence,
+and scikit-learn TRL linear-regression forecasts directly from ingested
+documents — eliminating LLM hallucination in quantitative charts.
+"""
+
+from __future__ import annotations
+
 from itertools import combinations
+from typing import Any
+
+import networkx as nx
+import numpy as np
+import pandas as pd
 from sklearn.linear_model import LinearRegression
 
-def calculate_s_curve(df: pd.DataFrame) -> list:
-    """Calculates the S-curve data from a dataframe of documents."""
-    df['published_date'] = pd.to_datetime(df['published'], errors='coerce')
-    df.dropna(subset=['published_date'], inplace=True)
-    if df.empty:
+
+def _extract_published_value(value: Any) -> Any:
+    """Handle ISO strings, datetimes, and serialized MongoDB {'$date': ...} dicts."""
+    if isinstance(value, dict) and "$date" in value:
+        return value["$date"]
+    return value
+
+
+def _prepare_published_dates(df: pd.DataFrame) -> pd.Series:
+    if "published" not in df.columns:
+        return pd.Series(dtype="datetime64[ns]", index=df.index)
+    raw = df["published"].map(_extract_published_value)
+    parsed = pd.to_datetime(raw, errors="coerce", utc=True)
+    return parsed
+
+
+def calculate_s_curve(df: pd.DataFrame) -> list[dict[str, int]]:
+    """Calculate yearly and cumulative publication counts (S-curve adoption)."""
+    if df is None or df.empty or "published" not in df.columns:
         return []
 
-    df['year'] = df['published_date'].dt.year
-    yearly_counts = df['year'].value_counts().sort_index()
+    work = df.copy()
+    work["published_date"] = _prepare_published_dates(work)
+    work = work.dropna(subset=["published_date"])
+    if work.empty:
+        return []
+
+    work["year"] = work["published_date"].dt.year
+    yearly_counts = work["year"].value_counts().sort_index()
     cumulative_counts = yearly_counts.cumsum()
-    
-    s_curve_data = []
+
+    s_curve_data: list[dict[str, int]] = []
     for year, count in yearly_counts.items():
-        s_curve_data.append({
-            'year': int(year),
-            'count': int(count),
-            'cumulative_count': int(cumulative_counts.loc[year])
-        })
+        s_curve_data.append(
+            {
+                "year": int(year),
+                "count": int(count),
+                "cumulative_count": int(cumulative_counts.loc[year]),
+            }
+        )
     return s_curve_data
 
-def find_technology_convergence(df: pd.DataFrame, top_n: int = 10) -> list:
-    """Analyzes technology co-occurrence to find technology convergence."""
-    # Ensure technologies column exists and contains lists
-    if 'technologies' not in df.columns:
-        return []
-    
-    df_tech = df.dropna(subset=['technologies'])
-    
-    G = nx.Graph()
-    
-    for tech_list in df_tech['technologies']:
-        if isinstance(tech_list, list) and len(tech_list) > 1:
-            for tech1, tech2 in combinations(sorted(tech_list), 2):
-                if G.has_edge(tech1, tech2):
-                    G[tech1][tech2]['weight'] += 1
-                else:
-                    G.add_edge(tech1, tech2, weight=1)
 
-    if not G.edges(data=True):
+def find_technology_convergence(df: pd.DataFrame, top_n: int = 10) -> list[dict[str, Any]]:
+    """Analyze technology co-occurrence using NetworkX to surface convergence pairs."""
+    if df is None or df.empty or "technologies" not in df.columns or top_n <= 0:
         return []
 
-    sorted_edges = sorted(G.edges(data=True), key=lambda x: x[2]['weight'], reverse=True)
-    
-    top_convergences = [
-        {"tech_1": edge[0], "tech_2": edge[1], "strength": edge[2]['weight']}
+    graph = nx.Graph()
+
+    for tech_list in df["technologies"].dropna():
+        if not isinstance(tech_list, (list, tuple, set)):
+            continue
+        # Deduplicate case-insensitively within a single document to prevent self-loops
+        seen: dict[str, str] = {}
+        for item in tech_list:
+            if not isinstance(item, str):
+                continue
+            cleaned = " ".join(item.split()).strip()
+            if cleaned and cleaned.casefold() not in seen:
+                seen[cleaned.casefold()] = cleaned
+
+        unique_techs = sorted(seen.values(), key=str.casefold)
+        if len(unique_techs) < 2:
+            continue
+
+        for tech1, tech2 in combinations(unique_techs, 2):
+            if graph.has_edge(tech1, tech2):
+                graph[tech1][tech2]["weight"] += 1
+            else:
+                graph.add_edge(tech1, tech2, weight=1)
+
+    if not graph.edges(data=True):
+        return []
+
+    sorted_edges = sorted(
+        graph.edges(data=True),
+        key=lambda edge: (-int(edge[2]["weight"]), edge[0].casefold(), edge[1].casefold()),
+    )
+
+    return [
+        {
+            "tech_1": str(edge[0]),
+            "tech_2": str(edge[1]),
+            "strength": int(edge[2]["weight"]),
+        }
         for edge in sorted_edges[:top_n]
     ]
-    
-    return top_convergences
 
-def calculate_trl_progression(df: pd.DataFrame) -> dict:
-    """Calculates historical TRL progression and provides a simple forecast."""
-    df['published_date'] = pd.to_datetime(df['published'], errors='coerce')
-    df.dropna(subset=['published_date', 'TRL'], inplace=True)
-    df = df[df['TRL'] > 0]
-    if df.empty or len(df) < 2:
+
+def calculate_trl_progression(
+    df: pd.DataFrame, forecast_years: int = 3
+) -> dict[str, list[dict[str, Any]]]:
+    """Calculate historical yearly average TRL and linear-regression forecast.
+
+    Forecast values are strictly clamped to valid TRL bounds [1.0, 9.0].
+    """
+    if (
+        df is None
+        or df.empty
+        or "published" not in df.columns
+        or "TRL" not in df.columns
+    ):
         return {"history": [], "forecast": []}
 
-    df['year'] = df['published_date'].dt.year
-    
-    # Calculate historical average TRL per year
-    yearly_trl = df.groupby('year')['TRL'].mean().round(2).sort_index()
-    
-    history = [{'year': int(year), 'avg_trl': trl} for year, trl in yearly_trl.items()]
+    work = df.copy()
+    work["published_date"] = _prepare_published_dates(work)
+    work["TRL_num"] = pd.to_numeric(work["TRL"], errors="coerce")
+    work = work.dropna(subset=["published_date", "TRL_num"])
+    work = work[(work["TRL_num"] >= 1) & (work["TRL_num"] <= 9)]
 
-    # Simple Linear Regression for Forecasting
-    X = yearly_trl.index.values.reshape(-1, 1)
-    y = yearly_trl.values
-    
-    forecast = []
-    if len(X) > 1: # Need at least 2 points to forecast
+    if work.empty:
+        return {"history": [], "forecast": []}
+
+    work["year"] = work["published_date"].dt.year
+    yearly_trl = work.groupby("year")["TRL_num"].mean().round(2).sort_index()
+
+    history = [
+        {"year": int(year), "avg_trl": float(trl)}
+        for year, trl in yearly_trl.items()
+    ]
+
+    forecast: list[dict[str, Any]] = []
+    if len(yearly_trl) >= 2 and forecast_years > 0:
+        x_train = yearly_trl.index.to_numpy(dtype=float).reshape(-1, 1)
+        y_train = yearly_trl.to_numpy(dtype=float)
+
         model = LinearRegression()
-        model.fit(X, y)
+        model.fit(x_train, y_train)
 
-        # Forecast for the next 3 years
-        last_year = X.max()
-        future_years = np.arange(last_year + 1, last_year + 4).reshape(-1, 1)
-        future_trl = model.predict(future_years).round(2)
-        
-        # Ensure forecast doesn't exceed TRL 9
-        future_trl[future_trl > 9] = 9.0
+        last_year = int(yearly_trl.index.max())
+        future_years = np.arange(last_year + 1, last_year + 1 + forecast_years).reshape(-1, 1)
+        predicted = np.clip(model.predict(future_years), 1.0, 9.0).round(2)
 
-        forecast = [{'year': int(year), 'avg_trl': trl} for year, trl in zip(future_years.flatten(), future_trl)]
+        forecast = [
+            {"year": int(year), "avg_trl": float(trl)}
+            for year, trl in zip(future_years.flatten(), predicted, strict=True)
+        ]
 
     return {"history": history, "forecast": forecast}

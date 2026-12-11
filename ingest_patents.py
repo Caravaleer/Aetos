@@ -1,16 +1,33 @@
-import requests  # Fallback, but primary is Selenium
+"""Google Patents ingestion via headless Selenium. Optional: skipped if Selenium is absent."""
+
+import logging
+import re
+import time
+from urllib.parse import quote_plus
+
 import pandas as pd
 from bs4 import BeautifulSoup
-from urllib.parse import quote_plus
-import time
-import re
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
+import config
+from safeguards import compute_backoff_delay
+
+logger = logging.getLogger(__name__)
+
 
 def fetch_patent_data(topic: str, max_results: int = 10, retries: int = 3) -> pd.DataFrame:
+    if not config.AETOS_ENABLE_PATENTS:
+        logger.info("AETOS_ENABLE_PATENTS is false; skipping Google Patents ingestion.")
+        return pd.DataFrame()
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support import expected_conditions as EC
+        from selenium.webdriver.support.ui import WebDriverWait
+    except ImportError:
+        logger.warning("Selenium is not installed; skipping Google Patents ingestion.")
+        return pd.DataFrame()
+
     formatted_topic = quote_plus(topic)
     target_url = f"https://patents.google.com/?q=({formatted_topic})&num={max_results}"
 
@@ -19,25 +36,28 @@ def fetch_patent_data(topic: str, max_results: int = 10, retries: int = 3) -> pd
     options.add_argument("--headless")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
+    options.add_argument(
+        "--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    )
 
     driver = None
     for attempt in range(1, retries + 1):
         try:
-            print(f"Fetching patents for '{topic}' with Selenium (attempt {attempt})...")
+            logger.info(f"Fetching patents for '{topic}' with Selenium (attempt {attempt})...")
             driver = webdriver.Chrome(options=options)
             driver.get(target_url)
-            
+
             # Wait for results to load
             WebDriverWait(driver, 10).until(
                 EC.presence_of_element_located((By.CSS_SELECTOR, "search-result-item"))
             )
-            
+
             soup = BeautifulSoup(driver.page_source, 'lxml')
             results = soup.select('search-result-item')  # Container from SO/ common structure
-            
+
             if not results:
-                print("No results found. Trying fallback selectors.")
+                logger.info("No results found. Trying fallback selectors.")
                 results = soup.select('div.result') or soup.select('article') or []
 
             patents = []
@@ -53,7 +73,11 @@ def fetch_patent_data(topic: str, max_results: int = 10, retries: int = 3) -> pd
                 patent_url = f"https://patents.google.com{link_tag['href']}" if link_tag else ''
 
                 # Summary/Snippet: span with abstract or description
-                snippet_tag = item.select_one('span#htmlContent') or item.select_one('.snippet') or item.select_one('div.description')
+                snippet_tag = (
+                    item.select_one('span#htmlContent')
+                    or item.select_one('.snippet')
+                    or item.select_one('div.description')
+                )
                 summary = snippet_tag.get_text(strip=True) if snippet_tag else ''
 
                 # Date: h4.dates (from SO)
@@ -68,17 +92,22 @@ def fetch_patent_data(topic: str, max_results: int = 10, retries: int = 3) -> pd
                 metadata_tag = item.select_one('h4.metadata')
                 if metadata_tag:
                     metadata_text = metadata_tag.get_text(strip=True)
-                    inventor_match = re.search(r'Inventor[:\s]*(.+?)(?=,\s*Assignee|$)', metadata_text, re.IGNORECASE)
+                    inventor_match = re.search(
+                        r'Inventor[:\s]*(.+?)(?=,\s*Assignee|$)', metadata_text, re.IGNORECASE
+                    )
                     if inventor_match:
                         authors = [a.strip() for a in inventor_match.group(1).split(',')]
-                    
-                    assignee_match = re.search(r'Assignee[:\s]*(.+?)(?=,\s*Inventor|$)', metadata_text, re.IGNORECASE)
+
+                    assignee_match = re.search(
+                        r'Assignee[:\s]*(.+?)(?=,\s*Inventor|$)', metadata_text, re.IGNORECASE
+                    )
                     if assignee_match:
                         provider_company = assignee_match.group(1).strip()
 
 
                 patents.append({
                     'id': patent_url,
+                    'source_url': patent_url,
                     'title': title,
                     'summary': summary,
                     'published': published,
@@ -87,31 +116,32 @@ def fetch_patent_data(topic: str, max_results: int = 10, retries: int = 3) -> pd
                     'provider_company': provider_company
                 })
 
-            print(f"Successfully fetched {len(patents)} patents.")
+            logger.info(f"Fetched {len(patents)} patents.")
 
             # --- RELEVANCE VALIDATION STEP (matching arXiv) ---
-            print(f"--- Relevance Check for Patents ---")
             relevant_patents = []
             topic_keywords = set(topic.lower().split())
             for p in patents:
                 content = (p['title'] + ' ' + p['summary']).lower()
                 if any(keyword in content for keyword in topic_keywords):
                     relevant_patents.append(p)
-            
-            print(f"--- Found {len(patents)} total patents, {len(relevant_patents)} are relevant. ---")
-            time.sleep(3)
+
+            logger.info(f"Found {len(patents)} patents; {len(relevant_patents)} passed relevance check.")
+            driver.quit()
+            driver = None
             return pd.DataFrame(relevant_patents)
-            
+
         except Exception as e:
-            print(f"Patent fetch attempt {attempt}/{retries} failed: {e}")
+            logger.warning(f"Patent fetch attempt {attempt}/{retries} failed: {e}")
             if driver:
                 driver.quit()
+                driver = None
             if attempt < retries:
-                sleep_time = 3 * attempt
-                print(f"Retrying after {sleep_time}s...")
+                sleep_time = compute_backoff_delay(attempt, base_delay=2.0, max_delay=15.0)
+                logger.info(f"Retrying after {sleep_time:.1f}s...")
                 time.sleep(sleep_time)
 
     if driver:
         driver.quit()
-    print("All patent fetching attempts failed.")
+    logger.warning("All patent fetching attempts failed.")
     return pd.DataFrame()

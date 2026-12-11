@@ -1,110 +1,415 @@
+"""Flask REST API for AETOS.
+
+* Topics are validated (length, charset) and ``re.escape``-d before any
+  MongoDB ``$regex`` query.
+* Every ``/api/*`` route except ``/api/healthz`` and ``/api/auth/token``
+  requires a scope (see ``auth.py``). CORS is limited to ``ALLOWED_ORIGINS``.
+* ``POST /api/analyze/<topic>`` enqueues a Celery job and returns 202 with
+  ``job_id`` and ``status_url``. ``SYNC_FALLBACK=true`` runs it inline.
+* Analytics responses separate deterministic computations (``analytics``)
+  from model-generated text (``synthesis``) so clients can label each.
+* Errors use one envelope: ``{"error": {type, code, message, param, request_id}}``.
+
+Run locally with ``python api.py`` or ``gunicorn "api:create_app()"``.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
 import os
-from flask import Flask, jsonify, request
+from datetime import datetime, timezone
+from typing import Any
+
+import pandas as pd
+from bson import json_util
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
-from dotenv import load_dotenv
-from bson import json_util
-import json
-import pandas as pd
-from worker import run_analysis_pipeline_task
-# --- NEW IMPORTS ---
-from intelligence import get_gemini_topic_synthesis
-from analytics import calculate_s_curve, find_technology_convergence, calculate_trl_progression
+from werkzeug.exceptions import HTTPException
 
-load_dotenv()
+import config
+import worker
+from analytics import (
+    calculate_s_curve,
+    calculate_trl_progression,
+    find_technology_convergence,
+)
+from auth import (
+    AetosAPIError,
+    AuthError,
+    error_response,
+    get_request_id,
+    issue_jwt_token,
+    require_auth,
+    validate_and_sanitize_topic,
+    validate_job_id,
+    verify_api_key,
+)
+from intelligence import MAX_SYNTHESIS_SOURCES, get_gemini_topic_synthesis
 
-def create_app():
+logger = logging.getLogger(__name__)
+
+ANALYTICS_NOTES = {
+    "s_curve": "Count of stored documents per publication year and running total.",
+    "trl_progression": (
+        "Yearly mean of per-document TRL scores with a least-squares linear trend, "
+        "clamped to 1..9. The aggregation is deterministic; each input TRL was "
+        "assigned by the model and schema-checked, not measured."
+    ),
+    "convergence": (
+        "Pairs of technologies named together in the same document, weighted by "
+        "document count. Technology names are model-extracted and kept only if "
+        "found in the document's abstract."
+    ),
+}
+
+
+def _serialize_mongo_docs(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return json.loads(json_util.dumps(documents))
+
+
+def _check_mongo_health(db: Any) -> str:
+    try:
+        db.command("ping")
+        return "up"
+    except Exception:
+        return "down"
+
+
+def _not_found(clean_topic: str) -> tuple[Response, int]:
+    return error_response(
+        "invalid_request_error",
+        "documents_not_found",
+        f"No documents found for topic '{clean_topic}'.",
+        404,
+        param="topic",
+    )
+
+
+def _published_sort_key(doc: dict[str, Any]) -> tuple[str, str]:
+    published = doc.get("published")
+    if isinstance(published, dict):
+        published = published.get("$date")
+    return (str(published or ""), str(doc.get("doc_id") or ""))
+
+
+def _build_synthesis(documents: list[dict[str, Any]], topic: str) -> dict[str, Any]:
+    """Run the model synthesis over the newest abstracts and resolve citations."""
+    with_summary = [
+        doc for doc in documents if isinstance(doc.get("summary"), str) and doc["summary"].strip()
+    ]
+    sources = sorted(with_summary, key=_published_sort_key, reverse=True)[:MAX_SYNTHESIS_SOURCES]
+    synthesis = get_gemini_topic_synthesis([doc["summary"] for doc in sources], topic)
+
+    def _source_ref(ref: int) -> dict[str, Any]:
+        doc = sources[ref - 1]
+        return {
+            "ref": ref,
+            "doc_id": doc.get("doc_id"),
+            "title": doc.get("title"),
+            "source_url": doc.get("source_url"),
+        }
+
+    for key in ("emerging_signals", "unverified_signals"):
+        resolved = []
+        for item in synthesis.get(key) or []:
+            refs = [r for r in item.get("sources", []) if isinstance(r, int) and 1 <= r <= len(sources)]
+            resolved.append({**item, "sources": [_source_ref(r) for r in refs]})
+        synthesis[key] = resolved
+
+    synthesis["method"] = "model_generated"
+    return synthesis
+
+
+def create_app(
+    *,
+    db: Any | None = None,
+    config_override: dict[str, Any] | None = None,
+) -> Flask:
+    """Create the Flask app. Pass ``db`` to inject a database (tests use mongomock)."""
     app = Flask(__name__)
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
 
-    mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
-    client = MongoClient(mongo_uri)
-    db = client.get_database("aetos_db")
+    app.config.update(
+        AETOS_REQUIRE_AUTH=config.AETOS_REQUIRE_AUTH,
+        AETOS_API_KEY=config.AETOS_API_KEY,
+        AETOS_DEMO_TOKEN=config.AETOS_DEMO_TOKEN,
+        AETOS_JWT_SECRET=config.AETOS_JWT_SECRET,
+        AETOS_JWT_EXP_SECONDS=config.AETOS_JWT_EXP_SECONDS,
+        ALLOWED_ORIGINS=list(config.ALLOWED_ORIGINS),
+        AETOS_MAX_DOCUMENTS=config.AETOS_MAX_DOCUMENTS,
+        AETOS_QUERY_LIMIT=config.AETOS_QUERY_LIMIT,
+        SYNC_FALLBACK=config.SYNC_FALLBACK,
+    )
+    if config_override:
+        app.config.update(config_override)
 
-    def get_docs_for_topic(topic):
-        """Helper function to fetch documents for a topic."""
+    if app.config["AETOS_REQUIRE_AUTH"] and not (
+        app.config["AETOS_API_KEY"] or app.config["AETOS_DEMO_TOKEN"]
+    ):
+        logger.warning(
+            "AETOS_REQUIRE_AUTH is on but neither AETOS_API_KEY nor AETOS_DEMO_TOKEN is set; "
+            "every authenticated route will return 401."
+        )
+
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config["ALLOWED_ORIGINS"],
+                "methods": ["GET", "POST", "OPTIONS"],
+                "allow_headers": ["Content-Type", "Authorization", "X-API-Key", "X-Request-Id"],
+                "expose_headers": ["X-Request-Id", "Location"],
+            }
+        },
+    )
+
+    if db is not None:
+        target_db = db
+    else:
+        # MongoClient connects lazily, so creating the app does not need a live server.
+        client = MongoClient(config.MONGO_URI, serverSelectionTimeoutMS=2000)
+        target_db = client.get_database(config.MONGO_DB_NAME)
+
+    app.extensions["aetos_db"] = target_db
+
+    @app.before_request
+    def _attach_request_id() -> None:
+        get_request_id()
+
+    @app.after_request
+    def _add_security_and_trace_headers(response: Response) -> Response:
+        response.headers.setdefault("X-Request-Id", get_request_id())
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
+    @app.errorhandler(AetosAPIError)
+    def _handle_aetos_error(exc: AetosAPIError) -> tuple[Response, int]:
+        return error_response(exc.error_type, exc.code, exc.message, exc.status_code, param=exc.param)
+
+    @app.errorhandler(HTTPException)
+    def _handle_http_exception(exc: HTTPException) -> tuple[Response, int]:
+        status = exc.code or 500
+        err_type = "invalid_request_error" if status < 500 else "api_error"
+        return error_response(err_type, f"http_{status}", exc.description or exc.name, status)
+
+    @app.errorhandler(Exception)
+    def _handle_unexpected_exception(exc: Exception) -> tuple[Response, int]:
+        logger.exception("Unhandled API exception: %s", exc)
+        return error_response(
+            "api_error",
+            "internal_server_error",
+            "An internal error occurred while processing the request.",
+            500,
+        )
+
+    def get_docs_for_topic(topic: str) -> tuple[str, list[dict[str, Any]]]:
+        """Validate and escape the topic, then query title and technologies."""
+        clean_topic, escaped_topic = validate_and_sanitize_topic(topic)
         query = {
             "$or": [
-                {"title": {"$regex": topic, "$options": "i"}},
-                {"technologies": {"$regex": topic, "$options": "i"}}
+                {"title": {"$regex": escaped_topic, "$options": "i"}},
+                {"technologies": {"$regex": escaped_topic, "$options": "i"}},
             ]
         }
-        return list(db.documents.find(query))
+        limit = int(app.config["AETOS_QUERY_LIMIT"])
+        cursor = target_db.documents.find(query).sort("published", -1).limit(limit)
+        return clean_topic, _serialize_mongo_docs(list(cursor))
 
-    @app.route("/api/documents/<topic>", methods=['GET'])
-    def get_documents(topic):
-        print(f"API: Received request for documents on topic: '{topic}'")
-        documents = get_docs_for_topic(topic)
-        print(f"API: Found {len(documents)} matching documents.")
-        return jsonify(json.loads(json_util.dumps(documents)))
+    # ------------------------------------------------------------------
+    # Public endpoints
+    # ------------------------------------------------------------------
 
-    @app.route("/api/analyze/<topic>", methods=['POST'])
-    def analyze_topic(topic):
-        data = request.get_json()
-        num_documents = data.get('num_documents', 50)
-        
-        print(f"API: Received analysis request for '{topic}' for {num_documents} documents. Running synchronously.")
+    @app.route("/api/healthz", methods=["GET"])
+    def healthz() -> tuple[Response, int]:
+        return (
+            jsonify(
+                {
+                    "status": "ok",
+                    "service": "aetos-api",
+                    "dependencies": {
+                        "mongodb": _check_mongo_health(target_db),
+                        "redis": "up" if worker.is_broker_available(timeout=0.25) else "down",
+                    },
+                    "auth_required": bool(app.config["AETOS_REQUIRE_AUTH"]),
+                    "sync_fallback": bool(app.config["SYNC_FALLBACK"]),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "request_id": get_request_id(),
+                }
+            ),
+            200,
+        )
+
+    @app.route("/api/auth/token", methods=["POST"])
+    def create_auth_token() -> tuple[Response, int]:
+        payload = request.get_json(silent=True) or {}
+        if not isinstance(payload, dict):
+            raise AetosAPIError("Request body must be a JSON object.", code="invalid_json_body")
+
+        provided_key = request.headers.get("X-API-Key") or payload.get("api_key")
+        if not verify_api_key(provided_key, app.config["AETOS_API_KEY"]):
+            raise AuthError(
+                "A valid API key is required (X-API-Key header or 'api_key' in the body).",
+                code="invalid_api_key",
+            )
+
+        requested_scopes = payload.get("scopes")
+        if requested_scopes is not None:
+            if not isinstance(requested_scopes, list) or not all(
+                isinstance(s, str) and s in config.ALL_SCOPES for s in requested_scopes
+            ):
+                raise AetosAPIError(
+                    f"scopes must be a list drawn from {list(config.ALL_SCOPES)}.",
+                    code="invalid_scopes",
+                    param="scopes",
+                )
+
+        subject = str(payload.get("subject") or "aetos-client")[:64]
+        token_data = issue_jwt_token(subject=subject, scopes=requested_scopes)
+        token_data["request_id"] = get_request_id()
+        return jsonify(token_data), 200
+
+    # ------------------------------------------------------------------
+    # Documents and jobs
+    # ------------------------------------------------------------------
+
+    @app.route("/api/documents/<topic>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_DOCUMENTS)
+    def get_documents(topic: str) -> tuple[Response, int]:
+        _, documents = get_docs_for_topic(topic)
+        return jsonify(documents), 200
+
+    @app.route("/api/analyze/<topic>", methods=["POST"])
+    @require_auth(config.SCOPE_WRITE_ANALYZE)
+    def analyze_topic(topic: str) -> tuple[Response, int]:
+        clean_topic, _ = validate_and_sanitize_topic(topic)
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            raise AetosAPIError("Request body must be a JSON object.", code="invalid_json_body")
+
+        num_documents = data.get("num_documents", 20)
+        max_docs = int(app.config["AETOS_MAX_DOCUMENTS"])
+        if (
+            isinstance(num_documents, bool)
+            or not isinstance(num_documents, int)
+            or not 1 <= num_documents <= max_docs
+        ):
+            raise AetosAPIError(
+                f"num_documents must be an integer between 1 and {max_docs}.",
+                code="invalid_num_documents",
+                param="num_documents",
+            )
+
         try:
-            result = run_analysis_pipeline_task(topic, num_documents=num_documents)
-            return jsonify({"status": "Analysis complete", "result": result}), 200
-        except Exception as e:
-            print(f"API: Error during analysis: {e}")
-            return jsonify({"status": "Analysis failed", "error": str(e)}), 500
+            dispatch = worker.dispatch_analysis_job(
+                clean_topic,
+                num_documents=num_documents,
+                sync=bool(app.config["SYNC_FALLBACK"]),
+                db=target_db if db is not None else None,
+            )
+        except worker.QueueUnavailableError as exc:
+            raise AetosAPIError(
+                f"{exc} Start Redis and a Celery worker, or set SYNC_FALLBACK=true for "
+                "single-process development.",
+                error_type="api_error",
+                code="job_queue_unavailable",
+                status_code=503,
+            ) from exc
 
-    # --- NEW ANALYTICS ENDPOINTS ---
+        status_url = f"/api/jobs/{dispatch['job_id']}"
+        body = {
+            "job_id": dispatch["job_id"],
+            "status": dispatch["status"],
+            "status_url": status_url,
+            "mode": dispatch["mode"],
+            "topic": clean_topic,
+            "request_id": get_request_id(),
+        }
+        if dispatch["mode"] == "sync":
+            body["result"] = dispatch.get("result")
+            return jsonify(body), 200
 
-    @app.route("/api/analytics/synthesis/<topic>", methods=['GET'])
-    def get_synthesis_and_charts(topic):
-        documents = get_docs_for_topic(topic)
+        response = jsonify(body)
+        response.headers["Location"] = status_url
+        return response, 202
+
+    @app.route("/api/jobs/<job_id>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_DOCUMENTS)
+    def get_job(job_id: str) -> tuple[Response, int]:
+        clean_job_id = validate_job_id(job_id)
+        try:
+            status_payload = worker.get_job_status(clean_job_id)
+        except worker.QueueUnavailableError as exc:
+            raise AetosAPIError(
+                str(exc), error_type="api_error", code="job_queue_unavailable", status_code=503
+            ) from exc
+        status_payload["request_id"] = get_request_id()
+        return jsonify(status_payload), 200
+
+    # ------------------------------------------------------------------
+    # Analytics
+    # ------------------------------------------------------------------
+
+    @app.route("/api/analytics/synthesis/<topic>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_ANALYTICS)
+    def get_synthesis_and_charts(topic: str) -> tuple[Response, int]:
+        clean_topic, documents = get_docs_for_topic(topic)
         if not documents:
-            return jsonify({"error": "No documents found for synthesis."}), 404
-        
-        # We need summaries for the prompt, but the function will return all analytics data
-        summaries = [doc['summary'] for doc in documents if 'summary' in doc]
-        
-        # Pass the topic to the synthesis function
-        synthesis_data = get_gemini_topic_synthesis(summaries[:20], topic)
-        
-        # For convergence, we still use the real data
-        df = pd.DataFrame(json.loads(json_util.dumps(documents)))
-        convergence_data = find_technology_convergence(df)
-        
-        # Combine the results
-        synthesis_data['convergence'] = convergence_data
-        
-        return jsonify(synthesis_data)
+            return _not_found(clean_topic)
+
+        df = pd.DataFrame(documents)
+        body: dict[str, Any] = {
+            "topic": clean_topic,
+            "document_count": len(documents),
+            "analytics": {
+                "method": "deterministic",
+                "s_curve": calculate_s_curve(df),
+                "trl_progression": calculate_trl_progression(df),
+                "convergence": find_technology_convergence(df),
+                "notes": ANALYTICS_NOTES,
+            },
+            "request_id": get_request_id(),
+        }
+
+        include_synthesis = request.args.get("include_synthesis", "true").lower() != "false"
+        if include_synthesis:
+            body["synthesis"] = _build_synthesis(documents, clean_topic)
+        return jsonify(body), 200
+
+    @app.route("/api/analytics/scurve/<topic>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_ANALYTICS)
+    def get_scurve(topic: str) -> tuple[Response, int]:
+        clean_topic, documents = get_docs_for_topic(topic)
+        if not documents:
+            return _not_found(clean_topic)
+        return jsonify(calculate_s_curve(pd.DataFrame(documents))), 200
+
+    @app.route("/api/analytics/convergence/<topic>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_ANALYTICS)
+    def get_convergence(topic: str) -> tuple[Response, int]:
+        clean_topic, documents = get_docs_for_topic(topic)
+        if not documents:
+            return _not_found(clean_topic)
+        return jsonify(find_technology_convergence(pd.DataFrame(documents))), 200
+
+    @app.route("/api/analytics/trl_progression/<topic>", methods=["GET"])
+    @require_auth(config.SCOPE_READ_ANALYTICS)
+    def get_trl_progression(topic: str) -> tuple[Response, int]:
+        clean_topic, documents = get_docs_for_topic(topic)
+        if not documents:
+            return _not_found(clean_topic)
+        return jsonify(calculate_trl_progression(pd.DataFrame(documents))), 200
 
     return app
 
-    # @app.route("/api/analytics/scurve/<topic>", methods=['GET'])
-    # def get_scurve(topic):
-    #     documents = get_docs_for_topic(topic)
-    #     if not documents:
-    #         return jsonify([]), 404
-    #     df = pd.DataFrame(json.loads(json_util.dumps(documents)))
-    #     s_curve_data = calculate_s_curve(df)
-    #     return jsonify(s_curve_data)
-
-    # @app.route("/api/analytics/convergence/<topic>", methods=['GET'])
-    # def get_convergence(topic):
-    #     documents = get_docs_for_topic(topic)
-    #     if not documents:
-    #         return jsonify([]), 404
-    #     df = pd.DataFrame(json.loads(json_util.dumps(documents)))
-    #     convergence_data = find_technology_convergence(df)
-    #     return jsonify(convergence_data)
-
-    # @app.route("/api/analytics/trl_progression/<topic>", methods=['GET'])
-    # def get_trl_progression(topic):
-    #     documents = get_docs_for_topic(topic)
-    #     if not documents:
-    #         return jsonify({"history": [], "forecast": []}), 404
-    #     df = pd.DataFrame(json.loads(json_util.dumps(documents)))
-    #     trl_data = calculate_trl_progression(df)
-    #     return jsonify(trl_data)
-
-    # return app
 
 if __name__ == "__main__":
-    app = create_app()
-    app.run(debug=True, port=int(os.getenv("API_PORT", 5000)))
+    logging.basicConfig(level=logging.INFO)
+    flask_app = create_app()
+    flask_app.run(
+        host=os.getenv("API_HOST", "127.0.0.1"),
+        port=config.API_PORT,
+        debug=os.getenv("FLASK_DEBUG", "false").lower() in {"1", "true", "yes"},
+    )

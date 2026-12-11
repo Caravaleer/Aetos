@@ -1,0 +1,96 @@
+# Local stack: MongoDB, Redis, API, Celery worker, dashboard.
+#   cp .env.example .env   # then set GEMINI_API_KEY and AETOS_API_KEY
+#   docker compose up --build
+# Values in .env are used both for ${VAR} interpolation below and as env_file.
+
+x-backend-env: &backend-env
+  MONGO_URI: mongodb://mongodb:27017/
+  MONGO_DB_NAME: aetos_db
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/0
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  # The slim image has no Chrome, so Selenium-based patent scraping is off.
+  AETOS_ENABLE_PATENTS: "false"
+
+services:
+  mongodb:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - aetos_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      SYNC_FALLBACK: "false"
+      ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      AETOS_REQUIRE_AUTH: ${AETOS_REQUIRE_AUTH:-true}
+      AETOS_API_KEY: ${AETOS_API_KEY:-}
+      AETOS_DEMO_TOKEN: ${AETOS_DEMO_TOKEN:-local-demo-readonly}
+      AETOS_JWT_SECRET: ${AETOS_JWT_SECRET:-}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "worker.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: ./aetos-dashboard
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: http://localhost:5000
+        REACT_APP_DEMO_TOKEN: ${AETOS_DEMO_TOKEN:-local-demo-readonly}
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  aetos_mongo_data:

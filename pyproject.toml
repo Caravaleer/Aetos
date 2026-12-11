@@ -1,0 +1,41 @@
+[project]
+name = "aetos"
+version = "0.2.0"
+description = "Technology intelligence pipeline: arXiv/patent ingestion, guarded LLM extraction, deterministic analytics."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["aetos-dashboard", ".venv"]
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # import sorting
+  "B",   # bugbear
+  "UP",  # pyupgrade
+  "S",   # bandit subset (security)
+]
+ignore = [
+  "UP017",  # datetime.UTC alias; timezone.utc is equally clear
+  "S101",   # assert is used for invariants and in tests
+  "S311",   # random is used for retry jitter, not for secrets
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "B017"]
+# Prompt templates are long natural-language lines.
+"intelligence.py" = ["E501"]
+# Legacy transformers prototype kept for reference; not imported anywhere.
+"engine.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+  # google-generativeai is deprecated upstream; migrating to google-genai is tracked separately.
+  "ignore:(?s).*google.generativeai:FutureWarning",
+]

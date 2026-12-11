@@ -1,143 +1,166 @@
-# AETOS Project
+# AETOS
 
-An AI-powered platform for automated technology intelligence and forecasting.
+AETOS collects recent arXiv papers (and optionally Google Patents results) for a technology
+topic, uses Gemini to extract a Technology Readiness Level (TRL), technologies and
+relationships from each abstract, stores the results in MongoDB, and serves them to a React
+dashboard.
 
-## Prerequisites
+The project draws a hard line between two kinds of output:
 
-- Python (3.9 or newer)
-- Node.js and npm
-- Homebrew (for macOS users)
-- Git
+| Output | Produced by | How it is checked |
+|---|---|---|
+| Per-document TRL, summary, technologies, relationships | Gemini | Pydantic schema (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
+| Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text |
+| Publication S-curve | `analytics.py` (pandas) | Deterministic count of stored documents per year |
+| TRL progression and trend | `analytics.py` (scikit-learn) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
+| Technology co-occurrence | `analytics.py` (NetworkX) | Deterministic pair counts over grounded technology names |
 
----
+The API returns these in separate `analytics` (method `deterministic`) and `synthesis`
+(method `model_generated`) objects, and the dashboard labels each card accordingly. Gemini is
+never asked for chart data.
 
-## 1. Initial Setup
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and its limits.
 
-First, clone the repository to your local machine.
+## Layout
+
+```text
+api.py            Flask app factory and routes
+auth.py           API key / demo token / JWT auth, scopes, topic validation, error envelope
+safeguards.py     Input sanitization, schemas, grounding, backoff, rate limiter, retry budget
+intelligence.py   Gemini prompts for per-document extraction and topic synthesis
+analytics.py      S-curve, TRL progression, technology co-occurrence
+worker.py         Celery task, job dispatch, job status
+database.py       MongoDB upserts keyed by a deterministic SHA-256 doc_id
+ingest.py         arXiv Atom API client
+ingest_patents.py Google Patents scraper (Selenium, optional)
+main.py           Command-line batch run without Celery or the API
+aetos-dashboard/  React dashboard (Create React App)
+tests/            pytest suite; runs without network, Gemini, MongoDB or Redis
+```
+
+`engine.py` and `index.html` are an earlier prototype (local transformers models and a
+static page). Nothing imports them.
+
+## Quick start (Docker Compose)
+
+Requires Docker with Compose v2.24 or newer.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/Caravaleer/Aetos.git
 cd Aetos
+cp .env.example .env
+# Edit .env: set GEMINI_API_KEY. To run analyses from the dashboard, also set
+# AETOS_API_KEY and AETOS_JWT_SECRET to random strings.
+docker compose up --build
 ```
 
----
+| Service | Address |
+|---|---|
+| Dashboard | http://localhost:3000 |
+| API | http://localhost:5000 (`GET /api/healthz`) |
+| MongoDB | localhost:27017 |
+| Redis | localhost:6379 |
 
-## 2. Configuration
+All ports bind to 127.0.0.1. The dashboard is built with the read-only demo token
+(`AETOS_DEMO_TOKEN`, default `local-demo-readonly`), so it can browse stored results
+immediately. To start an analysis, paste `AETOS_API_KEY` into the dashboard's API key field;
+the dashboard exchanges it for a short-lived JWT, which requires `AETOS_JWT_SECRET`. Patent
+scraping is disabled in the containers because the image has no Chrome.
 
-The application requires API keys and database connection strings. Create a `.env` file in the root of the Aetos project folder:
+## Local development
+
+Python 3.11+ and Node 20+.
 
 ```bash
-touch .env
+git clone https://github.com/Caravaleer/Aetos.git
+cd Aetos
+cp .env.example .env
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
 ```
 
-Open this new `.env` file and add the following, replacing the placeholder values with your own keys:
-
-```env
-# .env file
-
-# Get this from Google AI Studio. It's required for all AI analysis.
-GEMINI_API_KEY="your_google_ai_api_key_here"
-
-# This is the default connection string for a local MongoDB instance.
-MONGO_URI="mongodb://localhost:27017/"
-```
-
----
-
-## 3. Install Dependencies
-
-You need to install dependencies for both the Python backend and the React frontend.
-
-### Backend (Python)
-
-Create a virtual environment and install the required packages.
+You need a MongoDB reachable at `MONGO_URI`. For job dispatch, either run Redis and a worker:
 
 ```bash
-# From the root Aetos directory
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Frontend (React)
-
-Navigate to the dashboard directory and install the Node packages.
-
-```bash
-# From the root Aetos directory
-cd aetos-dashboard
-npm install
-```
-
----
-
-## 4. Database Setup (for macOS users)
-
-The backend relies on Redis and MongoDB. Use Homebrew to install and run them as background services.
-
-### Redis (Task Queue)
-
-```bash
-brew install redis
-brew services start redis
-```
-
-### MongoDB (Primary Database)
-
-```bash
-brew tap mongodb/brew
-brew install mongodb-community
-brew services start mongodb-community
-```
-
-> **Note:** For other operating systems, using Docker to run Redis and MongoDB is recommended.
-
----
-
-## 5. Running the Application
-
-AETOS requires three separate processes to be running simultaneously in three different terminals.
-
-### Terminal 1: Start the Celery Worker
-
-This process handles all background analysis.
-
-```bash
-# Navigate to the root Aetos directory
-cd /path/to/Aetos
-
-# Activate the virtual environment
-source venv/bin/activate
-
-# Start the worker
 celery -A worker.celery_app worker --loglevel=info
-```
-
-### Terminal 2: Start the API Server
-
-This process serves the data to the frontend.
-
-```bash
-# Navigate to the root Aetos directory in a NEW terminal
-cd /path/to/Aetos
-
-# Activate the virtual environment
-source venv/bin/activate
-
-# Start the API
 python api.py
 ```
 
-### Terminal 3: Start the React App
+or skip both by setting `SYNC_FALLBACK=true` in `.env`, which runs the pipeline inside the
+`POST /api/analyze` request. That mode keeps job status in process memory and is only
+suitable for a single-process dev server.
 
-This process runs the user interface.
+Dashboard:
 
 ```bash
-# Navigate to the dashboard directory in a NEW terminal
-cd /path/to/Aetos/aetos-dashboard
-
-# Start the app (DO NOT activate the Python venv here)
-npm start
+cd aetos-dashboard
+npm install
+REACT_APP_DEMO_TOKEN=local-demo-readonly npm start
 ```
 
-Once all three are running, the AETOS dashboard will automatically open in your browser at [http://localhost:3000](http://localhost:3000).
+Batch run without the API:
+
+```bash
+python main.py --topic "quantum cryptography" --num-documents 10
+```
+
+## API
+
+Every route except `/api/healthz` and `/api/auth/token` needs a credential when
+`AETOS_REQUIRE_AUTH=true` (the default).
+
+| Credential | Header | Scopes |
+|---|---|---|
+| `AETOS_API_KEY` | `X-API-Key: <key>` | `read:documents`, `read:analytics`, `write:analyze` |
+| `AETOS_DEMO_TOKEN` | `Authorization: Bearer <token>` or `X-API-Key` | `read:documents`, `read:analytics` |
+| JWT from `POST /api/auth/token` | `Authorization: Bearer <jwt>` | as requested when minted (default all) |
+
+| Route | Scope | Notes |
+|---|---|---|
+| `GET /api/healthz` | none | MongoDB and Redis reachability |
+| `POST /api/auth/token` | API key | Body `{"scopes": [...]}` optional; 503 if `AETOS_JWT_SECRET` unset |
+| `GET /api/documents/<topic>` | `read:documents` | Up to `AETOS_QUERY_LIMIT` documents, newest first |
+| `POST /api/analyze/<topic>` | `write:analyze` | Body `{"num_documents": 1..AETOS_MAX_DOCUMENTS}`. 202 with `job_id` and `status_url`; 200 with `result` when `SYNC_FALLBACK=true`; 503 if Redis is down |
+| `GET /api/jobs/<job_id>` | `read:documents` | `state` is Celery's (`PENDING`, `STARTED`, `PROGRESS`, `SUCCESS`, `FAILURE`) |
+| `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the Gemini call |
+| `GET /api/analytics/scurve/<topic>` | `read:analytics` | |
+| `GET /api/analytics/convergence/<topic>` | `read:analytics` | |
+| `GET /api/analytics/trl_progression/<topic>` | `read:analytics` | |
+
+Topics must be 1-100 characters from letters, digits, spaces and `- _ . +`. The value is
+also passed through `re.escape` before it reaches MongoDB `$regex`, so `C++` matches literally.
+
+Errors share one shape:
+
+```json
+{"error": {"type": "invalid_request_error", "code": "invalid_topic",
+           "message": "...", "param": "topic", "request_id": "req_..."}}
+```
+
+Example:
+
+```bash
+curl -s -X POST http://localhost:5000/api/analyze/quantum%20sensing \
+  -H "X-API-Key: $AETOS_API_KEY" -H "Content-Type: application/json" \
+  -d '{"num_documents": 10}'
+# {"job_id": "...", "status": "queued", "status_url": "/api/jobs/...", ...}
+
+curl -s http://localhost:5000/api/jobs/<job_id> -H "Authorization: Bearer local-demo-readonly"
+```
+
+## Tests and checks
+
+```bash
+ruff check .
+pytest
+python -c "import api; api.create_app()"   # imports without any service running
+
+cd aetos-dashboard
+npm test -- --watchAll=false
+npm run build
+```
+
+The same commands run in GitHub Actions (`.github/workflows/ci.yml`), plus
+`docker compose config` to validate the compose file.
