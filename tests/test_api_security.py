@@ -75,6 +75,28 @@ def test_malicious_topics_return_400_before_touching_mongo(in_memory_db, topic, 
     assert err["param"] == "topic"
 
 
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("quantum%20computing", "quantum computing"),  # Vercel passes the path still encoded
+        ("quantum computing", "quantum computing"),  # local Flask has already decoded it
+        ("C%2B%2B", "C++"),
+        ("C++", "C++"),  # "+" in a path is a literal plus, not a space
+    ],
+)
+def test_percent_encoded_topics_are_decoded_once(raw, expected):
+    clean, _ = validate_and_sanitize_topic(raw)
+    assert clean == expected
+
+
+@pytest.mark.parametrize("raw", ["quantum%2520computing", "%2E%2A", "a%28b%29"])
+def test_double_encoded_or_encoded_metacharacters_are_rejected(raw):
+    # One decode leaves a literal "%" (double-encoded) or a disallowed character.
+    with pytest.raises(Exception) as exc_info:
+        validate_and_sanitize_topic(raw)
+    assert getattr(exc_info.value, "code", None) == "invalid_topic"
+
+
 def test_regex_metacharacters_in_valid_topics_are_matched_literally(in_memory_db):
     clean, escaped = validate_and_sanitize_topic("C++ 2.0")
     assert clean == "C++ 2.0"

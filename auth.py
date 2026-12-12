@@ -22,6 +22,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import unquote
 
 import jwt
 from flask import Response, current_app, g, jsonify, request
@@ -135,7 +136,11 @@ def validate_and_sanitize_topic(topic: str | None) -> tuple[str, str]:
     if not isinstance(topic, str):
         raise TopicValidationError("Topic must be a non-empty string.")
 
-    cleaned = re.sub(r"\s+", " ", topic).strip()
+    # Some WSGI hosts (Vercel's Python runtime) pass path segments through still
+    # percent-encoded, so "quantum%20computing" arrives with a literal "%20".
+    # Decode once; "%" is not in the allowlist, so double-encoded input is still
+    # rejected. `unquote`, not `unquote_plus`: "+" in a path is a literal (C++).
+    cleaned = re.sub(r"\s+", " ", unquote(topic)).strip()
     if not cleaned:
         raise TopicValidationError("Topic must not be empty.")
     if len(cleaned) > TOPIC_MAX_LENGTH:
