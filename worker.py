@@ -189,7 +189,7 @@ def execute_analysis_pipeline(
     if all_insights:
         processed_df = pd.DataFrame(all_insights)
         if not processed_df.empty:
-            saved_count = save_to_db(processed_df, db=db)
+            saved_count = save_to_db(processed_df, db=db, topic=topic)
         record_topic(topic, db=db)
 
     avg_grounding = round(sum(grounding_scores) / len(grounding_scores), 4) if grounding_scores else 0.0
