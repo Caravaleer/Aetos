@@ -89,9 +89,14 @@ def test_percent_encoded_topics_are_decoded_once(raw, expected):
     assert clean == expected
 
 
-@pytest.mark.parametrize("raw", ["quantum%2520computing", "%2E%2A", "a%28b%29"])
-def test_double_encoded_or_encoded_metacharacters_are_rejected(raw):
-    # One decode leaves a literal "%" (double-encoded) or a disallowed character.
+def test_double_encoded_topics_decode_fully():
+    # Vercel delivers "quantum computing" as "quantum%2520computing".
+    assert validate_and_sanitize_topic("quantum%2520computing")[0] == "quantum computing"
+
+
+@pytest.mark.parametrize("raw", ["%2E%2A", "%252E%252A", "a%28b%29", "%25252525"])
+def test_encoded_metacharacters_are_rejected_after_decoding(raw):
+    # Decoding never bypasses the allowlist: the decoded value must still pass it.
     with pytest.raises(Exception) as exc_info:
         validate_and_sanitize_topic(raw)
     assert getattr(exc_info.value, "code", None) == "invalid_topic"
