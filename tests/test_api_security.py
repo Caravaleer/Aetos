@@ -557,3 +557,46 @@ def test_pipeline_shares_one_retry_budget_and_drops_failed_documents(in_memory_d
     assert budgets[0].remaining == 4
     # The run is recorded so GET /api/topics can offer it.
     assert in_memory_db.topics.find_one({"topic_key": "quantum"})["topic"] == "quantum"
+
+
+def test_documents_analyzed_for_a_topic_are_found_even_if_phrased_differently(in_memory_db):
+    import pandas as pd
+
+    from database import record_topic, save_to_db
+
+    papers = pd.DataFrame(
+        [
+            {
+                "id": "a1",
+                "title": "High-capacity solid-state battery anodes",  # never says "solid state batteries"
+                "summary": "s",
+                "technologies": ["lithium metal anode"],
+                "TRL": 3,
+            },
+            {"id": "a2", "title": "Unrelated optics", "summary": "s", "technologies": ["laser"], "TRL": 4},
+        ]
+    )
+    save_to_db(papers.iloc[[0]], db=in_memory_db, topic="Solid State Batteries")
+    save_to_db(papers.iloc[[1]], db=in_memory_db)  # analyzed for nothing: stays untagged
+    record_topic("solid state batteries", db=in_memory_db)
+
+    client = _make_client(in_memory_db)
+    docs = client.get("/api/documents/solid state batteries", headers=DEMO).get_json()
+    assert [d["title"] for d in docs] == ["High-capacity solid-state battery anodes"]
+    topics = client.get("/api/topics", headers=DEMO).get_json()["topics"]
+    assert topics == [
+        {**topics[0], "topic": "solid state batteries", "document_count": 1},
+    ]
+
+
+def test_topic_tags_accumulate_without_duplicates(in_memory_db):
+    import pandas as pd
+
+    from database import save_to_db
+
+    paper = pd.DataFrame([{"id": "p1", "title": "Graphene photonics", "summary": "s", "TRL": 4}])
+    save_to_db(paper, db=in_memory_db, topic="photonics")
+    save_to_db(paper, db=in_memory_db, topic="photonics")  # re-run
+    save_to_db(paper, db=in_memory_db, topic="graphene")
+    stored = in_memory_db.documents.find_one({})
+    assert sorted(stored["analyzed_topics"]) == ["graphene", "photonics"]

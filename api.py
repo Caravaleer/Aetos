@@ -125,10 +125,16 @@ def _build_synthesis(documents: list[dict[str, Any]], topic: str) -> dict[str, A
     return synthesis
 
 
-def _topic_query(escaped_topic: str) -> dict[str, Any]:
-    """Case-insensitive match on title or technologies for an already-escaped topic."""
+def _topic_query(clean_topic: str, escaped_topic: str) -> dict[str, Any]:
+    """Documents analyzed for this topic, or whose title/technologies mention it.
+
+    The tag catches papers that were fetched for the topic but phrase it
+    differently ("solid-state battery" for "solid state batteries"); the
+    case-insensitive text match keeps older, untagged documents findable.
+    """
     return {
         "$or": [
+            {"analyzed_topics": clean_topic.lower()},
             {"title": {"$regex": escaped_topic, "$options": "i"}},
             {"technologies": {"$regex": escaped_topic, "$options": "i"}},
         ]
@@ -229,7 +235,7 @@ def create_app(
     def get_docs_for_topic(topic: str) -> tuple[str, list[dict[str, Any]]]:
         """Validate and escape the topic, then query title and technologies."""
         clean_topic, escaped_topic = validate_and_sanitize_topic(topic)
-        query = _topic_query(escaped_topic)
+        query = _topic_query(clean_topic, escaped_topic)
         limit = int(app.config["AETOS_QUERY_LIMIT"])
         cursor = target_db.documents.find(query).sort("published", -1).limit(limit)
         return clean_topic, _serialize_mongo_docs(list(cursor))
@@ -313,7 +319,7 @@ def create_app(
                 clean_topic, escaped_topic = validate_and_sanitize_topic(str(entry.get("topic") or ""))
             except AetosAPIError:
                 continue
-            count = target_db.documents.count_documents(_topic_query(escaped_topic))
+            count = target_db.documents.count_documents(_topic_query(clean_topic, escaped_topic))
             if count:
                 topics.append(
                     {

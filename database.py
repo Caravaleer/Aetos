@@ -83,6 +83,7 @@ def _clean_record_value(value: Any) -> Any:
 def ensure_indexes(db: Any) -> None:
     """Create required MongoDB indexes idempotently."""
     db.documents.create_index([("doc_id", ASCENDING)], unique=True)
+    db.documents.create_index([("analyzed_topics", ASCENDING)])
     db.documents.create_index([("title", ASCENDING)])
     db.documents.create_index([("technologies", ASCENDING)])
     db.documents.create_index([("published", ASCENDING)])
@@ -130,10 +131,13 @@ def prepare_document_record(record: dict[str, Any], now: datetime | None = None)
     return cleaned
 
 
-def save_to_db(df: pd.DataFrame, *, db: Any | None = None) -> int:
+def save_to_db(df: pd.DataFrame, *, db: Any | None = None, topic: str | None = None) -> int:
     """Idempotently upsert a DataFrame of analyzed documents into MongoDB.
 
-    Returns the number of newly inserted or modified documents.
+    When ``topic`` is given, it is added to each document's ``analyzed_topics``
+    (a set, so re-runs don't duplicate it) and the topic views can find papers
+    that never spell the topic out. Returns the number of newly inserted or
+    modified documents.
     """
     if df is None or df.empty:
         logger.info("No data to save.")
@@ -148,14 +152,15 @@ def save_to_db(df: pd.DataFrame, *, db: Any | None = None) -> int:
         for raw_record in records:
             prepared = prepare_document_record(raw_record, now=now)
             doc_id = prepared["doc_id"]
-            result = target_db.documents.update_one(
-                {"doc_id": doc_id},
-                {
-                    "$set": prepared,
-                    "$setOnInsert": {"created_at": now},
-                },
-                upsert=True,
-            )
+            update: dict[str, Any] = {
+                "$set": prepared,
+                "$setOnInsert": {"created_at": now},
+            }
+            if topic:
+                # $set and $addToSet may not touch the same field in one update.
+                prepared.pop("analyzed_topics", None)
+                update["$addToSet"] = {"analyzed_topics": topic.strip().lower()}
+            result = target_db.documents.update_one({"doc_id": doc_id}, update, upsert=True)
             if getattr(result, "upserted_id", None) is not None or getattr(result, "modified_count", 0) > 0:
                 affected_count += 1
 
