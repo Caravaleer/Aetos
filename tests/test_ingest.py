@@ -51,6 +51,7 @@ def test_fetches_a_larger_candidate_pool_then_trims_to_request(monkeypatch) -> N
     df = ingest.fetch_arxiv_data("photonics", max_results=3)
 
     assert seen["max_results"] == ingest.MIN_CANDIDATES  # 3 * 3 < 20, so the floor applies
+    assert seen["sortBy"] == "relevance"  # spread across years for the time-series analytics
     assert len(df) == 3
     assert df["title"].str.contains("Photonics").all()
 
