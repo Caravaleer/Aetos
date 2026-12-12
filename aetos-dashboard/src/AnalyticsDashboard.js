@@ -6,72 +6,93 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  Title,
   Tooltip,
   Legend,
   Filler,
 } from 'chart.js';
-import { apiFetch, extractErrorMessage } from './apiClient';
+import { apiFetch, describeApiError } from './apiClient';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
-const chartOptions = {
+const COLORS = {
+  series1: '#257de0',
+  series1Fill: 'rgba(37, 125, 224, 0.12)',
+  series2: '#f47230',
+  text: '#57606a',
+  grid: 'rgba(27, 31, 36, 0.08)',
+};
+
+const COLLAPSED_PAIRS = 8;
+
+const baseOptions = {
   responsive: true,
   maintainAspectRatio: false,
+  interaction: { mode: 'index', intersect: false },
   plugins: {
-    legend: {
-      position: 'top',
-      labels: {
-        color: '#e0e0e0',
-      },
-    },
+    legend: { display: false },
+    tooltip: { backgroundColor: '#1b1f24', padding: 10 },
   },
   scales: {
-    x: {
-      ticks: { color: '#e0e0e0' },
-      grid: { color: 'rgba(255, 255, 255, 0.1)' },
-    },
+    x: { ticks: { color: COLORS.text }, grid: { display: false } },
     y: {
-      ticks: { color: '#e0e0e0' },
-      grid: { color: 'rgba(255, 255, 255, 0.1)' },
+      beginAtZero: true,
+      ticks: { color: COLORS.text, precision: 0 },
+      grid: { color: COLORS.grid },
     },
   },
 };
 
-const SourceBadge = ({ kind }) => (
-  <span className={`source-badge source-badge-${kind}`}>
+const trlOptions = {
+  ...baseOptions,
+  plugins: {
+    ...baseOptions.plugins,
+    legend: {
+      display: true,
+      position: 'bottom',
+      labels: { color: COLORS.text, boxWidth: 18, boxHeight: 2 },
+    },
+  },
+  scales: {
+    ...baseOptions.scales,
+    // TRL is defined on 1..9; a fixed scale keeps small changes from looking dramatic.
+    y: {
+      min: 1,
+      max: 9,
+      ticks: { color: COLORS.text, stepSize: 1 },
+      grid: { color: COLORS.grid },
+    },
+  },
+};
+
+export const SourceBadge = ({ kind }) => (
+  <span className={`source-badge source-badge-${kind === 'deterministic' ? 'computed' : 'model'}`}>
     {kind === 'deterministic' ? 'Computed' : 'Model-generated'}
   </span>
 );
 
-const SignalSources = ({ sources }) => {
+const isHttp = (url) => Boolean(url) && String(url).startsWith('http');
+
+const CitationLinks = ({ sources }) => {
   if (!Array.isArray(sources) || sources.length === 0) return null;
   return (
-    <span className="signal-sources">
+    <span className="citations">
       {sources.map((src) => {
         const label = `[${src.ref}]`;
         const title = src.title || 'Source document';
-        return src.source_url && String(src.source_url).startsWith('http') ? (
+        return isHttp(src.source_url) ? (
           <a
             key={`src-${src.ref}`}
+            className="citation"
             href={src.source_url}
             target="_blank"
             rel="noopener noreferrer"
             title={title}
+            aria-label={`Source ${src.ref}: ${title}`}
           >
             {label}
           </a>
         ) : (
-          <span key={`src-${src.ref}`} title={title}>
+          <span key={`src-${src.ref}`} className="citation" title={title}>
             {label}
           </span>
         );
@@ -80,84 +101,193 @@ const SignalSources = ({ sources }) => {
   );
 };
 
+// Every source cited by at least one signal, in reference order.
+function collectCitedSources(signals) {
+  const byRef = new Map();
+  (signals || []).forEach((item) =>
+    (item.sources || []).forEach((src) => {
+      if (!byRef.has(src.ref)) byRef.set(src.ref, src);
+    })
+  );
+  return [...byRef.values()].sort((a, b) => a.ref - b.ref);
+}
+
 const SynthesisCard = ({ synthesis }) => {
   if (!synthesis) return null;
   const ok = synthesis.status === 'ok' && synthesis.overall_summary;
   const removedCount =
     (synthesis.unverified_signals || []).length + (synthesis.unverified_key_players || []).length;
   const groundingPct = Math.round((synthesis.grounding_score || 0) * 100);
+  const signals = synthesis.emerging_signals || [];
+  const players = synthesis.key_players || [];
+  const cited = collectCitedSources(signals);
 
   return (
-    <div className="card">
-      <h3>
-        Topic Synthesis <SourceBadge kind="model" />
-      </h3>
+    <section className="card synthesis" aria-labelledby="synthesis-heading">
+      <div className="card-head">
+        <h3 id="synthesis-heading">Topic synthesis</h3>
+        <SourceBadge kind="model" />
+      </div>
       {ok ? (
-        <div>
+        <>
+          <p className="synthesis-summary">{synthesis.overall_summary}</p>
           <p className="provenance-note">
-            Written by {synthesis.model || 'the model'} from the newest stored abstracts.
-            Grounding: {groundingPct}% of checks passed ({synthesis.guardrail_status});{' '}
-            {removedCount} unsupported item(s) removed.
+            Written by {synthesis.model || 'the model'} from the newest stored abstracts. Grounding:{' '}
+            {groundingPct}% of checks passed ({synthesis.guardrail_status}); {removedCount}{' '}
+            unsupported item(s) removed.
           </p>
-          <p>{synthesis.overall_summary}</p>
-          <h5>Emerging signals (each cites its sources)</h5>
-          <ul>
-            {(synthesis.emerging_signals || []).map((item, i) => (
-              <li key={`sig-${i}`}>
-                {item.signal} <SignalSources sources={item.sources} />
-              </li>
-            ))}
-          </ul>
-          <h5>Organizations named in the sources</h5>
-          <ul>
-            {(synthesis.key_players || []).map((player, i) => (
-              <li key={`player-${i}`}>{player}</li>
-            ))}
-          </ul>
-        </div>
+          {signals.length > 0 && (
+            <>
+              <h4>Emerging signals</h4>
+              <ul className="signal-list">
+                {signals.map((item, i) => (
+                  <li key={`sig-${i}`}>
+                    {item.signal} <CitationLinks sources={item.sources} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {cited.length > 0 && (
+            <>
+              <h4>Cited papers</h4>
+              <ol className="cited-list">
+                {cited.map((src) => (
+                  <li key={`cited-${src.ref}`}>
+                    <span className="cited-ref">[{src.ref}]</span>{' '}
+                    {isHttp(src.source_url) ? (
+                      <a href={src.source_url} target="_blank" rel="noopener noreferrer">
+                        {src.title || src.source_url}
+                      </a>
+                    ) : (
+                      src.title || 'Untitled source'
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {players.length > 0 && (
+            <>
+              <h4>Organizations named in the sources</h4>
+              <ul className="tag-list">
+                {players.map((player, i) => (
+                  <li key={`player-${i}`} className="tag">
+                    {player}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
       ) : (
-        <p>
-          Synthesis {synthesis.status === 'unavailable' ? 'is not configured' : 'failed'}
-          {synthesis.error ? `: ${synthesis.error}` : '.'} The computed charts are unaffected.
+        <p className="muted">
+          The synthesis{' '}
+          {synthesis.status === 'unavailable' ? 'is not configured on this server' : 'failed'}
+          {synthesis.error ? `: ${synthesis.error}` : '.'} The computed charts below are unaffected.
         </p>
       )}
-    </div>
+    </section>
   );
 };
 
+const ConvergenceCard = ({ pairs, note }) => {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? pairs : pairs.slice(0, COLLAPSED_PAIRS);
+  return (
+    <section className="card" aria-labelledby="convergence-heading">
+      <div className="card-head">
+        <h3 id="convergence-heading">Technology co-occurrence</h3>
+        <SourceBadge kind="deterministic" />
+      </div>
+      {pairs.length > 0 ? (
+        <>
+          <table className="pair-table">
+            <thead>
+              <tr>
+                <th scope="col">Technologies named in the same paper</th>
+                <th scope="col" className="num">
+                  Papers
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((item, i) => (
+                <tr key={`conv-${i}`}>
+                  <td>
+                    {item.tech_1} <span className="pair-sep">+</span> {item.tech_2}
+                  </td>
+                  <td className="num">{item.strength}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {pairs.length > COLLAPSED_PAIRS && (
+            <button type="button" className="btn btn-link" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? 'Show fewer' : `Show all ${pairs.length} pairs`}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="muted">Not enough co-occurring technologies yet.</p>
+      )}
+      {note && <p className="provenance-note">{note}</p>}
+    </section>
+  );
+};
+
+const ChartCard = ({ id, title, note, empty, children }) => (
+  <section className="card chart-card" aria-labelledby={id}>
+    <div className="card-head">
+      <h3 id={id}>{title}</h3>
+      <SourceBadge kind="deterministic" />
+    </div>
+    {empty ? (
+      <p className="muted chart-empty">{empty}</p>
+    ) : (
+      <div className="chart-wrapper">{children}</div>
+    )}
+    {note && <p className="provenance-note">{note}</p>}
+  </section>
+);
+
+const LoadingCards = ({ topic }) => (
+  <div className="analytics" aria-busy="true">
+    <p className="loading-line" role="status">
+      <span className="spinner spinner-small" aria-hidden="true" /> Loading synthesis and charts for
+      “{topic}”…
+    </p>
+    <div className="skeleton skeleton-tall" />
+    <div className="chart-grid">
+      <div className="skeleton" />
+      <div className="skeleton" />
+    </div>
+  </div>
+);
+
 const AnalyticsDashboard = ({ topic }) => {
   const [payload, setPayload] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!topic) return undefined;
-
     let cancelled = false;
 
     const fetchAnalytics = async () => {
       setLoading(true);
-      setErrorMessage('');
+      setError(null);
+      setPayload(null);
       try {
-        const response = await apiFetch(
-          `/api/analytics/synthesis/${encodeURIComponent(topic)}`
-        );
+        const response = await apiFetch(`/api/analytics/synthesis/${encodeURIComponent(topic)}`);
         const data = await response.json().catch(() => null);
-        if (!cancelled) {
-          if (response.ok && data) {
-            setPayload(data);
-          } else {
-            setErrorMessage(extractErrorMessage(data, 'Unable to load analytics data.'));
-          }
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setErrorMessage('Failed to load analytics data from the API.');
-        }
+        if (cancelled) return;
+        if (response.ok && data) setPayload(data);
+        else setError(describeApiError(data, response.status, 'Unable to load analytics.'));
+      } catch {
+        if (!cancelled) setError(describeApiError(null, 0));
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     };
 
@@ -167,131 +297,132 @@ const AnalyticsDashboard = ({ topic }) => {
     };
   }, [topic]);
 
-  if (!topic) {
-    return null;
-  }
+  if (!topic) return null;
+  if (loading) return <LoadingCards topic={topic} />;
 
-  if (loading) {
+  if (error) {
     return (
-      <div className="analytics-container">
-        <p>Loading analytics for &ldquo;{topic}&rdquo;...</p>
+      <div className="analytics">
+        <div className="notice notice-error" role="alert">
+          <div className="notice-body">
+            <strong className="notice-title">Charts unavailable: {error.title}</strong>
+            <span>{error.message}</span>
+            {error.requestId && <span className="notice-meta">Request ID: {error.requestId}</span>}
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (errorMessage) {
-    return (
-      <div className="analytics-container">
-        <h2>Analytics for &ldquo;{topic}&rdquo;</h2>
-        <p className="analytics-error">{errorMessage}</p>
-      </div>
-    );
-  }
-
-  if (!payload || !payload.analytics) {
-    return null;
-  }
+  if (!payload || !payload.analytics) return null;
 
   const analytics = payload.analytics;
   const notes = analytics.notes || {};
   const sCurvePoints = Array.isArray(analytics.s_curve) ? analytics.s_curve : [];
-  const trlData = analytics.trl_progression || { history: [], forecast: [] };
+  const trlData = analytics.trl_progression || {};
   const convergencePairs = Array.isArray(analytics.convergence) ? analytics.convergence : [];
   const history = Array.isArray(trlData.history) ? trlData.history : [];
   const forecast = Array.isArray(trlData.forecast) ? trlData.forecast : [];
+  const synthesisModel = payload.synthesis?.model;
+  const count = payload.document_count;
 
   const sCurveChartData = {
     labels: sCurvePoints.map((d) => d.year),
     datasets: [
       {
-        label: 'Cumulative documents',
+        label: 'Cumulative papers',
         data: sCurvePoints.map((d) => d.cumulative_count),
-        borderColor: '#4a9eff',
-        backgroundColor: 'rgba(74, 158, 255, 0.2)',
+        borderColor: COLORS.series1,
+        backgroundColor: COLORS.series1Fill,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: COLORS.series1,
         fill: true,
-        tension: 0.35,
+        tension: 0.3,
       },
     ],
   };
 
+  // The trend line starts at the last observed year so the two series join visually.
+  const lastIndex = history.length - 1;
   const trlProgressionData = {
     labels: [...history.map((d) => d.year), ...forecast.map((d) => d.year)],
     datasets: [
       {
         label: 'Mean TRL per year',
         data: history.map((d) => d.avg_trl),
-        borderColor: '#198754',
-        fill: false,
-        tension: 0.15,
+        borderColor: COLORS.series1,
+        backgroundColor: COLORS.series1,
+        borderWidth: 2,
+        pointRadius: 4,
       },
       {
-        label: 'Linear trend (clamped to 1-9)',
-        data: [...history.map(() => null), ...forecast.map((d) => d.avg_trl)],
-        borderColor: '#ffc107',
-        borderDash: [5, 5],
-        fill: false,
-        tension: 0.15,
+        label: 'Linear trend (clamped to 1–9)',
+        data: [
+          ...history.map((d, i) => (i === lastIndex && forecast.length > 0 ? d.avg_trl : null)),
+          ...forecast.map((d) => d.avg_trl),
+        ],
+        borderColor: COLORS.series2,
+        backgroundColor: COLORS.series2,
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 3,
       },
     ],
   };
 
   return (
-    <div className="analytics-container">
-      <h2>Analytics for &ldquo;{topic}&rdquo;</h2>
-      <div className="provenance-strip">
-        <span className="provenance-pill">Documents: {payload.document_count}</span>
-        <span className="provenance-pill">Charts: computed from stored documents</span>
+    <div className="analytics">
+      <div className="results-head">
+        <h2>
+          {payload.topic || topic}
+          <span className="count">
+            {count} {count === 1 ? 'paper' : 'papers'}
+          </span>
+        </h2>
+        <p className="legend-line">
+          <span>
+            <SourceBadge kind="deterministic" /> derived from the stored records by fixed code.
+          </span>
+          <span>
+            <SourceBadge kind="model" /> written by {synthesisModel || 'the model'}; each signal
+            links to the papers it cites.
+          </span>
+        </p>
       </div>
 
-      <div className="grid">
-        <SynthesisCard synthesis={payload.synthesis} />
+      <SynthesisCard synthesis={payload.synthesis} />
 
-        <div className="card">
-          <h3>
-            Technology Co-occurrence <SourceBadge kind="deterministic" />
-          </h3>
-          <p className="provenance-note">{notes.convergence}</p>
-          {convergencePairs.length > 0 ? (
-            <ul>
-              {convergencePairs.map((item, i) => (
-                <li key={`conv-${i}`}>
-                  {item.tech_1} &harr; {item.tech_2} ({item.strength} documents)
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Not enough co-occurring technologies.</p>
-          )}
-        </div>
-
-        <div className="card chart-card">
-          <h3>
-            Publication S-Curve <SourceBadge kind="deterministic" />
-          </h3>
-          <p className="provenance-note">{notes.s_curve}</p>
-          <div className="chart-wrapper">
-            {sCurvePoints.length > 0 ? (
-              <Line options={chartOptions} data={sCurveChartData} />
-            ) : (
-              <p>No dated documents available.</p>
-            )}
-          </div>
-        </div>
-
-        <div className="card chart-card">
-          <h3>
-            TRL Progression <SourceBadge kind="deterministic" />
-          </h3>
-          <p className="provenance-note">{notes.trl_progression}</p>
-          <div className="chart-wrapper">
-            {history.length > 0 ? (
-              <Line options={chartOptions} data={trlProgressionData} />
-            ) : (
-              <p>Not enough TRL records to compute progression.</p>
-            )}
-          </div>
-        </div>
+      <div className="chart-grid">
+        <ChartCard
+          id="scurve-heading"
+          title="Publication curve"
+          note={notes.s_curve}
+          empty={sCurvePoints.length === 0 ? 'No dated papers available.' : ''}
+        >
+          <Line
+            options={baseOptions}
+            data={sCurveChartData}
+            aria-label="Cumulative stored papers by publication year"
+            role="img"
+          />
+        </ChartCard>
+        <ChartCard
+          id="trl-heading"
+          title="TRL progression"
+          note={notes.trl_progression}
+          empty={history.length === 0 ? 'Not enough TRL records to compute a trend.' : ''}
+        >
+          <Line
+            options={trlOptions}
+            data={trlProgressionData}
+            aria-label="Mean TRL per publication year with a linear trend"
+            role="img"
+          />
+        </ChartCard>
       </div>
+
+      <ConvergenceCard pairs={convergencePairs} note={notes.convergence} />
     </div>
   );
 };
