@@ -573,7 +573,7 @@ function App() {
             </div>
           </form>
           <p className="search-hint" id="analyze-hint">
-            {hint} Topics match stored papers whose title or extracted technologies contain the text.
+            {hint} A topic shows the papers analyzed for it, plus any stored paper whose title or extracted technologies mention it.
           </p>
         </section>
 
