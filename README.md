@@ -63,7 +63,7 @@ docker compose up --build
 
 All ports bind to 127.0.0.1. The dashboard is built with the read-only demo token
 (`AETOS_DEMO_TOKEN`, default `local-demo-readonly`), so it can browse stored results
-immediately. To start an analysis, paste `AETOS_API_KEY` into the dashboard's API key field;
+immediately. To start an analysis, paste `AETOS_API_KEY` into the dashboard's **Operator sign-in** form;
 the dashboard exchanges it for a short-lived JWT, which requires `AETOS_JWT_SECRET`. Patent
 scraping is disabled in the containers because the image has no Chrome.
 
