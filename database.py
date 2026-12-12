@@ -88,6 +88,7 @@ def ensure_indexes(db: Any) -> None:
     db.documents.create_index([("published", ASCENDING)])
     db.documents.create_index([("source", ASCENDING)])
     db.documents.create_index([("updated_at", ASCENDING)])
+    db.topics.create_index([("topic_key", ASCENDING)], unique=True)
 
 
 def get_db_connection(mongo_uri: str | None = None, db_name: str | None = None) -> Any:
@@ -164,3 +165,24 @@ def save_to_db(df: pd.DataFrame, *, db: Any | None = None) -> int:
     except Exception as exc:
         logger.error("Error saving to database: %s", exc)
         return 0
+
+
+def record_topic(topic: str, *, db: Any | None = None) -> None:
+    """Remember that ``topic`` was analyzed so ``GET /api/topics`` can list it.
+
+    Documents are matched to topics at read time, so this only stores the topic
+    string and when it was last run. Failures are logged, never raised.
+    """
+    clean = re.sub(r"\s+", " ", str(topic or "")).strip()
+    if not clean:
+        return
+    try:
+        target_db = db if db is not None else get_db_connection()
+        now = datetime.now(timezone.utc)
+        target_db.topics.update_one(
+            {"topic_key": clean.casefold()},
+            {"$set": {"topic": clean, "last_analyzed_at": now}, "$setOnInsert": {"created_at": now}},
+            upsert=True,
+        )
+    except Exception as exc:
+        logger.error("Error recording topic: %s", exc)
