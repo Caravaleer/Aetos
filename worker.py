@@ -20,8 +20,13 @@ from typing import Any
 from urllib.parse import urlparse
 
 import pandas as pd
-from celery import Celery
-from celery.result import AsyncResult
+
+try:  # Celery is optional: the Vercel deployment runs jobs inline (SYNC_FALLBACK).
+    from celery import Celery
+    from celery.result import AsyncResult
+except ImportError:  # pragma: no cover - exercised only where Celery isn't installed
+    Celery = None
+    AsyncResult = None
 
 import config
 from database import save_to_db
@@ -32,20 +37,22 @@ from safeguards import RetryBudget
 
 logger = logging.getLogger(__name__)
 
-celery_app = Celery(
-    "aetos_tasks",
-    broker=os.getenv("CELERY_BROKER_URL", config.CELERY_BROKER_URL),
-    backend=os.getenv("CELERY_RESULT_BACKEND", config.CELERY_RESULT_BACKEND),
-)
-celery_app.conf.update(
-    task_serializer="json",
-    accept_content=["json"],
-    result_serializer="json",
-    timezone="UTC",
-    enable_utc=True,
-    task_track_started=True,
-    broker_connection_retry_on_startup=False,
-)
+celery_app = None
+if Celery is not None:
+    celery_app = Celery(
+        "aetos_tasks",
+        broker=os.getenv("CELERY_BROKER_URL", config.CELERY_BROKER_URL),
+        backend=os.getenv("CELERY_RESULT_BACKEND", config.CELERY_RESULT_BACKEND),
+    )
+    celery_app.conf.update(
+        task_serializer="json",
+        accept_content=["json"],
+        result_serializer="json",
+        timezone="UTC",
+        enable_utc=True,
+        task_track_started=True,
+        broker_connection_retry_on_startup=False,
+    )
 
 # Bounded registry of SYNC_FALLBACK jobs so GET /api/jobs/<id> can report them.
 _LOCAL_JOBS_MAX = 256
@@ -69,6 +76,8 @@ def get_local_job(job_id: str) -> dict[str, Any] | None:
 
 def is_broker_available(timeout: float = 0.5) -> bool:
     """Quickly verify whether the configured Redis/Celery broker TCP socket is reachable."""
+    if celery_app is None:
+        return False
     broker_url = os.getenv("CELERY_BROKER_URL", config.CELERY_BROKER_URL)
     if not broker_url:
         return False
@@ -99,7 +108,9 @@ def execute_analysis_pipeline(
     started_at = datetime.now(timezone.utc).isoformat()
     logger.info("Starting AETOS intelligence run for topic='%s' (num_documents=%s)", topic, num_documents)
 
-    max_per_source = max(1, num_documents // 2)
+    # Split the budget between sources only when both are active; with patents
+    # disabled (e.g. on Vercel) arXiv gets the whole budget.
+    max_per_source = max(1, num_documents // 2) if config.AETOS_ENABLE_PATENTS else num_documents
     arxiv_df = fetch_arxiv_data(topic, max_results=max_per_source)
     patents_df = fetch_patent_data(topic, max_results=max_per_source)
 
@@ -197,7 +208,14 @@ def execute_analysis_pipeline(
     }
 
 
-@celery_app.task(bind=True, name="worker.run_analysis_pipeline_task")
+def _celery_task(fn):
+    """Register ``fn`` as a Celery task when Celery is installed; otherwise leave it plain."""
+    if celery_app is None:
+        return fn
+    return celery_app.task(bind=True, name="worker.run_analysis_pipeline_task")(fn)
+
+
+@_celery_task
 def run_analysis_pipeline_task(self: Any, topic: str, num_documents: int = 20) -> dict[str, Any]:
     """Celery task wrapper for asynchronous topic intelligence runs."""
 

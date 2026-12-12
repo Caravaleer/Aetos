@@ -13,18 +13,39 @@ import config
 logger = logging.getLogger(__name__)
 
 
+CANDIDATE_MULTIPLIER = 3
+MIN_CANDIDATES = 20
+MAX_CANDIDATES = 100
+
+
+def _keyword_forms(topic: str) -> set[str]:
+    """Topic words plus simple singular forms, so 'photonics' also matches 'photonic'."""
+    forms: set[str] = set()
+    for word in topic.lower().split():
+        forms.add(word)
+        if len(word) > 4 and word.endswith("s"):
+            forms.add(word[:-1])
+    return forms
+
+
 def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
-    """Fetch recent arXiv papers matching ``topic`` with relevance filtering."""
+    """Fetch up to ``max_results`` recent arXiv papers relevant to ``topic``.
+
+    arXiv's ``all:`` search also matches categories and comments, so some hits
+    never mention the topic. Fetch a larger candidate pool, filter, then trim,
+    so the relevance check doesn't shrink the batch below what was asked for.
+    """
+    candidates = min(MAX_CANDIDATES, max(MIN_CANDIDATES, max_results * CANDIDATE_MULTIPLIER))
     params = {
         "search_query": f"all:{topic}",
         "start": 0,
-        "max_results": max_results,
+        "max_results": candidates,
         "sortBy": "submittedDate",
         "sortOrder": "descending",
     }
 
     try:
-        logger.info("Fetching up to %s arXiv papers for '%s'...", max_results, topic)
+        logger.info("Fetching %s arXiv candidates for '%s' (want %s)...", candidates, topic, max_results)
         response = requests.get(config.ARXIV_API_URL, params=params, timeout=30)
         response.raise_for_status()
 
@@ -59,7 +80,7 @@ def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
             if paper_data["id"] and paper_data["title"] and paper_data["summary"]:
                 all_papers.append(paper_data)
 
-        topic_keywords = set(topic.lower().split())
+        topic_keywords = _keyword_forms(topic)
         relevant_papers = [
             paper
             for paper in all_papers
@@ -74,7 +95,7 @@ def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
             len(all_papers),
             len(relevant_papers),
         )
-        return pd.DataFrame(relevant_papers)
+        return pd.DataFrame(relevant_papers[:max_results])
 
     except Exception as exc:
         logger.error("Error in fetch_arxiv_data: %s", exc)

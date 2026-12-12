@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "regions": [
+    "bom1"
+  ],
+  "functions": {
+    "wsgi.py": {
+      "maxDuration": 300
+    }
+  }
+}

@@ -42,6 +42,8 @@ AETOS_ENABLE_PATENTS: bool = _parse_bool(os.getenv("AETOS_ENABLE_PATENTS"), defa
 # Database & queue
 MONGO_URI: str = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB_NAME: str = os.getenv("MONGO_DB_NAME", "aetos_db")
+# Atlas from a cold serverless function (DNS SRV lookup + TLS) can exceed 2s.
+MONGO_TIMEOUT_MS: int = int(os.getenv("MONGO_TIMEOUT_MS", "5000"))
 CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
 
@@ -51,7 +53,7 @@ SYNC_FALLBACK: bool = _parse_bool(os.getenv("SYNC_FALLBACK"), default=False)
 
 # LLM, retry and rate-limit settings
 GEMINI_API_KEY: str | None = _optional("GEMINI_API_KEY")
-AETOS_GEMINI_MODEL: str = os.getenv("AETOS_GEMINI_MODEL", "gemini-2.0-flash-lite")
+AETOS_GEMINI_MODEL: str = os.getenv("AETOS_GEMINI_MODEL", "gemini-3.5-flash-lite")
 AETOS_MAX_RETRIES: int = int(os.getenv("AETOS_MAX_RETRIES", "3"))
 AETOS_RETRY_BASE_DELAY: float = float(os.getenv("AETOS_RETRY_BASE_DELAY", "1.0"))
 AETOS_RETRY_MAX_DELAY: float = float(os.getenv("AETOS_RETRY_MAX_DELAY", "30.0"))

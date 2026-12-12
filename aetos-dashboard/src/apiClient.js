@@ -1,5 +1,9 @@
 const API_BASE_URL = (
-  process.env.REACT_APP_API_BASE_URL || 'http://127.0.0.1:5000'
+  // An explicit REACT_APP_API_BASE_URL wins (Docker sets one). Otherwise production
+  // builds call the same origin, where the Vercel deployment forwards /api/* to
+  // the API project; `npm start` talks to a local Flask server.
+  process.env.REACT_APP_API_BASE_URL ??
+    (process.env.NODE_ENV === 'production' ? '' : 'http://127.0.0.1:5000')
 ).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'aetos_jwt_token';

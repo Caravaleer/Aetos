@@ -38,7 +38,7 @@ went into MongoDB `$regex`; there was no auth and CORS allowed any origin.
  +---------------------------------------------------------------+
       |
       v
- analytics.py (pandas / scikit-learn / NetworkX), computed per request
+ analytics.py (pandas / NumPy / NetworkX), computed per request
 ```
 
 | Module | Responsibility |

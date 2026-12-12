@@ -94,7 +94,7 @@ def get_db_connection(mongo_uri: str | None = None, db_name: str | None = None) 
     """Connect to MongoDB and ensure indexes exist on the documents collection."""
     uri = mongo_uri or os.getenv("MONGO_URI", config.MONGO_URI)
     database_name = db_name or os.getenv("MONGO_DB_NAME", config.MONGO_DB_NAME)
-    client = MongoClient(uri, serverSelectionTimeoutMS=2000)
+    client = MongoClient(uri, serverSelectionTimeoutMS=config.MONGO_TIMEOUT_MS)
     db = client[database_name]
     try:
         ensure_indexes(db)
