@@ -40,7 +40,9 @@ def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
         "search_query": f"all:{topic}",
         "start": 0,
         "max_results": candidates,
-        "sortBy": "submittedDate",
+        # Relevance across all years, not newest-first: the S-curve and TRL trend
+        # analyse change over time, which a batch of last month's papers can't show.
+        "sortBy": "relevance",
         "sortOrder": "descending",
     }
 
