@@ -1,14 +1,21 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import './App.css';
 import AnalyticsDashboard from './AnalyticsDashboard';
+import DocumentList from './DocumentList';
 import {
   apiFetch,
   clearStoredToken,
+  describeApiError,
   exchangeApiKeyForToken,
-  extractErrorMessage,
   getStoredToken,
   hasDemoToken,
 } from './apiClient';
+
+const REPO_URL = 'https://github.com/Caravaleer/Aetos';
+const DESIGN_DOC_URL = 'https://github.com/Caravaleer/Aetos/blob/main/docs/ARCHITECTURE.md';
+
+// Shown when GET /api/topics is unavailable or has nothing recorded yet.
+const FALLBACK_TOPICS = ['photonics', 'quantum computing', 'solid state batteries'];
 
 const POLL_INTERVAL_MS = 2000;
 // Hosted builds set REACT_APP_MAX_DOCUMENTS to match the API's AETOS_MAX_DOCUMENTS
@@ -17,21 +24,137 @@ const MAX_DOCUMENTS = Number(process.env.REACT_APP_MAX_DOCUMENTS) || 50;
 const DOC_COUNT_OPTIONS = [5, 10, 20, 50].filter((n) => n <= MAX_DOCUMENTS);
 const DEFAULT_DOCUMENTS = Math.min(20, MAX_DOCUMENTS);
 const MAX_POLL_ATTEMPTS = 90;
+const AUTH_FAILURE_CODES = new Set(['token_expired', 'invalid_token']);
+
+async function readJson(response) {
+  return response.json().catch(() => null);
+}
+
+function readTopicFromUrl() {
+  try {
+    return new URLSearchParams(window.location.search).get('topic') || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeTopicToUrl(topic) {
+  try {
+    const url = new URL(window.location.href);
+    if (topic) url.searchParams.set('topic', topic);
+    else url.searchParams.delete('topic');
+    window.history.replaceState(null, '', url.toString());
+  } catch {
+    // URL state is a convenience only.
+  }
+}
+
+const Notice = ({ notice, onSignIn }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (notice && ref.current && typeof ref.current.scrollIntoView === 'function') {
+      ref.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [notice]);
+  if (!notice) return null;
+  return (
+    <div
+      ref={ref}
+      className={`notice notice-${notice.kind}`}
+      role={notice.kind === 'error' ? 'alert' : 'status'}
+    >
+      <div className="notice-body">
+        {notice.title && <strong className="notice-title">{notice.title}</strong>}
+        <span>{notice.message}</span>
+        {notice.requestId && <span className="notice-meta">Request ID: {notice.requestId}</span>}
+      </div>
+      {notice.offerSignIn && (
+        <button type="button" className="btn btn-secondary btn-small" onClick={onSignIn}>
+          Operator sign-in
+        </button>
+      )}
+    </div>
+  );
+};
+
+const ProgressPanel = ({ busy, elapsed }) => {
+  const ref = useRef(null);
+  const busyKind = busy?.kind;
+  useEffect(() => {
+    if (busyKind === 'analyze' && ref.current && typeof ref.current.scrollIntoView === 'function') {
+      ref.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [busyKind]);
+  if (!busy) return null;
+  const isAnalyze = busy.kind === 'analyze';
+  const progress = busy.progress;
+  return (
+    <div ref={ref} className="progress-panel" role="status" aria-live="polite">
+      <span className="spinner" aria-hidden="true" />
+      <div className="progress-text">
+        <strong>
+          {isAnalyze ? `Analyzing “${busy.topic}”` : `Loading stored analysis for “${busy.topic}”`}
+        </strong>
+        {isAnalyze ? (
+          <>
+            <span>
+              Fetching up to {busy.numDocuments} arXiv papers and extracting fields with the model.
+              This usually takes 20–30 seconds; the controls unlock when it finishes.
+              {progress ? ` Paper ${progress.current} of ${progress.total}.` : ''}
+            </span>
+            <div className="progress-track" aria-hidden="true">
+              <div className="progress-bar" />
+            </div>
+            <span className="progress-elapsed">{elapsed}s elapsed</span>
+          </>
+        ) : (
+          <span>Fetching stored papers…</span>
+        )}
+      </div>
+    </div>
+  );
+};
 
 function App() {
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(readTopicFromUrl);
   const [numDocuments, setNumDocuments] = useState(DEFAULT_DOCUMENTS);
-  const [documents, setDocuments] = useState([]);
-  const [status, setStatus] = useState('Enter a technology topic to begin intelligence analysis.');
-  const [isLoading, setIsLoading] = useState(false);
-  const [analyzedTopic, setAnalyzedTopic] = useState('');
+  const [busy, setBusy] = useState(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const [result, setResult] = useState(null);
+  const [exampleTopics, setExampleTopics] = useState(() =>
+    FALLBACK_TOPICS.map((name) => ({ topic: name }))
+  );
 
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getStoredToken()));
-  const [authRequired, setAuthRequired] = useState(false);
-  const [authMessage, setAuthMessage] = useState('');
+  const [authRequired, setAuthRequired] = useState(true);
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [signInError, setSignInError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
 
   const isMountedRef = useRef(true);
+  const apiKeyRef = useRef(null);
+  const initialTopicRef = useRef(topic);
+  const resultsRef = useRef(null);
+
+  const isBusy = Boolean(busy);
+  const busyKind = busy?.kind;
+  const busyTopic = busy?.topic;
+  const isDemo = !isAuthenticated && hasDemoToken() && authRequired;
+  const canAnalyze = isAuthenticated || !authRequired;
+
+  const loadTopics = useCallback(async () => {
+    try {
+      const res = await apiFetch('/api/topics');
+      if (!res.ok) return;
+      const data = await readJson(res);
+      const topics = Array.isArray(data?.topics) ? data.topics.filter((t) => t && t.topic) : [];
+      if (topics.length > 0 && isMountedRef.current) setExampleTopics(topics);
+    } catch {
+      // Keep the fallback list.
+    }
+  }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -39,101 +162,171 @@ function App() {
       try {
         const res = await apiFetch('/api/healthz');
         if (res.ok) {
-          const data = await res.json();
-          if (isMountedRef.current) {
-            setAuthRequired(Boolean(data.auth_required));
-          }
+          const data = await readJson(res);
+          if (isMountedRef.current && data) setAuthRequired(Boolean(data.auth_required));
         }
       } catch {
-        // API may not be running yet during standalone render/tests
+        // API may not be reachable during standalone render/tests.
       }
     };
     checkHealth();
+    loadTopics();
     return () => {
       isMountedRef.current = false;
     };
+  }, [loadTopics]);
+
+  useEffect(() => {
+    if (busyKind !== 'analyze') return undefined;
+    setElapsed(0);
+    const started = Date.now();
+    const timer = setInterval(() => setElapsed(Math.round((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busyKind, busyTopic]);
+
+  useEffect(() => {
+    if (showSignIn && apiKeyRef.current) apiKeyRef.current.focus();
+  }, [showSignIn]);
+
+  // On small screens the results start below the fold; bring them into view.
+  useEffect(() => {
+    const node = resultsRef.current;
+    if (!result || !node || typeof node.scrollIntoView !== 'function') return;
+    if (node.getBoundingClientRect().top > window.innerHeight * 0.75) {
+      node.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }, [result]);
+
+  // A rejected operator token drops back to the demo token (if any).
+  const handleAuthFailure = useCallback((described) => {
+    if (AUTH_FAILURE_CODES.has(described.code)) {
+      clearStoredToken();
+      setIsAuthenticated(false);
+      return true;
+    }
+    return false;
   }, []);
 
   const handleSignIn = async (event) => {
     event.preventDefault();
-    if (!apiKeyInput.trim()) return;
-    setAuthMessage('Authenticating...');
+    const key = apiKeyInput.trim();
+    if (!key) {
+      setSignInError('Paste the operator API key first.');
+      return;
+    }
+    setSigningIn(true);
+    setSignInError('');
     try {
-      await exchangeApiKeyForToken(apiKeyInput.trim());
+      await exchangeApiKeyForToken(key);
       setIsAuthenticated(true);
       setApiKeyInput('');
-      setAuthMessage('Signed in with JWT Bearer token.');
+      setShowSignIn(false);
+      setNotice({
+        kind: 'success',
+        title: 'Signed in as operator',
+        message: 'You can now run new analyses. The token lasts for this browser tab only.',
+      });
     } catch (error) {
-      setAuthMessage(error.message || 'Sign-in failed.');
+      setSignInError(
+        error.described
+          ? `${error.described.title}. ${error.described.message}`
+          : 'Could not reach the API to sign in.'
+      );
+    } finally {
+      if (isMountedRef.current) setSigningIn(false);
     }
   };
 
   const handleSignOut = () => {
     clearStoredToken();
     setIsAuthenticated(false);
-    setAuthMessage('Signed out.');
+    setNotice({ kind: 'info', title: 'Signed out', message: 'Back to read-only mode.' });
   };
 
-  const fetchDocuments = useCallback(async (currentTopic) => {
-    if (!currentTopic) return false;
-    try {
-      const response = await apiFetch(`/api/documents/${encodeURIComponent(currentTopic)}`);
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        setStatus(extractErrorMessage(data, 'Error fetching documents.'));
+  const showDocuments = useCallback(
+    async (currentTopic) => {
+      let response;
+      let data;
+      try {
+        response = await apiFetch(`/api/documents/${encodeURIComponent(currentTopic)}`);
+        data = await readJson(response);
+      } catch {
+        response = null;
+      }
+      if (!isMountedRef.current) return false;
+      if (!response || !response.ok) {
+        const described = describeApiError(data, response?.status || 0, 'Could not load stored papers.');
+        const signedOut = handleAuthFailure(described);
+        setNotice({ kind: 'error', ...described, offerSignIn: signedOut });
+        setResult(null);
         return false;
       }
-      const docs = Array.isArray(data) ? data : [];
-      setDocuments(docs);
-      if (docs.length > 0) {
-        setStatus(`Showing ${docs.length} stored documents for "${currentTopic}".`);
-      } else {
-        setStatus(`No stored documents for "${currentTopic}".`);
-      }
-      return docs.length > 0;
-    } catch {
-      setStatus('Error fetching documents. Is the AETOS API server running?');
-      return false;
-    }
-  }, []);
+      const documents = Array.isArray(data) ? data : [];
+      setResult({ topic: currentTopic, documents });
+      writeTopicToUrl(currentTopic);
+      return documents.length > 0;
+    },
+    [handleAuthFailure]
+  );
 
-  const pollJobUntilComplete = useCallback(async (jobId, statusUrl, currentTopic) => {
+  const loadStored = useCallback(
+    async (rawTopic) => {
+      const currentTopic = (rawTopic || '').trim();
+      if (!currentTopic) return;
+      setTopic(currentTopic);
+      setNotice(null);
+      setBusy({ kind: 'load', topic: currentTopic });
+      try {
+        await showDocuments(currentTopic);
+      } finally {
+        if (isMountedRef.current) setBusy(null);
+      }
+    },
+    [showDocuments]
+  );
+
+  // Load a topic passed in the URL (?topic=...) once on first render.
+  useEffect(() => {
+    if (initialTopicRef.current) loadStored(initialTopicRef.current);
+  }, [loadStored]);
+
+  const pollJobUntilComplete = async (jobId, statusUrl) => {
     for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-      if (!isMountedRef.current) return false;
+      if (!isMountedRef.current) return null;
 
       const resp = await apiFetch(statusUrl || `/api/jobs/${encodeURIComponent(jobId)}`);
-      const job = await resp.json().catch(() => ({}));
+      const job = (await readJson(resp)) || {};
       if (!resp.ok) {
-        setStatus(extractErrorMessage(job, 'Failed to poll analysis job status.'));
-        return false;
+        setNotice({ kind: 'error', ...describeApiError(job, resp.status, 'Could not check the job.') });
+        return null;
       }
-
       if (job.state === 'PROGRESS' && job.progress) {
-        setStatus(
-          `Analyzing "${currentTopic}" (${job.progress.current}/${job.progress.total}) — Job ${jobId}...`
-        );
+        setBusy((prev) => (prev ? { ...prev, progress: job.progress } : prev));
       } else if (job.state === 'SUCCESS') {
-        const failedNote = job.result?.failed
-          ? ` ${job.result.failed} document(s) failed: ${job.result.last_error}`
-          : '';
-        setStatus(`${job.result?.message || `Analysis complete for "${currentTopic}".`}${failedNote}`);
-        return true;
+        return job.result || {};
       } else if (job.state === 'FAILURE') {
-        setStatus(`Analysis job ${jobId} failed: ${job.error || 'Unknown worker error.'}`);
-        return false;
+        setNotice({
+          kind: 'error',
+          title: 'Analysis failed',
+          message: job.error || 'The worker reported an error.',
+          requestId: job.request_id,
+        });
+        return null;
       }
     }
-
-    setStatus(`Analysis job ${jobId} is still running in the background. Try refreshing shortly.`);
-    return false;
-  }, []);
+    setNotice({
+      kind: 'info',
+      title: 'Still running',
+      message: `Job ${jobId} is still running in the background. Use “View stored” again shortly.`,
+    });
+    return null;
+  };
 
   const startAnalysis = async (currentTopic) => {
-    setIsLoading(true);
-    setDocuments([]);
-    setAnalyzedTopic('');
-    setStatus(`Submitting intelligence job for "${currentTopic}" (${numDocuments} docs)...`);
+    setNotice(null);
+    setResult(null);
+    setBusy({ kind: 'analyze', topic: currentTopic, numDocuments });
 
     try {
       const resp = await apiFetch(`/api/analyze/${encodeURIComponent(currentTopic)}`, {
@@ -141,245 +334,292 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ num_documents: Number(numDocuments) }),
       });
-
-      const payload = await resp.json().catch(() => ({}));
+      const payload = (await readJson(resp)) || {};
       if (!resp.ok) {
-        setStatus(extractErrorMessage(payload, `Request failed (${resp.status}).`));
+        const described = describeApiError(payload, resp.status, `Request failed (${resp.status}).`);
+        const signedOut = handleAuthFailure(described);
+        setNotice({
+          kind: 'error',
+          ...described,
+          offerSignIn: signedOut || described.code === 'insufficient_scope',
+        });
         return;
       }
 
+      let jobResult = payload.result || {};
       if (resp.status === 202 && payload.job_id) {
-        setStatus(`Queued async job ${payload.job_id} for "${currentTopic}". Polling progress...`);
-        const completed = await pollJobUntilComplete(
-          payload.job_id,
-          payload.status_url,
-          currentTopic
-        );
-        if (completed) {
-          await fetchDocuments(currentTopic);
-          setAnalyzedTopic(currentTopic);
-        }
-      } else {
-        setStatus(payload?.result?.message || 'Analysis complete.');
-        await fetchDocuments(currentTopic);
-        setAnalyzedTopic(currentTopic);
+        jobResult = await pollJobUntilComplete(payload.job_id, payload.status_url);
+        if (!jobResult) return;
       }
+
+      const found = await showDocuments(currentTopic);
+      const failedNote = jobResult.failed
+        ? ` ${jobResult.failed} paper(s) could not be analyzed (${jobResult.last_error}).`
+        : '';
+      setNotice({
+        kind: found ? 'success' : 'info',
+        title: 'Analysis complete',
+        message: `${jobResult.message || 'Done.'}${failedNote}`,
+      });
+      loadTopics();
     } catch {
-      setStatus('Error: Could not start analysis. Is the AETOS API server running?');
+      setNotice({ kind: 'error', ...describeApiError(null, 0) });
     } finally {
-      if (isMountedRef.current) {
-        setIsLoading(false);
-      }
+      if (isMountedRef.current) setBusy(null);
     }
+  };
+
+  const handleAnalyze = () => {
+    if (isBusy) return;
+    if (!canAnalyze) {
+      setNotice({
+        kind: 'info',
+        title: 'Running a new analysis needs the operator API key',
+        message:
+          'An analysis fetches fresh papers from arXiv and calls the model, so this public demo is read-only. You can open any stored topic, such as the examples above, without a key.',
+        offerSignIn: true,
+      });
+      return;
+    }
+    const currentTopic = topic.trim();
+    if (!currentTopic) {
+      setNotice({ kind: 'error', title: 'Enter a topic', message: 'Type a technology topic to analyze.' });
+      return;
+    }
+    startAnalysis(currentTopic);
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (topic.trim() && !isLoading) {
-      startAnalysis(topic.trim());
-    }
+    if (!isBusy) loadStored(topic);
   };
 
-  // Read-only path: show what is already stored without starting a job.
-  const viewStoredResults = async () => {
-    const currentTopic = topic.trim();
-    if (!currentTopic || isLoading) return;
-    setIsLoading(true);
-    setAnalyzedTopic('');
-    setStatus(`Loading stored documents for "${currentTopic}"...`);
-    try {
-      const found = await fetchDocuments(currentTopic);
-      if (found) setAnalyzedTopic(currentTopic);
-    } finally {
-      if (isMountedRef.current) setIsLoading(false);
-    }
-  };
+  let modeLabel = 'Signed out';
+  if (isAuthenticated) modeLabel = 'Operator';
+  else if (!authRequired) modeLabel = 'Open access';
+  else if (hasDemoToken()) modeLabel = 'Read-only demo';
 
-  const getTRLColor = (trl) => {
-    if (!trl && trl !== 0) return '#6c757d';
-    if (trl >= 7) return '#198754';
-    if (trl >= 4) return '#ffc107';
-    return '#dc3545';
-  };
-
-  const getGuardrailColor = (guardrailStatus) => {
-    if (guardrailStatus === 'verified') return '#198754';
-    if (guardrailStatus === 'partial') return '#d97706';
-    return '#dc3545';
-  };
+  let hint = 'Sign in with the operator API key to view or run analyses.';
+  if (isDemo) {
+    hint =
+      'Read-only demo: anyone can view stored analyses. Running a new one (20–30 s; calls arXiv and the model) needs the operator API key.';
+  } else if (canAnalyze) {
+    hint =
+      '“Analyze topic” fetches new arXiv papers and runs the model (20–30 s). “View stored” only reads what is already saved.';
+  }
 
   return (
-    <div className="container">
-      <header className="app-header">
-        <h1>AETOS Technology Intelligence Platform</h1>
-        <div className="auth-panel">
-          {isAuthenticated ? (
-            <div className="auth-status">
-              <span className="auth-badge auth-badge-ok">JWT Active</span>
-              <button type="button" className="btn-secondary" onClick={handleSignOut}>
-                Sign Out
+    <div className="app">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-name">AETOS</span>
+            <span className="brand-tag">Technology intelligence</span>
+          </div>
+          <nav className="topbar-links" aria-label="Project links">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              Source
+            </a>
+            <a href={DESIGN_DOC_URL} target="_blank" rel="noopener noreferrer">
+              Design doc
+            </a>
+          </nav>
+          <div className="mode">
+            <span className={`mode-pill ${isAuthenticated ? 'mode-pill-operator' : ''}`}>{modeLabel}</span>
+            {isAuthenticated ? (
+              <button type="button" className="btn btn-ghost btn-small" onClick={handleSignOut}>
+                Sign out
               </button>
-            </div>
-          ) : (
-            <form className="auth-form" onSubmit={handleSignIn}>
-              {hasDemoToken() && <span className="auth-badge">Read-only demo</span>}
-              <input
-                type="password"
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                placeholder={authRequired ? 'API key (needed to run analysis)' : 'Optional API key'}
-                aria-label="API Key"
-              />
-              <button type="submit" className="btn-secondary">
-                Authenticate
+            ) : (
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                aria-expanded={showSignIn}
+                aria-controls="operator-sign-in"
+                onClick={() => setShowSignIn((v) => !v)}
+              >
+                Operator sign-in
               </button>
-            </form>
-          )}
-          {authMessage && <span className="auth-message">{authMessage}</span>}
+            )}
+          </div>
         </div>
       </header>
 
-      <div className="search-container">
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Enter a technology topic (e.g., quantum cryptography)..."
-            disabled={isLoading}
-          />
-          <select
-            aria-label="Document count"
-            value={numDocuments}
-            onChange={(e) => setNumDocuments(Number(e.target.value))}
-            disabled={isLoading}
-            className="doc-count-select"
+      {showSignIn && !isAuthenticated && (
+        <section id="operator-sign-in" className="signin" aria-label="Operator sign-in">
+          <form className="signin-form" onSubmit={handleSignIn}>
+            <div className="signin-copy">
+              <strong>Operator sign-in</strong>
+              <span>
+                Paste the API key to get a short-lived token for running analyses. The key is sent
+                once and not stored; the token is kept in this tab&apos;s session storage.
+              </span>
+            </div>
+            <div className="signin-controls">
+              <label className="sr-only" htmlFor="api-key">
+                API key
+              </label>
+              <input
+                id="api-key"
+                ref={apiKeyRef}
+                type="password"
+                autoComplete="off"
+                value={apiKeyInput}
+                onChange={(e) => setApiKeyInput(e.target.value)}
+                placeholder="API key"
+                disabled={signingIn}
+              />
+              <button type="submit" className="btn btn-primary" disabled={signingIn}>
+                {signingIn ? 'Signing in…' : 'Sign in'}
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setShowSignIn(false)}>
+                Cancel
+              </button>
+            </div>
+            {signInError && (
+              <p className="signin-error" role="alert">
+                {signInError}
+              </p>
+            )}
+          </form>
+        </section>
+      )}
+
+      <main className="page">
+        <section className="intro">
+          <h1>Technology intelligence from arXiv papers</h1>
+          <p className="intro-text">
+            AETOS ingests arXiv papers on a technology topic, has a language model extract each
+            paper&apos;s technologies and readiness level (TRL), checked against its abstract, and
+            computes publication curves, technology co-occurrence and TRL trends deterministically
+            from those records. The model&apos;s only other job is a topic synthesis in which every
+            signal cites the papers it came from.
+          </p>
+          <div className="examples">
+            <span className="examples-label" id="examples-label">
+              Try a stored analysis
+            </span>
+            <div className="chips" role="group" aria-labelledby="examples-label">
+              {exampleTopics.map((item) => (
+                <button
+                  key={item.topic}
+                  type="button"
+                  className={`chip ${result?.topic === item.topic ? 'chip-active' : ''}`}
+                  aria-pressed={result?.topic === item.topic}
+                  onClick={() => loadStored(item.topic)}
+                  disabled={isBusy}
+                >
+                  {item.topic}
+                  {typeof item.document_count === 'number' && (
+                    <span className="chip-count">
+                      {item.document_count} {item.document_count === 1 ? 'paper' : 'papers'}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="search card" aria-label="Search">
+          <form className="search-form" onSubmit={handleSubmit}>
+            <div className="field field-topic">
+              <label htmlFor="topic-input">Topic</label>
+              <input
+                id="topic-input"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="e.g. photonics"
+                maxLength={100}
+                disabled={isBusy}
+              />
+            </div>
+            {canAnalyze && (
+              <div className="field field-count">
+                <label htmlFor="doc-count">Papers to fetch</label>
+                <select
+                  id="doc-count"
+                  value={numDocuments}
+                  onChange={(e) => setNumDocuments(Number(e.target.value))}
+                  disabled={isBusy}
+                >
+                  {DOC_COUNT_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="search-actions">
+              <button
+                type="submit"
+                className={`btn ${canAnalyze ? 'btn-secondary' : 'btn-primary'}`}
+                disabled={isBusy || !topic.trim()}
+              >
+                {busyKind === 'load' ? 'Loading…' : 'View stored'}
+              </button>
+              <button
+                type="button"
+                className={`btn ${canAnalyze ? 'btn-primary' : 'btn-secondary btn-locked'}`}
+                onClick={handleAnalyze}
+                disabled={isBusy}
+                aria-describedby="analyze-hint"
+              >
+                {busyKind === 'analyze' ? 'Analyzing…' : 'Analyze topic'}
+                {!canAnalyze && <span className="btn-note">needs API key</span>}
+              </button>
+            </div>
+          </form>
+          <p className="search-hint" id="analyze-hint">
+            {hint} Topics match stored papers whose title or extracted technologies contain the text.
+          </p>
+        </section>
+
+        <ProgressPanel busy={busy} elapsed={elapsed} />
+        <Notice notice={notice} onSignIn={() => setShowSignIn(true)} />
+
+        {result && !isBusy && (
+          <section
+            ref={resultsRef}
+            className="results"
+            aria-label={`Results for ${result.topic}`}
           >
-            {DOC_COUNT_OPTIONS.map((n) => (
-              <option key={n} value={n}>{n} docs</option>
-            ))}
-          </select>
-          <button type="submit" disabled={isLoading}>
-            {isLoading ? 'Working...' : 'Analyze Topic'}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={viewStoredResults}
-            disabled={isLoading || !topic.trim()}
-          >
-            View Stored
-          </button>
-        </form>
-      </div>
+            {result.documents.length > 0 ? (
+              <>
+                <AnalyticsDashboard topic={result.topic} />
+                <DocumentList documents={result.documents} />
+              </>
+            ) : (
+              <div className="empty-state card">
+                <h2>No stored papers match “{result.topic}”</h2>
+                <p>
+                  Try one of the example topics above
+                  {canAnalyze ? ', or run a new analysis for this topic.' : '.'}
+                </p>
+              </div>
+            )}
+          </section>
+        )}
 
-      <div className="status-bar">{status}</div>
-      <p className="provenance-note">
-        Per-document TRL, summary, technologies and relationships are extracted by the model and
-        schema-checked; entities not found in the document&apos;s abstract are removed. The grounding
-        badge shows the share of extracted items that were found.
-      </p>
+        {!result && !isBusy && !notice && (
+          <p className="empty-state empty-state-start">
+            Pick an example topic above to see its synthesis, charts and per-paper details.
+          </p>
+        )}
+      </main>
 
-      <table>
-        <thead>
-          <tr>
-            <th style={{ width: '50%' }}>Model Assessment &amp; Grounding</th>
-            <th>Key Technologies & Relationships</th>
-            <th>Source & Funding</th>
-          </tr>
-        </thead>
-        <tbody>
-          {documents && documents.length > 0 ? (
-            documents.map((doc, index) => {
-              const docKey = doc.doc_id || doc.id || doc._id?.$oid || `doc-${index}`;
-              const linkUrl = doc.source_url || doc.id;
-              const groundingScore =
-                typeof doc.grounding_score === 'number'
-                  ? `${Math.round(doc.grounding_score * 100)}% grounded`
-                  : null;
-              return (
-                <tr key={docKey}>
-                  <td>
-                    <div className="doc-title">
-                      {linkUrl && String(linkUrl).startsWith('http') ? (
-                        <a href={linkUrl} target="_blank" rel="noopener noreferrer">
-                          {doc.title}
-                        </a>
-                      ) : (
-                        <span>{doc.title}</span>
-                      )}
-                    </div>
-                    <div className="badge-row">
-                      <span className="trl-badge" style={{ backgroundColor: getTRLColor(doc.TRL) }}>
-                        TRL {doc.TRL ?? 'N/A'}
-                      </span>
-                      {doc.guardrail_status && (
-                        <span
-                          className="trl-badge"
-                          style={{ backgroundColor: getGuardrailColor(doc.guardrail_status) }}
-                        >
-                          {doc.guardrail_status}
-                          {groundingScore ? ` · ${groundingScore}` : ''}
-                        </span>
-                      )}
-                      <span className="trl-justification">{doc.TRL_justification || ''}</span>
-                    </div>
-                    <p className="strategic-summary">{doc.strategic_summary || 'Not available.'}</p>
-                  </td>
-                  <td>
-                    <strong>Technologies:</strong>
-                    <ul className="tech-list">
-                      {(doc.technologies || []).map((t, i) => (
-                        <li key={`${docKey}-tech-${i}`}>{t}</li>
-                      ))}
-                    </ul>
-                    <hr />
-                    <strong>Key Relationships:</strong>
-                    <ul className="relations-list">
-                      {(doc.key_relationships || []).map((r, i) => (
-                        <li key={`${docKey}-rel-${i}`}>
-                          <strong>{r.subject}</strong> {r.relationship} <strong>{r.object}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                  <td>
-                    <div className="source-details">
-                      <p>
-                        <strong>Country:</strong> {doc.country || 'N/A'}
-                      </p>
-                      <p>
-                        <strong>Provider/Company:</strong> {doc.provider_company || 'N/A'}
-                      </p>
-                      <p>
-                        <strong>Authors:</strong>{' '}
-                        {doc.authors && doc.authors.length > 0 ? doc.authors.join(', ') : 'N/A'}
-                      </p>
-                      <p>
-                        <strong>Date:</strong>{' '}
-                        {doc.published?.$date
-                          ? new Date(doc.published.$date).toLocaleDateString()
-                          : doc.published || 'N/A'}
-                      </p>
-                      <p>
-                        <strong>Funding:</strong> {doc.funding_details || 'N/A'}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })
-          ) : (
-            <tr>
-              <td colSpan="3" style={{ textAlign: 'center' }}>
-                No documents to display.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      {documents.length > 0 && analyzedTopic && <AnalyticsDashboard topic={analyzedTopic} />}
+      <footer className="footer">
+        AETOS ·{' '}
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+          github.com/Caravaleer/Aetos
+        </a>{' '}
+        ·{' '}
+        <a href={DESIGN_DOC_URL} target="_blank" rel="noopener noreferrer">
+          Architecture
+        </a>
+      </footer>
     </div>
   );
 }
