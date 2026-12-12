@@ -136,11 +136,18 @@ def validate_and_sanitize_topic(topic: str | None) -> tuple[str, str]:
     if not isinstance(topic, str):
         raise TopicValidationError("Topic must be a non-empty string.")
 
-    # Some WSGI hosts (Vercel's Python runtime) pass path segments through still
-    # percent-encoded, so "quantum%20computing" arrives with a literal "%20".
-    # Decode once; "%" is not in the allowlist, so double-encoded input is still
-    # rejected. `unquote`, not `unquote_plus`: "+" in a path is a literal (C++).
-    cleaned = re.sub(r"\s+", " ", unquote(topic)).strip()
+    # Vercel's Python runtime hands Flask the path still percent-encoded, and in
+    # production a space arrives encoded twice ("%2520"). Decode until stable
+    # (bounded); safety comes from the allowlist below plus re.escape, which the
+    # fully decoded value must still pass. `unquote`, not `unquote_plus`: "+" in
+    # a path is a literal plus (C++).
+    decoded = topic
+    for _ in range(3):
+        step = unquote(decoded)
+        if step == decoded:
+            break
+        decoded = step
+    cleaned = re.sub(r"\s+", " ", decoded).strip()
     if not cleaned:
         raise TopicValidationError("Topic must not be empty.")
     if len(cleaned) > TOPIC_MAX_LENGTH:
