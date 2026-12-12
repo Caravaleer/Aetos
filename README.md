@@ -122,6 +122,7 @@ Every route except `/api/healthz` and `/api/auth/token` needs a credential when
 | `GET /api/healthz` | none | MongoDB and Redis reachability |
 | `POST /api/auth/token` | API key | Body `{"scopes": [...]}` optional; 503 if `AETOS_JWT_SECRET` unset |
 | `GET /api/documents/<topic>` | `read:documents` | Up to `AETOS_QUERY_LIMIT` documents, newest first |
+| `GET /api/topics` | `read:documents` | Analyzed topics that still match stored documents, newest first, with `document_count` (capped at `AETOS_QUERY_LIMIT`). A topic is recorded when an analysis run saves documents |
 | `POST /api/analyze/<topic>` | `write:analyze` | Body `{"num_documents": 1..AETOS_MAX_DOCUMENTS}`. 202 with `job_id` and `status_url`; 200 with `result` when `SYNC_FALLBACK=true`; 503 if Redis is down |
 | `GET /api/jobs/<job_id>` | `read:documents` | `state` is Celery's (`PENDING`, `STARTED`, `PROGRESS`, `SUCCESS`, `FAILURE`) |
 | `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the Gemini call |

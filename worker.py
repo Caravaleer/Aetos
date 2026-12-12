@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover - exercised only where Celery isn't inst
     AsyncResult = None
 
 import config
-from database import save_to_db
+from database import record_topic, save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
 from intelligence import get_gemini_analysis
@@ -190,6 +190,7 @@ def execute_analysis_pipeline(
         processed_df = pd.DataFrame(all_insights)
         if not processed_df.empty:
             saved_count = save_to_db(processed_df, db=db)
+        record_topic(topic, db=db)
 
     avg_grounding = round(sum(grounding_scores) / len(grounding_scores), 4) if grounding_scores else 0.0
     return {

@@ -6,6 +6,7 @@
   requires a scope (see ``auth.py``). CORS is limited to ``ALLOWED_ORIGINS``.
 * ``POST /api/analyze/<topic>`` enqueues a Celery job and returns 202 with
   ``job_id`` and ``status_url``. ``SYNC_FALLBACK=true`` runs it inline.
+* ``GET /api/topics`` lists analyzed topics that still match stored documents.
 * Analytics responses separate deterministic computations (``analytics``)
   from model-generated text (``synthesis``) so clients can label each.
 * Errors use one envelope: ``{"error": {type, code, message, param, request_id}}``.
@@ -49,6 +50,8 @@ from auth import (
 from intelligence import MAX_SYNTHESIS_SOURCES, get_gemini_topic_synthesis
 
 logger = logging.getLogger(__name__)
+
+TOPICS_LIST_LIMIT = 20
 
 ANALYTICS_NOTES = {
     "s_curve": "Count of stored documents per publication year and running total.",
@@ -120,6 +123,24 @@ def _build_synthesis(documents: list[dict[str, Any]], topic: str) -> dict[str, A
 
     synthesis["method"] = "model_generated"
     return synthesis
+
+
+def _topic_query(escaped_topic: str) -> dict[str, Any]:
+    """Case-insensitive match on title or technologies for an already-escaped topic."""
+    return {
+        "$or": [
+            {"title": {"$regex": escaped_topic, "$options": "i"}},
+            {"technologies": {"$regex": escaped_topic, "$options": "i"}},
+        ]
+    }
+
+
+def _isoformat_utc(value: Any) -> str | None:
+    if not isinstance(value, datetime):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
 
 
 def create_app(
@@ -208,12 +229,7 @@ def create_app(
     def get_docs_for_topic(topic: str) -> tuple[str, list[dict[str, Any]]]:
         """Validate and escape the topic, then query title and technologies."""
         clean_topic, escaped_topic = validate_and_sanitize_topic(topic)
-        query = {
-            "$or": [
-                {"title": {"$regex": escaped_topic, "$options": "i"}},
-                {"technologies": {"$regex": escaped_topic, "$options": "i"}},
-            ]
-        }
+        query = _topic_query(escaped_topic)
         limit = int(app.config["AETOS_QUERY_LIMIT"])
         cursor = target_db.documents.find(query).sort("published", -1).limit(limit)
         return clean_topic, _serialize_mongo_docs(list(cursor))
@@ -280,6 +296,33 @@ def create_app(
     def get_documents(topic: str) -> tuple[Response, int]:
         _, documents = get_docs_for_topic(topic)
         return jsonify(documents), 200
+
+    @app.route("/api/topics", methods=["GET"])
+    @require_auth(config.SCOPE_READ_DOCUMENTS)
+    def list_topics() -> tuple[Response, int]:
+        """Topics that have been analyzed and still match stored documents, newest first.
+
+        ``document_count`` is what ``GET /api/documents/<topic>`` would return
+        (capped at ``AETOS_QUERY_LIMIT``).
+        """
+        limit = int(app.config["AETOS_QUERY_LIMIT"])
+        entries = target_db.topics.find({}).sort("last_analyzed_at", -1).limit(TOPICS_LIST_LIMIT)
+        topics = []
+        for entry in entries:
+            try:
+                clean_topic, escaped_topic = validate_and_sanitize_topic(str(entry.get("topic") or ""))
+            except AetosAPIError:
+                continue
+            count = target_db.documents.count_documents(_topic_query(escaped_topic))
+            if count:
+                topics.append(
+                    {
+                        "topic": clean_topic,
+                        "document_count": min(count, limit),
+                        "last_analyzed_at": _isoformat_utc(entry.get("last_analyzed_at")),
+                    }
+                )
+        return jsonify({"topics": topics, "request_id": get_request_id()}), 200
 
     @app.route("/api/analyze/<topic>", methods=["POST"])
     @require_auth(config.SCOPE_WRITE_ANALYZE)

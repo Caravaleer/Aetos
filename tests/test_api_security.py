@@ -398,6 +398,55 @@ def test_job_id_format_is_validated(in_memory_db):
 
 
 # ---------------------------------------------------------------------------
+# Topic listing
+# ---------------------------------------------------------------------------
+
+
+def test_topics_lists_recorded_topics_with_document_counts(in_memory_db, sample_documents):
+    from database import record_topic
+
+    for topic in ("photonic", "quantum cryptography", "graphene"):
+        record_topic(topic, db=in_memory_db)
+    record_topic("  Quantum   Cryptography ", db=in_memory_db)  # same topic, re-run
+    in_memory_db.topics.insert_one({"topic_key": "bad", "topic": "(a+)+$"})
+    # Pin run times so the ordering does not depend on clock resolution.
+    base = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for offset, key in enumerate(("photonic", "graphene", "bad", "quantum cryptography")):
+        in_memory_db.topics.update_one(
+            {"topic_key": key}, {"$set": {"last_analyzed_at": base + timedelta(days=offset)}}
+        )
+    client = _make_client(in_memory_db, sample_documents)
+
+    resp = client.get("/api/topics", headers=DEMO)
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["request_id"] == resp.headers["X-Request-Id"]
+    # Newest run first; topics without matching documents or that fail validation are skipped.
+    assert [(t["topic"], t["document_count"]) for t in body["topics"]] == [
+        ("Quantum Cryptography", 3),
+        ("photonic", 2),
+    ]
+    assert body["topics"][0]["last_analyzed_at"].endswith("+00:00")
+    assert in_memory_db.topics.count_documents({"topic_key": "quantum cryptography"}) == 1
+
+
+def test_topics_count_is_capped_at_query_limit(in_memory_db, sample_documents):
+    from database import record_topic
+
+    record_topic("quantum", db=in_memory_db)
+    client = _make_client(in_memory_db, sample_documents, AETOS_QUERY_LIMIT=2)
+    topics = client.get("/api/topics", headers=DEMO).get_json()["topics"]
+    assert topics[0]["document_count"] == 2
+    assert len(client.get("/api/documents/quantum", headers=DEMO).get_json()) == 2
+
+
+def test_topics_requires_read_scope_and_is_empty_by_default(in_memory_db):
+    client = _make_client(in_memory_db)
+    _assert_error_envelope(client.get("/api/topics"), 401, "authentication_required")
+    assert client.get("/api/topics", headers=DEMO).get_json()["topics"] == []
+
+
+# ---------------------------------------------------------------------------
 # Analytics endpoints
 # ---------------------------------------------------------------------------
 
@@ -506,3 +555,5 @@ def test_pipeline_shares_one_retry_budget_and_drops_failed_documents(in_memory_d
     # Every document in the job draws from the same budget object.
     assert len({id(b) for b in budgets}) == 1
     assert budgets[0].remaining == 4
+    # The run is recorded so GET /api/topics can offer it.
+    assert in_memory_db.topics.find_one({"topic_key": "quantum"})["topic"] == "quantum"
