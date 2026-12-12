@@ -1,0 +1,10 @@
+# Local environments and caches; not needed by the API deployment.
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+# The dashboard is a separate Vercel project (aetos-dashboard/vercel.json).
+aetos-dashboard/
+.env
+.env.*

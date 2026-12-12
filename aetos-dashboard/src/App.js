@@ -11,11 +11,16 @@ import {
 } from './apiClient';
 
 const POLL_INTERVAL_MS = 2000;
+// Hosted builds set REACT_APP_MAX_DOCUMENTS to match the API's AETOS_MAX_DOCUMENTS
+// (jobs run inline there, so each analysis must finish within the function limit).
+const MAX_DOCUMENTS = Number(process.env.REACT_APP_MAX_DOCUMENTS) || 50;
+const DOC_COUNT_OPTIONS = [5, 10, 20, 50].filter((n) => n <= MAX_DOCUMENTS);
+const DEFAULT_DOCUMENTS = Math.min(20, MAX_DOCUMENTS);
 const MAX_POLL_ATTEMPTS = 90;
 
 function App() {
   const [topic, setTopic] = useState('');
-  const [numDocuments, setNumDocuments] = useState(20);
+  const [numDocuments, setNumDocuments] = useState(DEFAULT_DOCUMENTS);
   const [documents, setDocuments] = useState([]);
   const [status, setStatus] = useState('Enter a technology topic to begin intelligence analysis.');
   const [isLoading, setIsLoading] = useState(false);
@@ -250,9 +255,9 @@ function App() {
             disabled={isLoading}
             className="doc-count-select"
           >
-            <option value={10}>10 docs</option>
-            <option value={20}>20 docs</option>
-            <option value={50}>50 docs</option>
+            {DOC_COUNT_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n} docs</option>
+            ))}
           </select>
           <button type="submit" disabled={isLoading}>
             {isLoading ? 'Working...' : 'Analyze Topic'}

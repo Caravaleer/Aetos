@@ -1,7 +1,7 @@
 """Deterministic technology analytics engine for AETOS.
 
 Computes adoption S-curves, NetworkX technology co-occurrence convergence,
-and scikit-learn TRL linear-regression forecasts directly from ingested
+and least-squares (numpy) TRL trend forecasts directly from ingested
 documents — eliminating LLM hallucination in quantitative charts.
 """
 
@@ -13,7 +13,6 @@ from typing import Any
 import networkx as nx
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 
 
 def _extract_published_value(value: Any) -> Any:
@@ -139,15 +138,15 @@ def calculate_trl_progression(
 
     forecast: list[dict[str, Any]] = []
     if len(yearly_trl) >= 2 and forecast_years > 0:
-        x_train = yearly_trl.index.to_numpy(dtype=float).reshape(-1, 1)
+        # Ordinary least-squares line through (year, mean TRL); identical to
+        # scikit-learn's LinearRegression for one feature, without the dependency.
+        x_train = yearly_trl.index.to_numpy(dtype=float)
         y_train = yearly_trl.to_numpy(dtype=float)
-
-        model = LinearRegression()
-        model.fit(x_train, y_train)
+        slope, intercept = np.polyfit(x_train, y_train, deg=1)
 
         last_year = int(yearly_trl.index.max())
-        future_years = np.arange(last_year + 1, last_year + 1 + forecast_years).reshape(-1, 1)
-        predicted = np.clip(model.predict(future_years), 1.0, 9.0).round(2)
+        future_years = np.arange(last_year + 1, last_year + 1 + forecast_years)
+        predicted = np.clip(slope * future_years + intercept, 1.0, 9.0).round(2)
 
         forecast = [
             {"year": int(year), "avg_trl": float(trl)}

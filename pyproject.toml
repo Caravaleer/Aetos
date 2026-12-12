@@ -3,6 +3,34 @@ name = "aetos"
 version = "0.2.0"
 description = "Technology intelligence pipeline: arXiv/patent ingestion, guarded LLM extraction, deterministic analytics."
 requires-python = ">=3.11"
+# Vercel installs from this list (pyproject.toml takes precedence over
+# requirements.txt). Keep the two identical; tests/test_dependency_manifests.py
+# fails if they drift.
+dependencies = [
+    "flask>=3.0.0",
+    "flask-cors>=4.0.0",
+    "gunicorn>=21.2.0",
+    "pymongo>=4.6.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "pyjwt>=2.8.0",
+    "pandas>=2.1.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "defusedxml>=0.7.1",
+    "tqdm>=4.66.0",
+    "celery[redis]>=5.3.0",
+    "google-generativeai>=0.8.0",
+    "redis>=5.0.0",
+    "selenium>=4.18.0",
+    "numpy>=1.26.0",
+    "networkx>=3.2.0",
+]
+
+[tool.vercel]
+# main.py is the batch CLI; the web app lives in wsgi.py.
+entrypoint = "wsgi:app"
 
 [tool.ruff]
 line-length = 110

@@ -12,7 +12,7 @@ The project draws a hard line between two kinds of output:
 | Per-document TRL, summary, technologies, relationships | Gemini | Pydantic schema (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
 | Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text |
 | Publication S-curve | `analytics.py` (pandas) | Deterministic count of stored documents per year |
-| TRL progression and trend | `analytics.py` (scikit-learn) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
+| TRL progression and trend | `analytics.py` (NumPy least squares) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
 | Technology co-occurrence | `analytics.py` (NetworkX) | Deterministic pair counts over grounded technology names |
 
 The API returns these in separate `analytics` (method `deterministic`) and `synthesis`
@@ -149,6 +149,25 @@ curl -s -X POST http://localhost:5000/api/analyze/quantum%20sensing \
 
 curl -s http://localhost:5000/api/jobs/<job_id> -H "Authorization: Bearer local-demo-readonly"
 ```
+
+## Hosted demo (Vercel)
+
+The hosted demo runs a reduced version of the architecture, chosen to fit free
+serverless hosting:
+
+| | Docker Compose (full) | Vercel (hosted demo) |
+| --- | --- | --- |
+| API | Flask behind gunicorn | Flask as one Vercel Function (`wsgi.py`, 300 s limit) |
+| Jobs | Celery worker + Redis, `202` + `status_url` | Run inline in the request (`SYNC_FALLBACK=true`) |
+| Sources | arXiv + Google Patents (Selenium) | arXiv only (`AETOS_ENABLE_PATENTS=false`) |
+| Analysis size | up to `AETOS_MAX_DOCUMENTS` (100) | capped at 10 documents so a job finishes in time |
+| Database | MongoDB container | MongoDB Atlas |
+| Dashboard | nginx container | separate static Vercel project; `/api/*` is rewritten to the API |
+
+The dashboard ships with a read-only demo token, so visitors can browse stored
+analyses but cannot start new (paid) Gemini runs. Deployment config lives in
+`vercel.json`, `.vercelignore`, `wsgi.py`, `[tool.vercel]` in `pyproject.toml`, and
+`aetos-dashboard/vercel.json`.
 
 ## Tests and checks
 

@@ -168,7 +168,7 @@ def create_app(
         target_db = db
     else:
         # MongoClient connects lazily, so creating the app does not need a live server.
-        client = MongoClient(config.MONGO_URI, serverSelectionTimeoutMS=2000)
+        client = MongoClient(config.MONGO_URI, serverSelectionTimeoutMS=config.MONGO_TIMEOUT_MS)
         target_db = client.get_database(config.MONGO_DB_NAME)
 
     app.extensions["aetos_db"] = target_db
@@ -289,8 +289,9 @@ def create_app(
         if not isinstance(data, dict):
             raise AetosAPIError("Request body must be a JSON object.", code="invalid_json_body")
 
-        num_documents = data.get("num_documents", 20)
         max_docs = int(app.config["AETOS_MAX_DOCUMENTS"])
+        # Default follows the deployment's cap (e.g. 10 on Vercel, where jobs run inline).
+        num_documents = data.get("num_documents", min(20, max_docs))
         if (
             isinstance(num_documents, bool)
             or not isinstance(num_documents, int)
