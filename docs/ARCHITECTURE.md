@@ -47,14 +47,16 @@ went into MongoDB `$regex`; there was no auth and CORS allowed any origin.
 | `auth.py` | Credential checks, scopes, topic and job-id validation, error envelope |
 | `worker.py` | Celery task, dispatch (async or `SYNC_FALLBACK`), job status |
 | `ingest.py`, `ingest_patents.py` | Source connectors (arXiv Atom API; Google Patents via Selenium) |
-| `intelligence.py` | Gemini prompts and calls |
+| `intelligence.py` | Gemini prompts and calls (`google-genai` SDK, schema-constrained JSON output) |
+| `llm_usage.py` | Per-call token and latency records, aggregated per job and per synthesis |
 | `safeguards.py` | Sanitization, schemas, grounding, backoff, rate limiter, retry budget |
 | `analytics.py` | Deterministic aggregations over stored documents |
 | `database.py` | Idempotent upserts and indexes |
 
 The API process never calls Gemini during analysis. It calls Gemini in one place: the
 optional synthesis on `GET /api/analytics/synthesis/<topic>`, which can be skipped with
-`?include_synthesis=false`.
+`?include_synthesis=false`. That synthesis is cached (section 7), so repeated page views
+reuse one model call until the topic's stored documents change.
 
 ## 3. Model output vs computed output
 
@@ -77,6 +79,16 @@ total output, so it is an index of collection activity as much as of adoption.
 ## 4. Safeguards for model output
 
 Applied in order to every Gemini call (`safeguards.py`).
+
+Calls go through the `google-genai` SDK (`client.models.generate_content`). Each request sets
+`response_mime_type="application/json"` and a `response_json_schema` derived from the
+Pydantic model by `intelligence.response_schema_for`: `$ref`s are inlined, every property is
+required, TRL carries `minimum: 1, maximum: 9`, and keywords the API does not support
+(`minLength`, `maxLength`, `default`) are dropped. The API then constrains decoding to that
+shape, which removes most malformed responses before they arrive. It does not remove the
+need for the checks below: string-length rules are not sent, the schema says nothing about
+whether an entity is in the abstract, and the response is still untrusted input. Every
+response is parsed and validated by the same Pydantic model and then grounded.
 
 ### 4.1 Input sanitization
 
@@ -120,7 +132,8 @@ reject legitimate paraphrases or acronyms that the abstract spells out different
 
 - `retry_with_backoff`: up to `AETOS_MAX_RETRIES` attempts with full-jitter backoff,
   `sleep = uniform(0, min(max_delay, base * 2^attempt))`. `NonRetryableError` (missing API
-  key or SDK) is raised immediately.
+  key or SDK, or an API `400/401/403/404`) is raised immediately; `429` and `5xx` are
+  retried.
 - `RateLimiter`: a token bucket shared by all threads in a process, set by
   `AETOS_LLM_REQUESTS_PER_MINUTE`. It replaces the fixed per-document sleep; a call waits
   only as long as needed to stay under the rate.
@@ -130,6 +143,24 @@ reject legitimate paraphrases or acronyms that the abstract spells out different
 
 The limiter is per process. Two Celery worker processes each get the full rate; a shared
 limit would need Redis-backed counters.
+
+### 4.5 Usage accounting
+
+Every attempt, including retries and responses rejected by validation, is recorded by
+`llm_usage.UsageMeter` with its outcome (`ok`, `invalid`, `error`), request latency, and the
+prompt, output, thinking and total token counts from the SDK's `usage_metadata`. A job's
+result carries `llm_usage` (`calls`, `invalid_responses`, `failed_calls`, token totals,
+`llm_latency_s`, the summed request time); a synthesis carries the same object as `usage`.
+The dashboard shows these as e.g. "10 model calls · 12.4k tokens · 8.1 s". No prices are
+computed.
+
+### 4.6 Offline evaluation
+
+`evals/run_eval.py` runs the production extraction path over 20 committed arXiv abstracts
+(`evals/fixtures/`) and writes `evals/REPORT.md`: schema-valid rate, grounding-score
+distribution, share of entities removed by grounding, TRL distribution, retries, latency
+p50/p95 and tokens. There are no human labels, so it measures reliability, not whether TRL
+scores are right.
 
 ## 5. API security
 
@@ -166,8 +197,9 @@ needed before exposing it beyond a trusted network.
 mistyped ID looks like a queued job; fixing that requires a job table.
 
 The pipeline result reports `fetched`, `candidates`, `analyzed`, `failed`, `last_error`,
-`saved`, `avg_grounding_score` and `retries_remaining`, so a run that saved nothing because
-Gemini was unreachable is distinguishable from one that found nothing.
+`saved`, `avg_grounding_score`, `retries_remaining` and `llm_usage` (section 4.5), so a run
+that saved nothing because Gemini was unreachable is distinguishable from one that found
+nothing.
 
 ## 7. Storage
 
@@ -177,12 +209,24 @@ falls back to `source | title | published`. Upserts use `$set` for content and
 `$setOnInsert` for `created_at`; a unique index on `doc_id` enforces one record per
 document. Timestamps are timezone-aware UTC.
 
+The `syntheses` collection caches one topic synthesis per topic (`topic_key`, unique). Each
+entry stores `input_hash`, a SHA-256 over the model name and the `[doc_id, updated_at]` pairs
+of the abstracts sent to the model, in prompt order (the order fixes citation numbers).
+A request recomputes the hash from the current documents: if it matches, the stored
+synthesis is returned with `cached: true` and its original `generated_at` and `usage`;
+otherwise the model is called and the entry is replaced. `save_to_db` updates `updated_at`
+on every upsert, so re-analysing a topic invalidates its synthesis. Only `status: ok`
+results are cached. A cache read or write failure is logged and the request falls back to
+generating. Two simultaneous misses for the same topic both call the model; the later write
+wins.
+
 ## 8. Testing
 
 `pytest` runs with no network, Gemini key, MongoDB or Redis:
 
 - MongoDB is `mongomock`, injected via `create_app(db=...)` and `save_to_db(db=...)`.
-- Gemini is a fake model object passed to `intelligence` functions.
+- Gemini is a fake client with the SDK's `client.models.generate_content(...)` shape,
+  passed to `intelligence` functions or patched in for `_get_client`.
 - Celery dispatch and `AsyncResult` are monkeypatched; the broker URL points at a closed port.
 - The rate limiter and backoff take injectable clocks and sleep functions.
 
@@ -191,10 +235,14 @@ citation checks), backoff bounds, the rate limiter and the retry budget.
 `tests/test_analytics.py` covers the three analytics functions. `tests/test_api_security.py`
 covers topic validation, regex escaping against real query behaviour, auth and scopes, CORS,
 job dispatch in each mode, and the analytics response shape.
+`tests/test_llm_structured_output.py` covers the derived response schemas, request shape,
+parsing, non-retryable API errors and usage aggregation for a job.
+`tests/test_synthesis_cache.py` covers cache hit, miss, invalidation and outage.
+`tests/test_evals.py` covers the evaluation metrics.
 
 ## 9. Known limitations
 
-- `google-generativeai` is deprecated upstream; moving to `google-genai` is pending.
+- The evaluation has no human-labelled TRL scores, so it cannot measure accuracy.
 - Grounding is lexical (section 4.3).
 - Rate limiting is per process (section 4.4).
 - Google Patents scraping depends on page markup and a local Chrome; it is disabled in the
