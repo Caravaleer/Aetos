@@ -9,8 +9,8 @@ The project draws a hard line between two kinds of output:
 
 | Output | Produced by | How it is checked |
 |---|---|---|
-| Per-document TRL, summary, technologies, relationships | Gemini | Pydantic schema (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
-| Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text |
+| Per-document TRL, summary, technologies, relationships | Gemini | Schema-constrained JSON output, then the Pydantic schema again (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
+| Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text. Cached until the topic's documents change |
 | Publication S-curve | `analytics.py` (pandas) | Deterministic count of stored documents per year |
 | TRL progression and trend | `analytics.py` (NumPy least squares) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
 | Technology co-occurrence | `analytics.py` (NetworkX) | Deterministic pair counts over grounded technology names |
@@ -27,7 +27,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and its limits.
 api.py            Flask app factory and routes
 auth.py           API key / demo token / JWT auth, scopes, topic validation, error envelope
 safeguards.py     Input sanitization, schemas, grounding, backoff, rate limiter, retry budget
-intelligence.py   Gemini prompts for per-document extraction and topic synthesis
+intelligence.py   Gemini calls (google-genai SDK, JSON output constrained by a response schema)
+llm_usage.py      Per-call token and latency accounting
 analytics.py      S-curve, TRL progression, technology co-occurrence
 worker.py         Celery task, job dispatch, job status
 database.py       MongoDB upserts keyed by a deterministic SHA-256 doc_id
@@ -36,6 +37,7 @@ ingest_patents.py Google Patents scraper (Selenium, optional)
 main.py           Command-line batch run without Celery or the API
 aetos-dashboard/  React dashboard (Create React App)
 tests/            pytest suite; runs without network, Gemini, MongoDB or Redis
+evals/            Offline extraction evaluation: 20 arXiv abstracts, runner, latest report
 ```
 
 `engine.py` and `index.html` are an earlier prototype (local transformers models and a
@@ -125,7 +127,7 @@ Every route except `/api/healthz` and `/api/auth/token` needs a credential when
 | `GET /api/topics` | `read:documents` | Analyzed topics that still match stored documents, newest first, with `document_count` (capped at `AETOS_QUERY_LIMIT`). A topic is recorded when an analysis run saves documents |
 | `POST /api/analyze/<topic>` | `write:analyze` | Body `{"num_documents": 1..AETOS_MAX_DOCUMENTS}`. 202 with `job_id` and `status_url`; 200 with `result` when `SYNC_FALLBACK=true`; 503 if Redis is down |
 | `GET /api/jobs/<job_id>` | `read:documents` | `state` is Celery's (`PENDING`, `STARTED`, `PROGRESS`, `SUCCESS`, `FAILURE`) |
-| `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the Gemini call |
+| `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the Gemini call. The synthesis is cached per topic and regenerated only when its source documents change; it includes `cached`, `generated_at` and `usage` (model calls, tokens, latency) |
 | `GET /api/analytics/scurve/<topic>` | `read:analytics` | |
 | `GET /api/analytics/convergence/<topic>` | `read:analytics` | |
 | `GET /api/analytics/trl_progression/<topic>` | `read:analytics` | |
@@ -169,6 +171,34 @@ The dashboard ships with a read-only demo token, so visitors can browse stored
 analyses but cannot start new (paid) Gemini runs. Deployment config lives in
 `vercel.json`, `.vercelignore`, `wsgi.py`, `[tool.vercel]` in `pyproject.toml`, and
 `aetos-dashboard/vercel.json`.
+
+## Evaluation
+
+`evals/` measures the per-document extraction on a fixed set of 20 real arXiv abstracts
+(four topics, fetched once with the pipeline's own `ingest.fetch_arxiv_data` and committed).
+[evals/REPORT.md](evals/REPORT.md) is the output of one live run against
+`gemini-3.5-flash-lite` with `google-genai` 3.9.0:
+
+- 19 of 20 documents analyzed; the 20th failed after three `503 UNAVAILABLE` responses
+  (model overloaded), so it is an availability failure, not a parsing one.
+- 19 of 19 responses received were schema-valid; 5 requests failed at the API and 4 retries
+  were spent.
+- Grounding removed 1 of 107 extracted entities and 0 of 44 relationships; median grounding
+  score 1.00 (minimum 0.89).
+- Call latency p50 1.6 s, p95 6.6 s; 14,938 tokens in total, about 750 per document.
+
+What this does and does not show: with schema-constrained output, malformed JSON was not
+the failure mode in this run; upstream availability was. Grounding is a lexical check, so
+high scores mean the extracted names appear in the abstract, not that the TRL is right;
+there are no human labels for TRL. The fixture also exposes an ingestion weakness: none of
+the five "solid state batteries" abstracts mentions batteries (three are about the SoLid
+neutrino detector), because the arXiv relevance filter accepts any single topic word.
+
+```bash
+python -m evals.run_eval              # live: needs GEMINI_API_KEY; rewrites REPORT.md
+python -m evals.run_eval --rerender   # rebuild REPORT.md from results.json, no model calls
+python -m evals.fetch_fixtures        # refetch the abstracts (changes the fixture)
+```
 
 ## Tests and checks
 
