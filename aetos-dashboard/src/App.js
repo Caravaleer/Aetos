@@ -2,6 +2,17 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import './App.css';
 import AnalyticsDashboard from './AnalyticsDashboard';
 import DocumentList from './DocumentList';
+import {
+  AlertIcon,
+  BrandMark,
+  ChartIcon,
+  CheckCircleIcon,
+  ExternalIcon,
+  InfoIcon,
+  LockIcon,
+  SearchIcon,
+} from './Icons';
+import { SourceBadge } from './AnalyticsDashboard';
 import { formatUsage } from './usage';
 import {
   apiFetch,
@@ -58,12 +69,16 @@ const Notice = ({ notice, onSignIn }) => {
     }
   }, [notice]);
   if (!notice) return null;
+  let Icon = InfoIcon;
+  if (notice.kind === 'error') Icon = AlertIcon;
+  else if (notice.kind === 'success') Icon = CheckCircleIcon;
   return (
     <div
       ref={ref}
-      className={`notice notice-${notice.kind}`}
+      className={`notice notice-${notice.kind} fade-in`}
       role={notice.kind === 'error' ? 'alert' : 'status'}
     >
+      <Icon className="notice-icon" />
       <div className="notice-body">
         {notice.title && <strong className="notice-title">{notice.title}</strong>}
         <span>{notice.message}</span>
@@ -89,28 +104,49 @@ const ProgressPanel = ({ busy, elapsed }) => {
   if (!busy) return null;
   const isAnalyze = busy.kind === 'analyze';
   const progress = busy.progress;
+  if (!isAnalyze) {
+    return (
+      <div className="analytics" aria-busy="true">
+        <p className="loading-line" role="status" aria-live="polite">
+          <span className="spinner spinner-small" aria-hidden="true" />
+          <span>
+            <strong>Loading stored analysis for “{busy.topic}”</strong> · Fetching stored papers…
+          </span>
+        </p>
+        <div className="skeleton skeleton-title" aria-hidden="true" />
+        <div className="stats" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton skeleton-stat" />
+          ))}
+        </div>
+        <div className="card skeleton-card" aria-hidden="true">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-line w-90" />
+          <div className="skeleton skeleton-line" />
+          <div className="skeleton skeleton-line w-75" />
+        </div>
+      </div>
+    );
+  }
+  const pct =
+    progress && progress.total > 0 ? Math.min(100, Math.round((progress.current / progress.total) * 100)) : null;
   return (
-    <div ref={ref} className="progress-panel" role="status" aria-live="polite">
+    <div ref={ref} className="progress-panel fade-in" role="status" aria-live="polite">
       <span className="spinner" aria-hidden="true" />
       <div className="progress-text">
-        <strong>
-          {isAnalyze ? `Analyzing “${busy.topic}”` : `Loading stored analysis for “${busy.topic}”`}
-        </strong>
-        {isAnalyze ? (
-          <>
-            <span>
-              Fetching up to {busy.numDocuments} arXiv papers and extracting fields with the model.
-              This usually takes 20–30 seconds; the controls unlock when it finishes.
-              {progress ? ` Paper ${progress.current} of ${progress.total}.` : ''}
-            </span>
-            <div className="progress-track" aria-hidden="true">
-              <div className="progress-bar" />
-            </div>
-            <span className="progress-elapsed">{elapsed}s elapsed</span>
-          </>
-        ) : (
-          <span>Fetching stored papers…</span>
-        )}
+        <strong>Analyzing “{busy.topic}”</strong>
+        <span>
+          Fetching up to {busy.numDocuments} arXiv papers and extracting fields with the model.
+          This usually takes 20–30 seconds; the controls unlock when it finishes.
+          {progress ? ` Paper ${progress.current} of ${progress.total}.` : ''}
+        </span>
+        <div className="progress-track" aria-hidden="true">
+          <div
+            className={`progress-bar ${pct !== null ? 'progress-bar-determinate' : ''}`}
+            style={pct !== null ? { width: `${pct}%` } : undefined}
+          />
+        </div>
+        <span className="progress-elapsed">{elapsed}s elapsed</span>
       </div>
     </div>
   );
@@ -416,19 +452,27 @@ function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <span className="brand-name">AETOS</span>
-            <span className="brand-tag">Technology intelligence</span>
+            <BrandMark />
+            <span className="brand-text">
+              <span className="brand-name">AETOS</span>
+              <span className="brand-tag">Technology intelligence</span>
+            </span>
           </div>
           <nav className="topbar-links" aria-label="Project links">
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
               Source
+              <ExternalIcon />
             </a>
             <a href={DESIGN_DOC_URL} target="_blank" rel="noopener noreferrer">
               Design doc
+              <ExternalIcon />
             </a>
           </nav>
           <div className="mode">
-            <span className={`mode-pill ${isAuthenticated ? 'mode-pill-operator' : ''}`}>{modeLabel}</span>
+            <span className={`mode-pill ${isAuthenticated ? 'mode-pill-operator' : ''}`}>
+              <span className="mode-dot" aria-hidden="true" />
+              {modeLabel}
+            </span>
             {isAuthenticated ? (
               <button type="button" className="btn btn-ghost btn-small" onClick={handleSignOut}>
                 Sign out
@@ -488,140 +532,186 @@ function App() {
         </section>
       )}
 
-      <main className="page">
-        <section className="intro">
-          <h1>Technology intelligence from arXiv papers</h1>
-          <p className="intro-text">
-            AETOS ingests arXiv papers on a technology topic, has a language model extract each
-            paper&apos;s technologies and readiness level (TRL), checked against its abstract, and
-            computes publication curves, technology co-occurrence and TRL trends deterministically
-            from those records. The model&apos;s only other job is a topic synthesis in which every
-            signal cites the papers it came from.
-          </p>
-          <div className="examples">
-            <span className="examples-label" id="examples-label">
-              Try a stored analysis
-            </span>
-            <div className="chips" role="group" aria-labelledby="examples-label">
-              {exampleTopics.map((item) => (
-                <button
-                  key={item.topic}
-                  type="button"
-                  className={`chip ${result?.topic === item.topic ? 'chip-active' : ''}`}
-                  aria-pressed={result?.topic === item.topic}
-                  onClick={() => loadStored(item.topic)}
-                  disabled={isBusy}
-                >
-                  {item.topic}
-                  {typeof item.document_count === 'number' && (
-                    <span className="chip-count">
-                      {item.document_count} {item.document_count === 1 ? 'paper' : 'papers'}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="search card" aria-label="Search">
-          <form className="search-form" onSubmit={handleSubmit}>
-            <div className="field field-topic">
-              <label htmlFor="topic-input">Topic</label>
-              <input
-                id="topic-input"
-                type="text"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g. photonics"
-                maxLength={100}
-                disabled={isBusy}
-              />
-            </div>
-            {canAnalyze && (
-              <div className="field field-count">
-                <label htmlFor="doc-count">Papers to fetch</label>
-                <select
-                  id="doc-count"
-                  value={numDocuments}
-                  onChange={(e) => setNumDocuments(Number(e.target.value))}
-                  disabled={isBusy}
-                >
-                  {DOC_COUNT_OPTIONS.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
+      <main>
+        <div className="hero">
+          <div className="hero-inner">
+            <section className="intro" aria-labelledby="page-title">
+              <p className="eyebrow">
+                arXiv papers <span className="eyebrow-sep">/</span> model extraction{' '}
+                <span className="eyebrow-sep">/</span> computed analytics
+              </p>
+              <h1 id="page-title">Technology intelligence from arXiv papers</h1>
+              <p className="intro-text">
+                AETOS ingests arXiv papers on a technology topic, has a language model extract each
+                paper&apos;s technologies and readiness level (TRL), checked against its abstract, and
+                computes publication curves, technology co-occurrence and TRL trends deterministically
+                from those records. The model&apos;s only other job is a topic synthesis in which every
+                signal cites the papers it came from.
+              </p>
+              <div className="examples">
+                <span className="examples-label" id="examples-label">
+                  Try a stored analysis
+                </span>
+                <div className="chips" role="group" aria-labelledby="examples-label">
+                  {exampleTopics.map((item) => (
+                    <button
+                      key={item.topic}
+                      type="button"
+                      className={`chip ${result?.topic === item.topic ? 'chip-active' : ''}`}
+                      aria-pressed={result?.topic === item.topic}
+                      onClick={() => loadStored(item.topic)}
+                      disabled={isBusy}
+                    >
+                      {item.topic}
+                      {typeof item.document_count === 'number' && (
+                        <span className="chip-count">
+                          {item.document_count} {item.document_count === 1 ? 'paper' : 'papers'}
+                        </span>
+                      )}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
-            )}
-            <div className="search-actions">
-              <button
-                type="submit"
-                className={`btn ${canAnalyze ? 'btn-secondary' : 'btn-primary'}`}
-                disabled={isBusy || !topic.trim()}
-              >
-                {busyKind === 'load' ? 'Loading…' : 'View stored'}
-              </button>
-              <button
-                type="button"
-                className={`btn ${canAnalyze ? 'btn-primary' : 'btn-secondary btn-locked'}`}
-                onClick={handleAnalyze}
-                disabled={isBusy}
-                aria-describedby="analyze-hint"
-              >
-                {busyKind === 'analyze' ? 'Analyzing…' : 'Analyze topic'}
-                {!canAnalyze && <span className="btn-note">needs API key</span>}
-              </button>
+            </section>
+
+            <section className="search card" aria-label="Search">
+              <form className="search-form" onSubmit={handleSubmit}>
+                <div className="field field-topic">
+                  <label htmlFor="topic-input">Topic</label>
+                  <div className="input-wrap">
+                    <SearchIcon />
+                    <input
+                      id="topic-input"
+                      type="text"
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      placeholder="e.g. photonics"
+                      maxLength={100}
+                      disabled={isBusy}
+                    />
+                  </div>
+                </div>
+                {canAnalyze && (
+                  <div className="field field-count">
+                    <label htmlFor="doc-count">Papers to fetch</label>
+                    <select
+                      id="doc-count"
+                      value={numDocuments}
+                      onChange={(e) => setNumDocuments(Number(e.target.value))}
+                      disabled={isBusy}
+                    >
+                      {DOC_COUNT_OPTIONS.map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="search-actions">
+                  <button
+                    type="submit"
+                    className={`btn ${canAnalyze ? 'btn-secondary' : 'btn-primary'}`}
+                    disabled={isBusy || !topic.trim()}
+                  >
+                    {busyKind === 'load' ? 'Loading…' : 'View stored'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${canAnalyze ? 'btn-primary' : 'btn-secondary btn-locked'}`}
+                    onClick={handleAnalyze}
+                    disabled={isBusy}
+                    aria-describedby="analyze-hint"
+                  >
+                    {!canAnalyze && <LockIcon />}
+                    {busyKind === 'analyze' ? 'Analyzing…' : 'Analyze topic'}
+                    {!canAnalyze && <span className="btn-note">needs API key</span>}
+                  </button>
+                </div>
+              </form>
+              <p className="search-hint" id="analyze-hint">
+                <InfoIcon />
+                <span>
+                  {hint} A topic shows the papers analyzed for it, plus any stored paper whose title or
+                  extracted technologies mention it.
+                </span>
+              </p>
+            </section>
+          </div>
+        </div>
+
+        <div className="page">
+          <ProgressPanel busy={busy} elapsed={elapsed} />
+          <Notice notice={notice} onSignIn={() => setShowSignIn(true)} />
+
+          {result && !isBusy && (
+            <section
+              ref={resultsRef}
+              className="results"
+              aria-label={`Results for ${result.topic}`}
+            >
+              {result.documents.length > 0 ? (
+                <>
+                  <AnalyticsDashboard topic={result.topic} />
+                  <DocumentList documents={result.documents} />
+                </>
+              ) : (
+                <div className="empty-state empty-state-start fade-in">
+                  <span className="empty-icon" aria-hidden="true">
+                    <SearchIcon />
+                  </span>
+                  <div>
+                    <h2>No stored papers match “{result.topic}”</h2>
+                    <p>
+                      Try one of the example topics above
+                      {canAnalyze ? ', or run a new analysis for this topic.' : '.'}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {!result && !isBusy && !notice && (
+            <div className="empty-state empty-state-start">
+              <span className="empty-icon" aria-hidden="true">
+                <ChartIcon />
+              </span>
+              <p className="empty-lead">
+                Pick an example topic above to see its synthesis, charts and per-paper details.
+              </p>
+              <ul className="feature-list" aria-label="What a stored analysis shows">
+                <li>
+                  <SourceBadge kind="model" />
+                  <strong>Topic synthesis</strong>
+                  Emerging signals, each citing the papers it came from.
+                </li>
+                <li>
+                  <SourceBadge kind="deterministic" />
+                  <strong>Publication curve and TRL trend</strong>
+                  Charts computed from the stored records.
+                </li>
+                <li>
+                  <SourceBadge kind="deterministic" />
+                  <strong>Technology co-occurrence</strong>
+                  Technology pairs named in the same paper.
+                </li>
+              </ul>
             </div>
-          </form>
-          <p className="search-hint" id="analyze-hint">
-            {hint} A topic shows the papers analyzed for it, plus any stored paper whose title or extracted technologies mention it.
-          </p>
-        </section>
-
-        <ProgressPanel busy={busy} elapsed={elapsed} />
-        <Notice notice={notice} onSignIn={() => setShowSignIn(true)} />
-
-        {result && !isBusy && (
-          <section
-            ref={resultsRef}
-            className="results"
-            aria-label={`Results for ${result.topic}`}
-          >
-            {result.documents.length > 0 ? (
-              <>
-                <AnalyticsDashboard topic={result.topic} />
-                <DocumentList documents={result.documents} />
-              </>
-            ) : (
-              <div className="empty-state card">
-                <h2>No stored papers match “{result.topic}”</h2>
-                <p>
-                  Try one of the example topics above
-                  {canAnalyze ? ', or run a new analysis for this topic.' : '.'}
-                </p>
-              </div>
-            )}
-          </section>
-        )}
-
-        {!result && !isBusy && !notice && (
-          <p className="empty-state empty-state-start">
-            Pick an example topic above to see its synthesis, charts and per-paper details.
-          </p>
-        )}
+          )}
+        </div>
       </main>
 
       <footer className="footer">
-        AETOS ·{' '}
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-          github.com/Caravaleer/Aetos
-        </a>{' '}
-        ·{' '}
-        <a href={DESIGN_DOC_URL} target="_blank" rel="noopener noreferrer">
-          Architecture
-        </a>
+        <div className="footer-inner">
+          <span className="footer-brand">AETOS</span>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            github.com/Caravaleer/Aetos
+          </a>
+          <a href={DESIGN_DOC_URL} target="_blank" rel="noopener noreferrer">
+            Architecture
+          </a>
+        </div>
       </footer>
     </div>
   );

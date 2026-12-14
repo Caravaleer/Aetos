@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ChevronIcon, ModelIcon } from './Icons';
 
 const MAX_AUTHORS_COLLAPSED = 3;
 
@@ -28,8 +29,21 @@ const GroundingBadge = ({ status, score }) => {
       className={`badge badge-grounding badge-grounding-${status}`}
       title="Share of model-extracted items found in the paper's abstract"
     >
+      <span className="badge-dot" aria-hidden="true" />
       {status}
       {pct ? ` · ${pct}` : ''}
+    </span>
+  );
+};
+
+const TrlMeter = ({ value }) => {
+  const level = Number(value);
+  if (!Number.isFinite(level)) return null;
+  return (
+    <span className="trl-meter" aria-hidden="true">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) => (
+        <i key={step} className={step <= level ? 'on' : undefined} />
+      ))}
     </span>
   );
 };
@@ -75,8 +89,11 @@ const PaperCard = ({ doc, index, expanded, onToggle }) => {
       </p>
       <div className="badge-row">
         <span className="badge badge-trl" title="Technology Readiness Level, 1 (basic research) to 9 (proven in operation)">
-          TRL {doc.TRL ?? 'n/a'}
-          <span className="badge-trl-scale">/9</span>
+          <span>
+            TRL {doc.TRL ?? 'n/a'}
+            <span className="badge-trl-scale">/9</span>
+          </span>
+          <TrlMeter value={doc.TRL} />
         </span>
         <GroundingBadge status={doc.guardrail_status} score={doc.grounding_score} />
       </div>
@@ -90,6 +107,7 @@ const PaperCard = ({ doc, index, expanded, onToggle }) => {
         onClick={onToggle}
       >
         {expanded ? 'Hide details' : 'Show details'}
+        <ChevronIcon />
       </button>
 
       {expanded && (
@@ -151,12 +169,15 @@ const DocumentList = ({ documents }) => {
     });
 
   return (
-    <section className="papers" aria-labelledby="papers-heading">
+    <section className="papers fade-in" aria-labelledby="papers-heading">
       <div className="section-head">
         <h2 id="papers-heading">
           Papers <span className="count">{documents.length}</span>
         </h2>
-        <span className="source-badge source-badge-model">Model-extracted</span>
+        <span className="source-badge source-badge-model">
+          <ModelIcon />
+          Model-extracted
+        </span>
         <button
           type="button"
           className="btn btn-link section-head-action"
