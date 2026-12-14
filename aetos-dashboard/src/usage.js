@@ -1,7 +1,7 @@
 // Formats model usage reported by the API, e.g. "10 model calls · 12.4k tokens · 8.1 s".
 // Token counts come from the model API's usage metadata; no cost is estimated here.
 
-const compactNumber = (value) => {
+export const compactNumber = (value) => {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
   return String(value);

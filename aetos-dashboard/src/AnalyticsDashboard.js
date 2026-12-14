@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -11,65 +11,118 @@ import {
   Filler,
 } from 'chart.js';
 import { apiFetch, describeApiError } from './apiClient';
-import { formatGeneratedAt, formatUsage } from './usage';
+import { compactNumber, formatGeneratedAt, formatUsage } from './usage';
+import { useChartTheme } from './chartTheme';
+import { ComputedIcon, ModelIcon } from './Icons';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
-const COLORS = {
-  series1: '#257de0',
-  series1Fill: 'rgba(37, 125, 224, 0.12)',
-  series2: '#f47230',
-  text: '#57606a',
-  grid: 'rgba(27, 31, 36, 0.08)',
-};
-
 const COLLAPSED_PAIRS = 8;
 
-const baseOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: { display: false },
-    tooltip: { backgroundColor: '#1b1f24', padding: 10 },
-  },
-  scales: {
-    x: { ticks: { color: COLORS.text }, grid: { display: false } },
-    y: {
-      beginAtZero: true,
-      ticks: { color: COLORS.text, precision: 0 },
-      grid: { color: COLORS.grid },
-    },
-  },
-};
-
-const trlOptions = {
-  ...baseOptions,
-  plugins: {
-    ...baseOptions.plugins,
-    legend: {
-      display: true,
-      position: 'bottom',
-      labels: { color: COLORS.text, boxWidth: 18, boxHeight: 2 },
-    },
-  },
-  scales: {
-    ...baseOptions.scales,
-    // TRL is defined on 1..9; a fixed scale keeps small changes from looking dramatic.
-    y: {
-      min: 1,
-      max: 9,
-      ticks: { color: COLORS.text, stepSize: 1 },
-      grid: { color: COLORS.grid },
-    },
+// Draws a hairline at the hovered x position so the shared tooltip has an anchor.
+const crosshairPlugin = {
+  id: 'crosshair',
+  afterDatasetsDraw(chart, _args, options) {
+    const active = chart.tooltip?.getActiveElements?.() || [];
+    if (active.length === 0 || !options?.color) return;
+    const { ctx, chartArea } = chart;
+    const x = active[0].element.x;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = options.color;
+    ctx.stroke();
+    ctx.restore();
   },
 };
 
-export const SourceBadge = ({ kind }) => (
-  <span className={`source-badge source-badge-${kind === 'deterministic' ? 'computed' : 'model'}`}>
-    {kind === 'deterministic' ? 'Computed' : 'Model-generated'}
-  </span>
-);
+const CHART_PLUGINS = [crosshairPlugin];
+
+const trimNumber = (value) => (typeof value === 'number' ? String(Number(value.toFixed(2))) : value);
+
+function buildOptions(theme, { trl = false } = {}) {
+  const font = { family: theme.font, size: 12 };
+  const ticks = { color: theme.axis, font, padding: 8 };
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    layout: { padding: { top: 6 } },
+    plugins: {
+      legend: { display: false },
+      crosshair: { color: theme.tooltipBorder },
+      tooltip: {
+        backgroundColor: theme.tooltipBg,
+        titleColor: theme.tooltipFg,
+        bodyColor: theme.tooltipFg,
+        footerColor: theme.tooltipMuted,
+        borderColor: theme.tooltipBorder,
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8,
+        boxPadding: 6,
+        caretSize: 6,
+        usePointStyle: true,
+        titleFont: { family: theme.font, size: 13, weight: '600' },
+        bodyFont: { family: theme.font, size: 13 },
+        callbacks: {
+          label: (ctx) => ` ${ctx.dataset.label}: ${trimNumber(ctx.parsed.y)}`,
+        },
+      },
+    },
+    scales: {
+      x: {
+        // Half a category of padding at each end keeps the first and last points clear of the edges.
+        offset: true,
+        grid: { display: false },
+        border: { color: theme.grid },
+        ticks: { ...ticks, maxRotation: 0, autoSkipPadding: 12 },
+      },
+      // TRL is defined on 1..9; a fixed scale keeps small changes from looking dramatic.
+      y: trl
+        ? {
+            min: 1,
+            max: 9,
+            border: { display: false },
+            grid: { color: theme.grid },
+            ticks: { ...ticks, stepSize: 1 },
+          }
+        : {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: theme.grid },
+            ticks: { ...ticks, precision: 0, maxTicksLimit: 6 },
+          },
+    },
+  };
+}
+
+const lineStyle = (color, theme) => ({
+  borderColor: color,
+  backgroundColor: color,
+  borderWidth: 2,
+  borderCapStyle: 'round',
+  borderJoinStyle: 'round',
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  pointBackgroundColor: color,
+  pointBorderColor: theme.pointRing,
+  pointBorderWidth: 2,
+  pointHoverBorderWidth: 2,
+  pointHoverBorderColor: theme.pointRing,
+});
+
+export const SourceBadge = ({ kind }) => {
+  const computed = kind === 'deterministic';
+  return (
+    <span className={`source-badge source-badge-${computed ? 'computed' : 'model'}`}>
+      {computed ? <ComputedIcon /> : <ModelIcon />}
+      {computed ? 'Computed' : 'Model-generated'}
+    </span>
+  );
+};
 
 const isHttp = (url) => Boolean(url) && String(url).startsWith('http');
 
@@ -113,6 +166,77 @@ function collectCitedSources(signals) {
   return [...byRef.values()].sort((a, b) => a.ref - b.ref);
 }
 
+const Stat = ({ label, value, unit, caption, source, meter }) => (
+  <div className="stat">
+    <dt>
+      {label}
+      <span
+        className={`source-dot source-dot-${source}`}
+        title={source === 'computed' ? 'Computed' : 'Reported for the model-generated synthesis'}
+        aria-hidden="true"
+      />
+    </dt>
+    <dd className="stat-value">
+      {value}
+      {unit && <span className="stat-unit">{unit}</span>}
+    </dd>
+    {caption && <dd className="stat-caption">{caption}</dd>}
+    {typeof meter === 'number' && (
+      <dd className="stat-meter" aria-hidden="true">
+        <span style={{ width: `${Math.max(0, Math.min(100, meter))}%` }} />
+      </dd>
+    )}
+  </div>
+);
+
+const StatTiles = ({ count, years, synthesis }) => {
+  const ok = synthesis && synthesis.status === 'ok' && synthesis.overall_summary;
+  const usage = synthesis?.usage;
+  const hasUsage = usage && typeof usage === 'object' && usage.calls > 0;
+  const groundingPct = Math.round((synthesis?.grounding_score || 0) * 100);
+  const removedCount =
+    (synthesis?.unverified_signals || []).length + (synthesis?.unverified_key_players || []).length;
+
+  return (
+    <dl className="stats fade-in fade-in-delay-1" aria-label="Key figures">
+      <Stat
+        label="Papers"
+        value={count ?? '–'}
+        caption={years ? `Published ${years}` : 'Stored for this topic'}
+        source="computed"
+      />
+      {ok && (
+        <Stat
+          label="Synthesis grounding"
+          value={groundingPct}
+          unit="%"
+          caption={`${synthesis.guardrail_status || 'checked'} · ${removedCount} removed`}
+          source="model"
+          meter={groundingPct}
+        />
+      )}
+      {hasUsage && (
+        <>
+          <Stat label="Model calls" value={usage.calls} caption="To write the synthesis" source="model" />
+          <Stat
+            label="Tokens"
+            value={compactNumber(Number(usage.total_tokens) || 0)}
+            caption="Reported by the model API"
+            source="model"
+          />
+          <Stat
+            label="Model latency"
+            value={(Number(usage.llm_latency_s) || 0).toFixed(1)}
+            unit=" s"
+            caption="Time spent in model calls"
+            source="model"
+          />
+        </>
+      )}
+    </dl>
+  );
+};
+
 const SynthesisCard = ({ synthesis }) => {
   if (!synthesis) return null;
   const ok = synthesis.status === 'ok' && synthesis.overall_summary;
@@ -124,76 +248,83 @@ const SynthesisCard = ({ synthesis }) => {
   const cited = collectCitedSources(signals);
   const usageText = formatUsage(synthesis.usage);
   const generatedText = formatGeneratedAt(synthesis.generated_at);
+  const hasAside = cited.length > 0 || players.length > 0;
 
   return (
-    <section className="card synthesis" aria-labelledby="synthesis-heading">
+    <section className="card synthesis fade-in fade-in-delay-2" aria-labelledby="synthesis-heading">
       <div className="card-head">
         <h3 id="synthesis-heading">Topic synthesis</h3>
         <SourceBadge kind="model" />
       </div>
       {ok ? (
-        <>
-          <p className="synthesis-summary">{synthesis.overall_summary}</p>
-          <p className="provenance-note">
-            Written by {synthesis.model || 'the model'} from the newest stored abstracts. Grounding:{' '}
-            {groundingPct}% of checks passed ({synthesis.guardrail_status}); {removedCount}{' '}
-            unsupported item(s) removed.
-          </p>
-          {(generatedText || usageText) && (
-            <p className="provenance-note usage-note" data-testid="synthesis-usage">
-              {generatedText && (
+        <div className={hasAside ? 'synthesis-grid' : undefined}>
+          <div className="synthesis-main">
+            <p className="synthesis-summary">{synthesis.overall_summary}</p>
+            <p className="provenance-note">
+              Written by {synthesis.model || 'the model'} from the newest stored abstracts. Grounding:{' '}
+              {groundingPct}% of checks passed ({synthesis.guardrail_status}); {removedCount}{' '}
+              unsupported item(s) removed.
+            </p>
+            {(generatedText || usageText) && (
+              <p className="provenance-note usage-note" data-testid="synthesis-usage">
+                {generatedText && (
+                  <>
+                    Generated {generatedText}
+                    {synthesis.cached ? ' (cached; regenerated when the stored papers change)' : ''}.
+                  </>
+                )}
+                {usageText && <> Cost to generate: {usageText}.</>}
+              </p>
+            )}
+            {signals.length > 0 && (
+              <>
+                <h4>Emerging signals</h4>
+                <ul className="signal-list">
+                  {signals.map((item, i) => (
+                    <li key={`sig-${i}`}>
+                      {item.signal} <CitationLinks sources={item.sources} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+          {hasAside && (
+            <div className="synthesis-aside">
+              {cited.length > 0 && (
                 <>
-                  Generated {generatedText}
-                  {synthesis.cached ? ' (cached; regenerated when the stored papers change)' : ''}.
+                  <h4>Cited papers</h4>
+                  <ol className="cited-list">
+                    {cited.map((src) => (
+                      <li key={`cited-${src.ref}`}>
+                        <span className="cited-ref">[{src.ref}]</span>{' '}
+                        {isHttp(src.source_url) ? (
+                          <a href={src.source_url} target="_blank" rel="noopener noreferrer">
+                            {src.title || src.source_url}
+                          </a>
+                        ) : (
+                          <span>{src.title || 'Untitled source'}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
                 </>
               )}
-              {usageText && <> Cost to generate: {usageText}.</>}
-            </p>
+              {players.length > 0 && (
+                <>
+                  <h4>Organizations named in the sources</h4>
+                  <ul className="tag-list">
+                    {players.map((player, i) => (
+                      <li key={`player-${i}`} className="tag">
+                        {player}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
           )}
-          {signals.length > 0 && (
-            <>
-              <h4>Emerging signals</h4>
-              <ul className="signal-list">
-                {signals.map((item, i) => (
-                  <li key={`sig-${i}`}>
-                    {item.signal} <CitationLinks sources={item.sources} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {cited.length > 0 && (
-            <>
-              <h4>Cited papers</h4>
-              <ol className="cited-list">
-                {cited.map((src) => (
-                  <li key={`cited-${src.ref}`}>
-                    <span className="cited-ref">[{src.ref}]</span>{' '}
-                    {isHttp(src.source_url) ? (
-                      <a href={src.source_url} target="_blank" rel="noopener noreferrer">
-                        {src.title || src.source_url}
-                      </a>
-                    ) : (
-                      src.title || 'Untitled source'
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-          {players.length > 0 && (
-            <>
-              <h4>Organizations named in the sources</h4>
-              <ul className="tag-list">
-                {players.map((player, i) => (
-                  <li key={`player-${i}`} className="tag">
-                    {player}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </>
+        </div>
       ) : (
         <p className="muted">
           The synthesis{' '}
@@ -208,8 +339,9 @@ const SynthesisCard = ({ synthesis }) => {
 const ConvergenceCard = ({ pairs, note }) => {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? pairs : pairs.slice(0, COLLAPSED_PAIRS);
+  const maxStrength = Math.max(1, ...pairs.map((item) => Number(item.strength) || 0));
   return (
-    <section className="card" aria-labelledby="convergence-heading">
+    <section className="card fade-in fade-in-delay-3" aria-labelledby="convergence-heading">
       <div className="card-head">
         <h3 id="convergence-heading">Technology co-occurrence</h3>
         <SourceBadge kind="deterministic" />
@@ -229,9 +361,17 @@ const ConvergenceCard = ({ pairs, note }) => {
               {visible.map((item, i) => (
                 <tr key={`conv-${i}`}>
                   <td>
-                    {item.tech_1} <span className="pair-sep">+</span> {item.tech_2}
+                    <span className="pair-tech">{item.tech_1}</span> <span className="pair-sep">+</span>{' '}
+                    <span className="pair-tech">{item.tech_2}</span>
                   </td>
-                  <td className="num">{item.strength}</td>
+                  <td className="num">
+                    <span className="pair-strength">
+                      <span className="pair-bar" aria-hidden="true">
+                        <span style={{ width: `${((Number(item.strength) || 0) / maxStrength) * 100}%` }} />
+                      </span>
+                      <span className="pair-value">{item.strength}</span>
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -250,19 +390,39 @@ const ConvergenceCard = ({ pairs, note }) => {
   );
 };
 
-const ChartCard = ({ id, title, note, empty, children }) => (
+const ChartCard = ({ id, title, subtitle, note, empty, legend, children }) => (
   <section className="card chart-card" aria-labelledby={id}>
     <div className="card-head">
       <h3 id={id}>{title}</h3>
       <SourceBadge kind="deterministic" />
     </div>
+    {subtitle && <p className="chart-subtitle">{subtitle}</p>}
     {empty ? (
       <p className="muted chart-empty">{empty}</p>
     ) : (
-      <div className="chart-wrapper">{children}</div>
+      <>
+        <div className="chart-wrapper">{children}</div>
+        {legend}
+      </>
     )}
     {note && <p className="provenance-note">{note}</p>}
   </section>
+);
+
+const SkeletonCard = ({ chart = false }) => (
+  <div className="card skeleton-card" aria-hidden="true">
+    <div className="skeleton skeleton-title" />
+    {chart ? (
+      <div className="skeleton skeleton-chart" />
+    ) : (
+      <>
+        <div className="skeleton skeleton-line w-90" />
+        <div className="skeleton skeleton-line" />
+        <div className="skeleton skeleton-line w-75" />
+        <div className="skeleton skeleton-line w-60" />
+      </>
+    )}
+  </div>
 );
 
 const LoadingCards = ({ topic }) => (
@@ -271,18 +431,32 @@ const LoadingCards = ({ topic }) => (
       <span className="spinner spinner-small" aria-hidden="true" /> Loading synthesis and charts for
       “{topic}”…
     </p>
-    <div className="skeleton skeleton-tall" />
+    <div className="stats" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="skeleton skeleton-stat" />
+      ))}
+    </div>
+    <SkeletonCard />
     <div className="chart-grid">
-      <div className="skeleton" />
-      <div className="skeleton" />
+      <SkeletonCard chart />
+      <SkeletonCard chart />
     </div>
   </div>
 );
+
+function yearSpan(points) {
+  const years = points.map((d) => Number(d.year)).filter((y) => Number.isFinite(y));
+  if (years.length === 0) return '';
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  return first === last ? String(first) : `${first}–${last}`;
+}
 
 const AnalyticsDashboard = ({ topic }) => {
   const [payload, setPayload] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const theme = useChartTheme();
 
   useEffect(() => {
     if (!topic) return undefined;
@@ -310,6 +484,9 @@ const AnalyticsDashboard = ({ topic }) => {
       cancelled = true;
     };
   }, [topic]);
+
+  const baseOptions = useMemo(() => buildOptions(theme), [theme]);
+  const trlOptions = useMemo(() => buildOptions(theme, { trl: true }), [theme]);
 
   if (!topic) return null;
   if (loading) return <LoadingCards topic={topic} />;
@@ -346,13 +523,10 @@ const AnalyticsDashboard = ({ topic }) => {
       {
         label: 'Cumulative papers',
         data: sCurvePoints.map((d) => d.cumulative_count),
-        borderColor: COLORS.series1,
-        backgroundColor: COLORS.series1Fill,
-        borderWidth: 2,
-        pointRadius: 4,
-        pointBackgroundColor: COLORS.series1,
+        ...lineStyle(theme.series1, theme),
+        backgroundColor: theme.series1Fill,
         fill: true,
-        tension: 0.3,
+        cubicInterpolationMode: 'monotone',
       },
     ],
   };
@@ -365,10 +539,7 @@ const AnalyticsDashboard = ({ topic }) => {
       {
         label: 'Mean TRL per year',
         data: history.map((d) => d.avg_trl),
-        borderColor: COLORS.series1,
-        backgroundColor: COLORS.series1,
-        borderWidth: 2,
-        pointRadius: 4,
+        ...lineStyle(theme.series1, theme),
       },
       {
         label: 'Linear trend (clamped to 1–9)',
@@ -376,18 +547,32 @@ const AnalyticsDashboard = ({ topic }) => {
           ...history.map((d, i) => (i === lastIndex && forecast.length > 0 ? d.avg_trl : null)),
           ...forecast.map((d) => d.avg_trl),
         ],
-        borderColor: COLORS.series2,
-        backgroundColor: COLORS.series2,
-        borderWidth: 2,
+        ...lineStyle(theme.series2, theme),
         borderDash: [6, 4],
         pointRadius: 3,
       },
     ],
   };
 
+  const trlLegend = (
+    <ul className="chart-legend" aria-label="Series">
+      <li>
+        <span className="legend-key legend-key-1" aria-hidden="true" />
+        Mean TRL per year
+      </li>
+      {forecast.length > 0 && (
+        <li>
+          <span className="legend-key legend-key-2" aria-hidden="true" />
+          Linear trend (clamped to 1–9)
+        </li>
+      )}
+    </ul>
+  );
+
   return (
     <div className="analytics">
-      <div className="results-head">
+      <div className="results-head fade-in">
+        <span className="results-kicker">Stored analysis</span>
         <h2>
           {payload.topic || topic}
           <span className="count">
@@ -405,18 +590,22 @@ const AnalyticsDashboard = ({ topic }) => {
         </p>
       </div>
 
+      <StatTiles count={count} years={yearSpan(sCurvePoints)} synthesis={payload.synthesis} />
+
       <SynthesisCard synthesis={payload.synthesis} />
 
-      <div className="chart-grid">
+      <div className="chart-grid fade-in fade-in-delay-3">
         <ChartCard
           id="scurve-heading"
           title="Publication curve"
+          subtitle="Cumulative stored papers by publication year"
           note={notes.s_curve}
           empty={sCurvePoints.length === 0 ? 'No dated papers available.' : ''}
         >
           <Line
             options={baseOptions}
             data={sCurveChartData}
+            plugins={CHART_PLUGINS}
             aria-label="Cumulative stored papers by publication year"
             role="img"
           />
@@ -424,12 +613,15 @@ const AnalyticsDashboard = ({ topic }) => {
         <ChartCard
           id="trl-heading"
           title="TRL progression"
+          subtitle="Mean TRL per publication year, on the fixed 1–9 scale"
           note={notes.trl_progression}
           empty={history.length === 0 ? 'Not enough TRL records to compute a trend.' : ''}
+          legend={trlLegend}
         >
           <Line
             options={trlOptions}
             data={trlProgressionData}
+            plugins={CHART_PLUGINS}
             aria-label="Mean TRL per publication year with a linear trend"
             role="img"
           />
