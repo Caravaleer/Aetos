@@ -1,0 +1,337 @@
+{
+  "built_at": "2026-12-14T18:00:44+00:00",
+  "source": "arXiv API via ingest.fetch_arxiv_data (sorted by relevance)",
+  "base_fixture": "evals/fixtures/arxiv_abstracts.json",
+  "topics": [
+    "quantum key distribution",
+    "solid state batteries",
+    "integrated photonics",
+    "perovskite solar cells",
+    "intelligent tutoring systems",
+    "recommender systems",
+    "speech recognition",
+    "drones"
+  ],
+  "documents": [
+    {
+      "id": "http://arxiv.org/abs/2611.29983v1",
+      "url": "http://arxiv.org/abs/2611.29983v1",
+      "title": "Cqlib: A High-Performance Software Stack for Quantum Computing",
+      "abstract": "This paper presents Cqlib, a high-performance software stack for quantum computing built around a unified quantum circuit model. Its native Rust core provides efficient implementations of circuit processing, quantum-state and operator computation, compilation, and optimization, while Python and C interfaces support algorithm development and system integration. Cqlib covers quantum program construction, simulation, analysis, compilation, device adaptation, and result processing under consistent program semantics. Through OpenQASM and the Quantum Control Instruction Set (QCIS), Cqlib supports program representation and hardware-oriented execution. Cqlib further provides backend interfaces for device execution, with Cqlib-Tianyan serving as one implementation for QCIS-compatible quantum hardware. Evaluations using parameterized compilation tasks from Benchpress and related tests show that Cqlib achieves good functional coverage, compilation correctness, and execution efficiency within the evaluated task scope. We develop Cqlib-Algorithm as a modular library of reusable operators and composable components for widely used quantum algorithms, including quantum search, phase estimation, and variational algorithms, with additional support for error mitigation. To complement these building blocks with domain-specific workflows, we further develop Cqlib-VQE, Cqlib-QAOA, and Cqlib-QML for application-level studies in quantum chemistry, combinatorial optimization, and quantum machine learning, respectively. Cqlib also integrates source-grounded Skills and MCP-based tools to support agent-assisted program generation, backend execution, and result-guided workflow refinement. Overall, Cqlib provides a unified and extensible software foundation that connects quantum algorithm development, simulation, compilation, and execution on QCIS-compatible quantum hardware.",
+      "published": "2026-11-23",
+      "topic": "quantum key distribution"
+    },
+    {
+      "id": "http://arxiv.org/abs/2311.00309v2",
+      "url": "http://arxiv.org/abs/2311.00309v2",
+      "title": "Analysis for satellite-based high-dimensional extended B92 and high-dimensional BB84 quantum key distribution",
+      "abstract": "A systematic analysis of the advantages and challenges associated with the satellite-based implementation of the high dimensional extended B92 (HD-Ext-B92) and high-dimensional BB84 (HD-BB84) protocol is analyzed. The method used earlier for obtaining the key rate for the HD-Ext-B92 is modified here and subsequently the variations of the key rate, probability distribution of key rate (PDR), and quantum bit error rate (QBER) with respect to dimension and noise parameter of a depolarizing channel is studied using the modified key rate equation. Further, the variations of average key rate (per pulse) with zenith angle and link length in different weather conditions in day and night considering extremely low noise for dimension d=32 are investigated using elliptic beam approximation. The effectiveness of the HD-(extended) protocols used here in creating satellite-based quantum key distribution links (both up-link and down-link) is established by appropriately modeling the atmosphere and analyzing the variation of average key rates with the probability distribution of the transmittance (PDT). The analysis performed here has revealed that in higher dimensions, HD-BB84 outperforms HD-Ext-B92 in terms of both key rate and noise tolerance. However, HD-BB84 experiences a more pronounced saturation of QBER in high dimensions.",
+      "published": "2023-11-01",
+      "topic": "quantum key distribution"
+    },
+    {
+      "id": "http://arxiv.org/abs/0903.3448v1",
+      "url": "http://arxiv.org/abs/0903.3448v1",
+      "title": "Comment on \"Quantum Key Distribution with Classical Bob\"",
+      "abstract": "In this comment, we present a frequency-shift attack on \"quantum key distribution with classical Bob\". This practical attack should also be considered in other two-way quantum key distribution protocols.",
+      "published": "2009-03-20",
+      "topic": "quantum key distribution"
+    },
+    {
+      "id": "http://arxiv.org/abs/2212.13089v3",
+      "url": "http://arxiv.org/abs/2212.13089v3",
+      "title": "New protocols for quantum key distribution with explicit upper and lower bound on secret key rate",
+      "abstract": "We present two new schemes for quantum key distribution (QKD) that neither require entanglement nor an ideal single-photon source, making them implementable with commercially available single-photon sources. These protocols are shown to be secure against multiple attacks, including intercept-resend and a class of collective attacks. We derive bounds on the key rate and demonstrate that a specific type of classical pre-processing can increase the tolerable error limit. A trade-off between quantum resources and information revealed to an eavesdropper (Eve) is observed, with higher efficiency achievable through the use of additional quantum resources. Specifically, our proposed protocols outperform the SARG04 protocol in terms of efficiency at the cost of more quantum resources.",
+      "published": "2022-12-26",
+      "topic": "quantum key distribution"
+    },
+    {
+      "id": "http://arxiv.org/abs/1506.08458v3",
+      "url": "http://arxiv.org/abs/1506.08458v3",
+      "title": "A largely self-contained and complete security proof for quantum key distribution",
+      "abstract": "In this work we present a security analysis for quantum key distribution, establishing a rigorous tradeoff between various protocol and security parameters for a class of entanglement-based and prepare-and-measure protocols. The goal of this paper is twofold: 1) to review and clarify the state-of-the-art security analysis based on entropic uncertainty relations, and 2) to provide an accessible resource for researchers interested in a security analysis of quantum cryptographic protocols that takes into account finite resource effects. For this purpose we collect and clarify several arguments spread in the literature on the subject with the goal of making this treatment largely self-contained. More precisely, we focus on a class of prepare-and-measure protocols based on the Bennett-Brassard (BB84) protocol as well as a class of entanglement-based protocols similar to the Bennett-Brassard-Mermin (BBM92) protocol. We carefully formalize the different steps in these protocols, including randomization, measurement, parameter estimation, error correction and privacy amplification, allowing us to be mathematically precise throughout the security analysis. We start from an operational definition of what it means for a quantum key distribution protocol to be secure and derive simple conditions that serve as sufficient condition for secrecy and correctness. We then derive and eventually discuss tradeoff relations between the block length of the classical computation, the noise tolerance, the secret key length and the security parameters for our protocols. Our results significantly improve upon previously reported tradeoffs.",
+      "published": "2015-06-28",
+      "topic": "quantum key distribution"
+    },
+    {
+      "id": "http://arxiv.org/abs/2602.12608v2",
+      "url": "http://arxiv.org/abs/2602.12608v2",
+      "title": "Introduction to High-Temperature Superconductivity for Solid State Chemists",
+      "abstract": "Superconductivity is one of the most amazing properties that metallic conductors exhibit. Electrical resistance is completely eliminated below the critical temperature (Tc), which is the most important parameter in superconductivity. Since the discovery of copper oxide superconductors 39 years ago, many solid state chemists have made significant contributions to the field by discovering new compounds and producing high-quality samples for physical measurements. However, superconductivity research remains challenging for most solid state chemists because it requires knowledge of complicated solid state physics. This manuscript aims to provide a simple, intuitive introduction to superconductivity using only fundamental physics concepts that solid state chemists are familiar with. The author investigates a wide range of materials and classifies them according to the superconductivity mechanisms that may drive them. Specifically focusing on a series of copper oxide superconductors with the highest Tc at ambient conditions, the remarkable material dependence of Tc and the underlying, unconventional superconductivity mechanism that leads to the high Tc are thoroughly examined. Although our understanding of cuprate superconductivity is still fragmented, the author believes that once the branches and leaves are removed, the story will be fairly simple, similar to the phonon-based superconductivity mechanism revealed by the BCS theory. Furthermore, potential strategies for raising the Tc of cuprates and other superconductors are discussed. The author hopes that this article will pique interest in superconductors in young solid state chemists and encourage them to pursue the discovery of still unknown and unexplored room-temperature superconductors in the future.",
+      "published": "2026-02-13",
+      "topic": "solid state batteries"
+    },
+    {
+      "id": "http://arxiv.org/abs/2507.05180v4",
+      "url": "http://arxiv.org/abs/2507.05180v4",
+      "title": "Electromagnetic energy calibration of the SoLid detector with horizontal muons",
+      "abstract": "SoLid is a neutrino experiment at very-short baseline searching for active-to-sterile oscillations of reactor antineutrinos. The detection principle is based on the pairing of two types of solid scintillators: polyvinyl toluene and $^6$Li:ZnS(Ag), which is a new technology used in this field of Physics. In addition to good neutron-gamma discrimination, this setup allows the detector to be highly segmented; the basic detection unit is a 5 cm cube. High segmentation provides numerous advantages including precise localisation of the Inverse Beta Decay (IBD) products, the derivation of an antineutrino energy estimator based on the isolated positron energy, and a powerful background reduction tool that relies on the topological signature of the signal. Finally, the system is read out by a network of WLS fibres coupled to photosensors. A relative electromagnetic calibration is performed with horizontal cosmic muons. This source poses the simplest calibration problem in which a single detection unit is involved. In addition, large muon energy deposits allow us to perform a calibration at the most detailed level (i.e. per fibre) and to accurately define the fraction of energy escaping to neighbouring detection cells. A statistical precision at the sub-percent level is reached. The paper also discusses two methods to calibrate the absolute energy scale. The first method relies on horizontal muons, though the precision is limited to around 10\\% because of the uncertainty in the energy distribution of such muons. A novel, alternative method based on the radioactive AmBe source is proposed. It takes advantage of the electron-positron pair-production process and provides a calibration point at 3.4 MeV (i.e. in the core of the IBD positron spectrum). The paper is concluded with various cross-check including a determination of the energy spectrum of the standard cosmogenic background candle: $^{12}$B.",
+      "published": "2025-07-07",
+      "topic": "solid state batteries"
+    },
+    {
+      "id": "http://arxiv.org/abs/1707.09430v1",
+      "url": "http://arxiv.org/abs/1707.09430v1",
+      "title": "Human in the Loop: Interactive Passive Automata Learning via Evidence-Driven State-Merging Algorithms",
+      "abstract": "We present an interactive version of an evidence-driven state-merging (EDSM) algorithm for learning variants of finite state automata. Learning these automata often amounts to recovering or reverse engineering the model generating the data despite noisy, incomplete, or imperfectly sampled data sources rather than optimizing a purely numeric target function. Domain expertise and human knowledge about the target domain can guide this process, and typically is captured in parameter settings. Often, domain expertise is subconscious and not expressed explicitly. Directly interacting with the learning algorithm makes it easier to utilize this knowledge effectively.",
+      "published": "2017-07-28",
+      "topic": "solid state batteries"
+    },
+    {
+      "id": "http://arxiv.org/abs/2404.03580v5",
+      "url": "http://arxiv.org/abs/2404.03580v5",
+      "title": "The CCube reconstruction algorithm for the SoLid experiment",
+      "abstract": "The SoLid experiment is a very-short-baseline experiment aimed at searching for nuclear reactor-produced active to sterile antineutrino oscillations. The detection principle is based on the pairing of two types of solid scintillators: polyvinyl toluene and $^6$LiF:ZnS(Ag), which is a new technology used in this field of Physics. In addition to good neutron-gamma discrimination, this setup allows the detector to be highly segmented (the basic detection unit is a 5 cm side cube). High segmentation provides numerous advantages, including the precise location of Inverse Beta Decay (IBD) products, the derivation of the considerate antineutrino energy estimator, and a powerful background reduction tool based on the topological signature of the signal. Finally, the system is read out by a network of wavelength-shifting fibres coupled to a photodetector (MPPC). This paper describes the design of the reconstruction algorithm that allows maximum use of the granularity of the detector. The goal of the algorithm is to convert the output of the optical-fibre readout to the list of the detection units from which it originated. This paper provides a performance comparison for three methods and concludes with a choice of the baseline approach for the experiment.",
+      "published": "2024-04-04",
+      "topic": "solid state batteries"
+    },
+    {
+      "id": "http://arxiv.org/abs/1409.7741v1",
+      "url": "http://arxiv.org/abs/1409.7741v1",
+      "title": "A White Paper on SoLID (Solenoidal Large Intensity Device)",
+      "abstract": "In order to fully exploit the physics potential of Jefferson Lab after 12 GeV energy upgrade, a new Solenoidal Large Acceptance Device (SoLID) is proposed. The SoLID spectrometer, with its unique capability of large acceptance and high luminosity, is ideal for precision measurements in semi-inclusive DIS to study transverse spin and transverse-momentum-dependent parton distributions of the nucleon, and for parity-violating Deep Inelastic Scattering (DIS) to perform precision tests of the Standard Model at low energy as well as addressing specific issues in nucleon structure including charge symmetry violation, d/u ratio and higher-twist effects due to di-quark. SoLID is also essential for precision measurements of J/ψelectroproduction in the threshold region to study non-perturbative gluon dynamics and interaction. Five highly rated SoLID experiments and two \"run group\" experiments have been approved by the JLab Physics Advisory Committee. The physics program is presented along with an overview of the SoLID instrumentation and its current status.",
+      "published": "2014-09-26",
+      "topic": "solid state batteries"
+    },
+    {
+      "id": "http://arxiv.org/abs/2102.03323v2",
+      "url": "http://arxiv.org/abs/2102.03323v2",
+      "title": "Roadmap on Integrated Quantum Photonics",
+      "abstract": "Integrated photonics is at the heart of many classical technologies, from optical communications to biosensors, LIDAR, and data center fiber interconnects. There is strong evidence that these integrated technologies will play a key role in quantum systems as they grow from few-qubit prototypes to tens of thousands of qubits. The underlying laser and optical quantum technologies, with the required functionality and performance, can only be realized through the integration of these components onto quantum photonic integrated circuits (QPICs) with accompanying electronics. In the last decade, remarkable advances in quantum photonic integration and a dramatic reduction in optical losses have enabled benchtop experiments to be scaled down to prototype chips with improvements in efficiency, robustness, and key performance metrics. The reduction in size, weight, power, and improvement in stability that will be enabled by QPICs will play a key role in increasing the degree of complexity and scale in quantum demonstrations. In the next decade, with sustained research, development, and investment in the quantum photonic ecosystem (i.e. PIC-based platforms, devices and circuits, fabrication and integration processes, packaging, and testing and benchmarking), we will witness the transition from single- and few-function prototypes to the large-scale integration of multi-functional and reconfigurable QPICs that will define how information is processed, stored, transmitted, and utilized for quantum computing, communications, metrology, and sensing. This roadmap highlights the current progress in the field of integrated quantum photonics, future challenges, and advances in science and technology needed to meet these challenges.",
+      "published": "2021-02-05",
+      "topic": "integrated photonics"
+    },
+    {
+      "id": "http://arxiv.org/abs/1006.4854v1",
+      "url": "http://arxiv.org/abs/1006.4854v1",
+      "title": "Graphene Photonics and Optoelectronics",
+      "abstract": "The richness of optical and electronic properties of graphene attracts enormous interest. Graphene has high mobility and optical transparency, in addition to flexibility, robustness and environmental stability. So far, the main focus has been on fundamental physics and electronic devices. However, we believe its true potential to be in photonics and optoelectronics, where the combination of its unique optical and electronic properties can be fully exploited, even in the absence of a bandgap, and the linear dispersion of the Dirac electrons enables ultra-wide-band tunability. The rise of graphene in photonics and optoelectronics is shown by several recent results, ranging from solar cells and light emitting devices, to touch screens, photodetectors and ultrafast lasers. Here we review the state of the art in this emerging field.",
+      "published": "2010-06-24",
+      "topic": "integrated photonics"
+    },
+    {
+      "id": "http://arxiv.org/abs/2301.12635v1",
+      "url": "http://arxiv.org/abs/2301.12635v1",
+      "title": "Semimetal-Monolayer Transition Metal Dichalcogenides Photodetectors for Wafer-Scale Ultraviolet Photonics",
+      "abstract": "Atomically thin two-dimensional (2D) transition metal dichalcogenides (TMDs), such as MoS$_2$, are promising candidates for nanoscale photonics because of strong-light matter interactions. However, Fermi level pinning due to metal-induced gap (MIGS) states at the metals-monolayer MoS$_2$ interface limits the application of optoelectronic devices based on conventional metals because of the high contact resistance of the Schottky contacts. On the other hand, a semimetal-TMD-semimetal device can overcome this limitation, where the MIGS are sufficiently suppressed and can result in ohmic contacts. Here we demonstrate the optoelectronic performance of a bismuth-monolayer (1L) MoS$_2$-bismuth device with ohmic electrical contacts and extraordinary optoelectronic properties. To address the wafer-scale production, we grew full coverage 1L MoS$_2$ by using chemical vapor deposition method. We measured high photoresponsivity of 300 A/W in the UV regime at 77 K, which translates into an external quantum efficiency (EQE) ~ 1000 or $10^5$%. We found that the 90% rise time of our devices at 77 K is 0.1 ms, which suggests that the current devices can operate at the speed of ~ 10 kHz. The combination of large-array device fabrication, high sensitivity, and high-speed response offers great potential for applications in photonics that includes integrated optoelectronic circuits.",
+      "published": "2023-01-30",
+      "topic": "integrated photonics"
+    },
+    {
+      "id": "http://arxiv.org/abs/2410.18550v1",
+      "url": "http://arxiv.org/abs/2410.18550v1",
+      "title": "Cryogenic Optical-to-Microwave Conversion Using Si Photonic Integrated Circuit Ge Photodiodes",
+      "abstract": "Integrated circuit technology enables the scaling of circuit complexity and functionality while maintaining manufacturability and reliability. Integration is expected to play an important role in quantum information technologies, including in the highly demanding task of producing the classical signals to control and measure quantum circuits at scales needed for fault-tolerant quantum computation. Here we experimentally characterize the cryogenic performance of a miniaturized photonic integrated circuit fabricated by a commercial foundry that down-converts classical optical signals to microwave signals. The circuit consists of waveguide-integrated germanium PIN photodiodes packaged using a scalable photonic wire bonding approach to a multi-channel optical fiber array that provides the optical excitation. We find the peak optical-to-microwave conversion response to be $\\sim 150 \\pm 13$ mA/W in the O-band at 4.2 K, well below the temperature the circuit was designed for and tested at in the past, for two different diode designs. The second diode design operates to over 6 GHz of 3 dB bandwidth making it suitable for controlling quantum circuits, with improvements in bandwidth and response expected from improved packaging. The demonstrated miniaturization and integration offers new perspectives for wavelength-division multiplexed control of microwave quantum circuits and scalable processors using light delivered by optical fiber arrays.",
+      "published": "2024-10-24",
+      "topic": "integrated photonics"
+    },
+    {
+      "id": "http://arxiv.org/abs/1101.5556v2",
+      "url": "http://arxiv.org/abs/1101.5556v2",
+      "title": "Mode expansions in the quantum electrodynamics of photonic media with disorder",
+      "abstract": "We address two issues in the quantum electrodynamical description of photonic media with some disorder, neglecting material dispersion. When choosing a gauge in which the static potential vanishes, the normal modes of the medium with disorder satisfy another transversality condition than the modes of the ideal medium. Our first result is an integral equation for optical modes such that all perturbation-theory solutions automatically satisfy the desired transversality condition. Secondly, when expanding the vector potential for the medium with disorder in terms of the normal modes of the ideal structure, we find the gauge transformation that makes the static potential zero, thereby generalizing work by Glauber and Lewenstein [Phys. Rev. A 43, 467 (1991)]. Our results are relevant for the quantum optics of disordered photonic crystals.",
+      "published": "2011-01-28",
+      "topic": "integrated photonics"
+    },
+    {
+      "id": "http://arxiv.org/abs/1606.00335v2",
+      "url": "http://arxiv.org/abs/1606.00335v2",
+      "title": "Dynamic electrical behavior of halide perovskite based solar cells",
+      "abstract": "A dynamic electrical model is introduced to investigate the hysteretic effects in the I-V characteristics of perovskite based solar cells. By making a simple ansatz for the polarization relaxation, our model is able to reproduce qualitatively and quantitatively detailed features of measured I-V characteristics. Pre-poling effects are discussed, pointing out the differences between initially over- and under-polarized samples. In particular, the presence of the current over-shoot observed in the reverse characteristics is correlated with the solar cell pre-conditioning. Furthermore, the dynamic hysteresis is analyzed with respect to changing the bias scan rate, the obtained results being consistent with experimentally reported data: the hysteresis amplitude is maximum at intermediate scan rates, while at very slow and very fast ones it becomes negligible. The effects induced by different relaxation time scales are assessed. The proposed dynamic electrical model offers a comprehensive view of the solar cell operation, being a practical tool for future calibration of tentative microscopic descriptions.",
+      "published": "2016-06-01",
+      "topic": "perovskite solar cells"
+    },
+    {
+      "id": "http://arxiv.org/abs/2004.00308v2",
+      "url": "http://arxiv.org/abs/2004.00308v2",
+      "title": "Radiation hardness and post irradiation regeneration behavior of GaInAsP solar cells",
+      "abstract": "Recent developments have renewed the demand for solar cells with increased tolerance to radiation damage. To investigate the specific irradiation damage of 1 MeV electron irradiation in GaInAsP lattice matched to InP for varying In and P contents, a simulation based analysis is employed: by fitting the quantum efficiency and open-circuit voltage simultaneously before and after irradiation, the induced changes in lifetime are detected. Furthermore, the reduction of irradiation damage during regeneration under typical satellite operating conditions for GEO missions (60°C and AM0 illumination) is investigated. A clear decrease of the radiation damage is observed after post irradiation regeneration. This regeneration effect is stronger for increasing InP-fraction. It is demonstrated that the irradiation induced defect recombination coefficient for irradiation with 1 MeV electrons after regeneration for 216 hours can be described with a linear function of InP-fraction between 1*10$^{-5}$ cm$^2$/s for GaAs and 7*10$^{-7}$ cm$^2$/s for InP. The results show that GaInAsP is a promising material for radiation hard space solar cells.",
+      "published": "2020-04-01",
+      "topic": "perovskite solar cells"
+    },
+    {
+      "id": "http://arxiv.org/abs/2510.19712v2",
+      "url": "http://arxiv.org/abs/2510.19712v2",
+      "title": "Unraveling the defect landscape of wide-bandgap perovskites from electrical and photoelectrical characterization of thin films and solar cells",
+      "abstract": "Understanding and controlling defect states in halide perovskites is critical to advancing their performance in solar cells, yet their complex defect landscape remains elusive. Charged defects in perovskites can migrate under an applied electric field, complicating their characterization by conventional approaches. Here, we integrate current-voltage (IV) and thermal admittance spectroscopy (TAS) with lateral photocurrent methods, including thermal steady-state photocurrent (SSPC) and steady-state photocarrier grating (SSPG), to probe the kinetic and electrical properties of defects in thin films of vacuum-deposited FA$_{0.7}$Cs$_{0.3}$Pb(I$_{0.9}$Br$_{0.1}$)$_3$ perovskite. The experimental results are interpreted with advanced numerical simulations to account not only for the energy positions of defects in the bandgap but also for their mobilities. The low activation energies observed in the capacitance steps rule out free-carrier trapping and emission as their origin, pointing instead to charged-defect (or ionic) migration. We estimate the free-carrier mobilities and the defect distribution inside the bandgap, along with their capture coefficients. Our results reveal exponential bandtail states arising from dynamic lattice disorder and identify a Gaussian-like defect distribution 0.21~eV from the band edge, which dominates recombination. Donors and acceptors are present at nearly equal concentrations ($\\sim 2 \\times 10^{18}$~cm$^{-3}$). The mobile species responsible for the capacitance steps is one of the dopants, exhibiting an average mobility of $10^{-8}$~cm$^2$~V$^{-1}$~s$^{-1}$ at 300~K with a thermal activation energy of around 0.34~eV.",
+      "published": "2025-10-22",
+      "topic": "perovskite solar cells"
+    },
+    {
+      "id": "http://arxiv.org/abs/1909.03838v2",
+      "url": "http://arxiv.org/abs/1909.03838v2",
+      "title": "Efficient indoor p-i-n hybrid perovskite solar cells using low temperature solution processed NiO as hole extraction layers",
+      "abstract": "Hybrid perovskites have received tremendous attention due to their exceptional photovoltaic and optoelectronic properties. Among the two widely used perovskite solar cell device architectures of n-ip and p-i-n, the latter is interesting in terms of its simplicity of fabrication and lower energy input. However this structure mostly uses PEDOT:PSS as a hole transporting layer which can accelerate the perovskite solar cell degradation. Hence the development of stable, inorganic hole extraction layers (HEL), without compromising the simplicity of device fabrication is crucial in this fast-growing photovoltaic field. Here we demonstrate a low temperature (~100 oC) solution - processed and ultrathin (~ 6 nm) NiO nanoparticle thin films as an efficient HEL for CH3NH3PbI3 based perovskite solar cells. We measure a power conversion efficiency (PCE) of 13.3 % on rigid glass substrates and 8.5 % on flexible substrates. A comparison with PEDOT:PSS based MAPbI3 solar cells (PCE ~ 7.9 %) shows that NiO based solar cells have higher short circuit current density and improved open circuit voltage (1.03V). Apart from the photovoltaic performance under 1 Sun, the efficient hole extraction property of NiO is demonstrated for indoor lighting as well with a PCE of 23.0 % for NiO based CH3NH3PbI2.9Cl0.1 p-i-n solar cells under compact fluorescent lighting. Compared to the perovskite solar cells fabricated on PEDOT:PSS HEL, better shelf-life stability is observed for perovskite solar cells fabricated on NiO HEL. Detailed microstructural and photophysical investigations imply uniform morphology, lower recombination losses, and improved charge transfer properties for CH3NH3PbI3 grown on NiO HEL.",
+      "published": "2019-09-09",
+      "topic": "perovskite solar cells"
+    },
+    {
+      "id": "http://arxiv.org/abs/1709.01787v2",
+      "url": "http://arxiv.org/abs/1709.01787v2",
+      "title": "Organic and perovskite solar cells for space applications",
+      "abstract": "For almost sixty years, solar energy for space applications has relied on inorganic photovoltaics, evolving from solar cells made of single crystalline silicon to triple junctions based on germanium and III-V alloys. The class of organic-based photovoltaics, which ranges from all-organic to hybrid perovskites, has the potential of becoming a disruptive technology in space applications, thanks to the unique combination of appealing intrinsic properties (e.g. record high specific power, tunable absorption window) and processing possibilities. Here, we report on the launch of the stratospheric mission OSCAR, which demonstrated for the first time organic-based solar cell operation in extra-terrestrial conditions. This successful maiden flight for organic-based photovoltaics opens a new paradigm for solar electricity in space, from satellites to orbital and planetary space stations.",
+      "published": "2017-08-28",
+      "topic": "perovskite solar cells"
+    },
+    {
+      "id": "http://arxiv.org/abs/2503.09748v1",
+      "url": "http://arxiv.org/abs/2503.09748v1",
+      "title": "Advancing Education through Tutoring Systems: A Systematic Literature Review",
+      "abstract": "This study systematically reviews the transformative role of Tutoring Systems, encompassing Intelligent Tutoring Systems (ITS) and Robot Tutoring Systems (RTS), in addressing global educational challenges through advanced technologies. As many students struggle with proficiency in core academic areas, Tutoring Systems emerge as promising solutions to bridge learning gaps by delivering personalized and adaptive instruction. ITS leverages artificial intelligence (AI) models, such as Bayesian Knowledge Tracing and Large Language Models, to provide precise cognitive support, while RTS enhances social and emotional engagement through human-like interactions. This systematic review, adhering to the PRISMA framework, analyzed 86 representative studies. We evaluated the pedagogical and technological advancements, engagement strategies, and ethical considerations surrounding these systems. Based on these parameters, Latent Class Analysis was conducted and identified three distinct categories: computer-based ITS, robot-based RTS, and multimodal systems integrating various interaction modes. The findings reveal significant advancements in AI techniques that enhance adaptability, engagement, and learning outcomes. However, challenges such as ethical concerns, scalability issues, and gaps in cognitive adaptability persist. The study highlights the complementary strengths of ITS and RTS, proposing integrated hybrid solutions to maximize educational benefits. Future research should focus on bridging gaps in scalability, addressing ethical considerations comprehensively, and advancing AI models to support diverse educational needs.",
+      "published": "2025-03-12",
+      "topic": "intelligent tutoring systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/1302.7081v1",
+      "url": "http://arxiv.org/abs/1302.7081v1",
+      "title": "Review of intelligent tutoring systems using bayesian approach",
+      "abstract": "With advancement in computer science research on artificial intelligence and in cognitive psychology research on human learning and performance, the next generation of computer-based tutoring systems moved beyond the simple presentation of pages of text or graphics. These new intelligent tutoring systems (ITSs) called cognitive tutors; incorporated model-tracing technology which is a cognitive model of student problem solving that captures students multiple strategies and common misconceptions. Such Intelligent tutoring systems or Knowledge Based Tutoring Systems can guide learners to progress in the learning process at their best. This paper deals with the review of various Intelligent tutoring systems using Bayesian Networks and how Bayesian Networks can be used for efficient decision making.",
+      "published": "2013-02-28",
+      "topic": "intelligent tutoring systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2005.05024v1",
+      "url": "http://arxiv.org/abs/2005.05024v1",
+      "title": "Intelligent Tutoring Systems for Generation Z's Addiction",
+      "abstract": "As generation Z's big data is flooding the Internet through social nets, neural network based data processing is turning an important cornerstone, showing significant potential for fast extraction of data patterns. Online course delivery and associated tutoring are transforming into customizable, on-demand services driven by the learner. Besides automated grading, strong potential exists for the development and deployment of next generation intelligent tutoring software agents. Self-adaptive, online tutoring agents exhibiting \"intelligent-like\" behavior, being capable \"to learn\" from the learner, will become the next educational superstars. Over the past decade, computer-based tutoring agents were deployed in a variety of extended reality environments, from patient rehabilitation to psychological trauma healing. Most of these agents are driven by a set of conditional control statements and a large answers/questions pairs dataset. This article provides a brief introduction on Generation Z's addiction to digital information, highlights important efforts for the development of intelligent dialogue systems, and explains the main components and important design decisions for Intelligent Tutoring System.",
+      "published": "2020-04-15",
+      "topic": "intelligent tutoring systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/1812.09628v1",
+      "url": "http://arxiv.org/abs/1812.09628v1",
+      "title": "Intelligent Tutoring Systems: A Comprehensive Historical Survey with Recent Developments",
+      "abstract": "This paper provides interested beginners with an updated and detailed introduction to the field of Intelligent Tutoring Systems (ITS). ITSs are computer programs that use artificial intelligence techniques to enhance and personalize automation in teaching. This paper is a literature review that provides the following: First, a review of the history of ITS along with a discussion on the interface between human learning and computer tutors and how effective ITSs are in contemporary education. Second, the traditional architectural components of an ITS and their functions are discussed along with approaches taken by various ITSs. Finally, recent innovative ideas in ITS systems are presented. This paper concludes with some of the author's views regarding future work in the field of intelligent tutoring systems.",
+      "published": "2018-12-23",
+      "topic": "intelligent tutoring systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2610.33467v1",
+      "url": "http://arxiv.org/abs/2610.33467v1",
+      "title": "A Personalized and Adaptive Intelligent Tutoring System for Psychomotor Learning",
+      "abstract": "Intelligent tutoring systems (ITSs) have advanced learner motivation and personalization in cognitive domains, but extending these gains to psychomotor tasks remains challenging. Existing psychomotor ITSs rely on learner models built before instruction or updated once per module, leaving open how to use real-time assessments of learner cognitive state for finer-grained personalization. Psychomotor learning involves multiple tutoring objectives, including calibrating self-confidence to performance, calibrating workload per the Yerkes-Dodson Law, and driving skill progression toward higher learning stages. How to balance these objectives for learners, and adjust that balance over time, remains open. This study proposes and evaluates an online personalization algorithm that continuously reprioritizes tutoring objectives to match learners' evolving needs. Rather than weighting objectives equally, the actor-critic-inspired algorithm dynamically updates reward weights using recent measures of self-confidence, workload, and performance. These weights inform a multi-input, multi-output cognitive control framework that synthesizes learner-specific tutoring policies via model-based planning. The approach was evaluated in a human-subject study (N = 40) with a 2D quadrotor landing task. Clustering of the learned reward weights revealed distinct prioritization patterns across learners, indicating the algorithm captures heterogeneity in learner needs. Learners whose weights shifted more substantially tended to reach higher final performance, and those whose weights consistently emphasized workload calibration achieved the strongest outcomes. These findings advance online learner modeling and control-based personalization in psychomotor ITSs, showing how adaptive tutoring can better support learning by aligning instructional decisions with learners' evolving cognitive and performance states.",
+      "published": "2026-10-24",
+      "topic": "intelligent tutoring systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2411.07569v1",
+      "url": "http://arxiv.org/abs/2411.07569v1",
+      "title": "Towards Automated Model Design on Recommender Systems",
+      "abstract": "The increasing popularity of deep learning models has created new opportunities for developing AI-based recommender systems. Designing recommender systems using deep neural networks requires careful architecture design, and further optimization demands extensive co-design efforts on jointly optimizing model architecture and hardware. Design automation, such as Automated Machine Learning (AutoML), is necessary to fully exploit the potential of recommender model design, including model choices and model-hardware co-design strategies. We introduce a novel paradigm that utilizes weight sharing to explore abundant solution spaces. Our paradigm creates a large supernet to search for optimal architectures and co-design strategies to address the challenges of data multi-modality and heterogeneity in the recommendation domain. From a model perspective, the supernet includes a variety of operators, dense connectivity, and dimension search options. From a co-design perspective, it encompasses versatile Processing-In-Memory (PIM) configurations to produce hardware-efficient models. Our solution space's scale, heterogeneity, and complexity pose several challenges, which we address by proposing various techniques for training and evaluating the supernet. Our crafted models show promising results on three Click-Through Rates (CTR) prediction benchmarks, outperforming both manually designed and AutoML-crafted models with state-of-the-art performance when focusing solely on architecture search. From a co-design perspective, we achieve 2x FLOPs efficiency, 1.8x energy efficiency, and 1.5x performance improvements in recommender models.",
+      "published": "2024-11-12",
+      "topic": "recommender systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/1303.0093v1",
+      "url": "http://arxiv.org/abs/1303.0093v1",
+      "title": "Multidimensional Social Network in the Social Recommender System",
+      "abstract": "All online sharing systems gather data that reflects users' collective behaviour and their shared activities. This data can be used to extract different kinds of relationships, which can be grouped into layers, and which are basic components of the multidimensional social network proposed in the paper. The layers are created on the basis of two types of relations between humans, i.e. direct and object-based ones which respectively correspond to either social or semantic links between individuals. For better understanding of the complexity of the social network structure, layers and their profiles were identified and studied on two, spanned in time, snapshots of the Flickr population. Additionally, for each layer, a separate strength measure was proposed. The experiments on the Flickr photo sharing system revealed that the relationships between users result either from semantic links between objects they operate on or from social connections of these users. Moreover, the density of the social network increases in time. The second part of the study is devoted to building a social recommender system that supports the creation of new relations between users in a multimedia sharing system. Its main goal is to generate personalized suggestions that are continuously adapted to users' needs depending on the personal weights assigned to each layer in the multidimensional social network. The conducted experiments confirmed the usefulness of the proposed model.",
+      "published": "2013-03-01",
+      "topic": "recommender systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2009.12192v1",
+      "url": "http://arxiv.org/abs/2009.12192v1",
+      "title": "Tuning Word2vec for Large Scale Recommendation Systems",
+      "abstract": "Word2vec is a powerful machine learning tool that emerged from Natural Lan-guage Processing (NLP) and is now applied in multiple domains, including recom-mender systems, forecasting, and network analysis. As Word2vec is often used offthe shelf, we address the question of whether the default hyperparameters are suit-able for recommender systems. The answer is emphatically no. In this paper, wefirst elucidate the importance of hyperparameter optimization and show that un-constrained optimization yields an average 221% improvement in hit rate over thedefault parameters. However, unconstrained optimization leads to hyperparametersettings that are very expensive and not feasible for large scale recommendationtasks. To this end, we demonstrate 138% average improvement in hit rate with aruntime budget-constrained hyperparameter optimization. Furthermore, to makehyperparameter optimization applicable for large scale recommendation problemswhere the target dataset is too large to search over, we investigate generalizinghyperparameters settings from samples. We show that applying constrained hy-perparameter optimization using only a 10% sample of the data still yields a 91%average improvement in hit rate over the default parameters when applied to thefull datasets. Finally, we apply hyperparameters learned using our method of con-strained optimization on a sample to the Who To Follow recommendation serviceat Twitter and are able to increase follow rates by 15%.",
+      "published": "2020-09-24",
+      "topic": "recommender systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2211.16366v1",
+      "url": "http://arxiv.org/abs/2211.16366v1",
+      "title": "Reusable Self-Attention-based Recommender System for Fashion",
+      "abstract": "A large number of empirical studies on applying self-attention models in the domain of recommender systems are based on offline evaluation and metrics computed on standardized datasets, without insights on how these models perform in real life scenarios. Moreover, many of them do not consider information such as item and customer metadata, although deep-learning recommenders live up to their full potential only when numerous features of heterogeneous types are included. Also, typically recommendation models are designed to serve well only a single use case, which increases modeling complexity and maintenance costs, and may lead to inconsistent customer experience. In this work, we present a reusable Attention-based Fashion Recommendation Algorithm (AFRA), that utilizes various interaction types with different fashion entities such as items (e.g., shirt), outfits and influencers, and their heterogeneous features. Moreover, we leverage temporal and contextual information to address both short and long-term customer preferences. We show its effectiveness on outfit recommendation use cases, in particular: 1) personalized ranked feed; 2) outfit recommendations by style; 3) similar item recommendation and 4) in-session recommendations inspired by most recent customer actions. We present both offline and online experimental results demonstrating substantial improvements in customer retention and engagement.",
+      "published": "2022-11-29",
+      "topic": "recommender systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2111.13463v2",
+      "url": "http://arxiv.org/abs/2111.13463v2",
+      "title": "Generating Usage-related Questions for Preference Elicitation in Conversational Recommender Systems",
+      "abstract": "A key distinguishing feature of conversational recommender systems over traditional recommender systems is their ability to elicit user preferences using natural language. Currently, the predominant approach to preference elicitation is to ask questions directly about items or item attributes. Users searching for recommendations may not have deep knowledge of the available options in a given domain. As such, they might not be aware of key attributes or desirable values for them. However, in many settings, talking about the planned use of items does not present any difficulties, even for those that are new to a domain. In this paper, we propose a novel approach to preference elicitation by asking implicit questions based on item usage. As one of the main contributions of this work, we develop a multi-stage data annotation protocol using crowdsourcing, to create a high-quality labeled training dataset. Another main contribution is the development of four models for the question generation task: two template-based baseline models and two neural text-to-text models. The template-based models use heuristically extracted common patterns found in the training data, while the neural models use the training data to learn to generate questions automatically. Using common metrics from machine translation for automatic evaluation, we show that our approaches are effective in generating elicitation questions, even with limited training data. We further employ human evaluation for comparing the generated questions using both pointwise and pairwise evaluation designs. We find that the human evaluation results are consistent with the automatic ones, allowing us to draw conclusions about the quality of the generated questions with certainty. Finally, we provide a detailed analysis of cases where the models show their limitations.",
+      "published": "2021-11-26",
+      "topic": "recommender systems"
+    },
+    {
+      "id": "http://arxiv.org/abs/2109.14357v1",
+      "url": "http://arxiv.org/abs/2109.14357v1",
+      "title": "Comparison of Self-Supervised Speech Pre-Training Methods on Flemish Dutch",
+      "abstract": "Recent research in speech processing exhibits a growing interest in unsupervised and self-supervised representation learning from unlabelled data to alleviate the need for large amounts of annotated data. We investigate several popular pre-training methods and apply them to Flemish Dutch. We compare off-the-shelf English pre-trained models to models trained on an increasing amount of Flemish data. We find that the most important factors for positive transfer to downstream speech recognition tasks include a substantial amount of data and a matching pre-training domain. Ideally, we also finetune on an annotated subset in the target language. All pre-trained models improve linear phone separability in Flemish, but not all methods improve Automatic Speech Recognition. We experience superior performance with wav2vec 2.0 and we obtain a 30% WER improvement by finetuning the multilingually pre-trained XLSR-53 model on Flemish Dutch, after integration into an HMM-DNN acoustic model.",
+      "published": "2021-09-29",
+      "topic": "speech recognition"
+    },
+    {
+      "id": "http://arxiv.org/abs/1811.04224v1",
+      "url": "http://arxiv.org/abs/1811.04224v1",
+      "title": "Reinforcement Learning Based Speech Enhancement for Robust Speech Recognition",
+      "abstract": "Conventional deep neural network (DNN)-based speech enhancement (SE) approaches aim to minimize the mean square error (MSE) between enhanced speech and clean reference. The MSE-optimized model may not directly improve the performance of an automatic speech recognition (ASR) system. If the target is to minimize the recognition error, the recognition results should be used to design the objective function for optimizing the SE model. However, the structure of an ASR system, which consists of multiple units, such as acoustic and language models, is usually complex and not differentiable. In this study, we proposed to adopt the reinforcement learning algorithm to optimize the SE model based on the recognition results. We evaluated the propsoed SE system on the Mandarin Chinese broadcast news corpus (MATBN). Experimental results demonstrate that the proposed method can effectively improve the ASR results with a notable 12.40% and 19.23% error rate reductions for signal to noise ratio at 0 dB and 5 dB conditions, respectively.",
+      "published": "2018-11-10",
+      "topic": "speech recognition"
+    },
+    {
+      "id": "http://arxiv.org/abs/2003.01277v3",
+      "url": "http://arxiv.org/abs/2003.01277v3",
+      "title": "The Effect of Silence Feature in Dimensional Speech Emotion Recognition",
+      "abstract": "Silence is a part of human-to-human communication, which can be a clue for human emotion perception. For automatic emotion recognition by a computer, it is not clear whether silence is useful to determine human emotion within a speech. This paper presents an investigation of the effect of using silence feature in dimensional emotion recognition. Since the silence feature is extracted per utterance, we grouped the silence feature with high statistical functions from a set of acoustic features. The result reveals that the silence features affect the arousal dimension more than other emotion dimensions. The proper choice of a threshold factor in the calculation of silence feature improved the performance of dimensional speech emotion recognition performance, in terms of a concordance correlation coefficient. On the other side, improper choice of that factor leads to a decrease in performance by using the same architecture.",
+      "published": "2020-03-03",
+      "topic": "speech recognition"
+    },
+    {
+      "id": "http://arxiv.org/abs/2011.04547v1",
+      "url": "http://arxiv.org/abs/2011.04547v1",
+      "title": "Data Augmentation For Children's Speech Recognition -- The \"Ethiopian\" System For The SLT 2021 Children Speech Recognition Challenge",
+      "abstract": "This paper presents the \"Ethiopian\" system for the SLT 2021 Children Speech Recognition Challenge. Various data processing and augmentation techniques are proposed to tackle children's speech recognition problem, especially the lack of the children's speech recognition training data issue. Detailed experiments are designed and conducted to show the effectiveness of each technique, across different speech recognition toolkits and model architectures. Step by step, we explain how we come up with our final system, which provides the state-of-the-art results in the SLT 2021 Children Speech Recognition Challenge, with 21.66% CER on the Track 1 evaluation set (4th place overall), and 16.53% CER on the Track 2 evaluation set (1st place overall). Post-challenge analysis shows that our system actually achieves 18.82% CER on the Track 1 evaluation set, but we submitted the wrong version to the challenge organizer for Track 1.",
+      "published": "2020-11-09",
+      "topic": "speech recognition"
+    },
+    {
+      "id": "http://arxiv.org/abs/1805.10339v1",
+      "url": "http://arxiv.org/abs/1805.10339v1",
+      "title": "Curriculum Learning for Speech Emotion Recognition from Crowdsourced Labels",
+      "abstract": "This study introduces a method to design a curriculum for machine-learning to maximize the efficiency during the training process of deep neural networks (DNNs) for speech emotion recognition. Previous studies in other machine-learning problems have shown the benefits of training a classifier following a curriculum where samples are gradually presented in increasing level of difficulty. For speech emotion recognition, the challenge is to establish a natural order of difficulty in the training set to create the curriculum. We address this problem by assuming that ambiguous samples for humans are also ambiguous for computers. Speech samples are often annotated by multiple evaluators to account for differences in emotion perception across individuals. While some sentences with clear emotional content are consistently annotated, sentences with more ambiguous emotional content present important disagreement between individual evaluations. We propose to use the disagreement between evaluators as a measure of difficulty for the classification task. We propose metrics that quantify the inter-evaluation agreement to define the curriculum for regression problems and binary and multi-class classification problems. The experimental results consistently show that relying on a curriculum based on agreement between human judgments leads to statistically significant improvements over baselines trained without a curriculum.",
+      "published": "2018-05-25",
+      "topic": "speech recognition"
+    },
+    {
+      "id": "http://arxiv.org/abs/2112.15454v4",
+      "url": "http://arxiv.org/abs/2112.15454v4",
+      "title": "Advanced Drone Swarm Security by Using Blockchain Governance Game",
+      "abstract": "This research contributes to the security design of an advanced smart drone swarm network based on a variant of the Blockchain Governance Game (BGG), which is the theoretical game model to predict the moments of security actions before attacks, and the Strategic Alliance for Blockchain Governance Game (SABGG), which is one of the BGG variants which has been adapted to construct the best strategies to take preliminary actions based on strategic alliance for protecting smart drones in a blockchain-based swarm network. Smart drones are artificial intelligence (AI)-enabled drones which are capable of being operated autonomously without having any command center. Analytically tractable solutions from the SABGG allow us to estimate the moments of taking preliminary actions by delivering the optimal accountability of drones for preventing attacks. This advanced secured swarm network within AI-enabled drones is designed by adapting the SABGG model. This research helps users to develop a new network-architecture-level security of a smart drone swarm which is based on a decentralized network.",
+      "published": "2021-12-29",
+      "topic": "drones"
+    },
+    {
+      "id": "http://arxiv.org/abs/2210.11745v1",
+      "url": "http://arxiv.org/abs/2210.11745v1",
+      "title": "BC-IoDT: Blockchain-based Framework for Authentication in Internet of Drone Things",
+      "abstract": "We leverage blockchain technology for drone node authentication in internet of drone things (IoDT). During the authentication procedure, the credentials of drone nodes are examined to remove malicious nodes from the system. In IoDT, drones are responsible for gathering data and transmitting it to cluster heads (CHs) for further processing. The CH collects and organizes data. Due to computational load, their energy levels rapidly deplete. To overcome this problem, we present a low-energy adaptive clustering hierarchy (R2D) protocol based on distance, degree, and residual energy. R2D is used to replace CHs with normal nodes based on the biggest residual energy, the degree, and the shortest distance from BS. The cost of keeping a big volume of data on the blockchain is high. We employ the Interplanetary File System (IPFS), to address this issue. Moreover, IPFS protects user data using the industry-standard encryption technique AES-128. This standard compares well to other current encryption methods. Using a consensus mechanism based on proof of work requires a high amount of computing resources for transaction verification. The suggested approach leverages a consensus mechanism known as proof of authority (PoA) to address this problem . The results of the simulations indicate that the suggested system model functions effectively and efficiently. A formal security analysis is conducted to assess the smart contract's resistance to attacks.",
+      "published": "2022-10-21",
+      "topic": "drones"
+    },
+    {
+      "id": "http://arxiv.org/abs/2601.08405v1",
+      "url": "http://arxiv.org/abs/2601.08405v1",
+      "title": "Large Language Models to Enhance Multi-task Drone Operations in Simulated Environments",
+      "abstract": "Benefiting from the rapid advancements in large language models (LLMs), human-drone interaction has reached unprecedented opportunities. In this paper, we propose a method that integrates a fine-tuned CodeT5 model with the Unreal Engine-based AirSim drone simulator to efficiently execute multi-task operations using natural language commands. This approach enables users to interact with simulated drones through prompts or command descriptions, allowing them to easily access and control the drone's status, significantly lowering the operational threshold. In the AirSim simulator, we can flexibly construct visually realistic dynamic environments to simulate drone applications in complex scenarios. By combining a large dataset of (natural language, program code) command-execution pairs generated by ChatGPT with developer-written drone code as training data, we fine-tune the CodeT5 to achieve automated translation from natural language to executable code for drone tasks. Experimental results demonstrate that the proposed method exhibits superior task execution efficiency and command understanding capabilities in simulated environments. In the future, we plan to extend the model functionality in a modular manner, enhancing its adaptability to complex scenarios and driving the application of drone technologies in real-world environments.",
+      "published": "2026-01-13",
+      "topic": "drones"
+    },
+    {
+      "id": "http://arxiv.org/abs/2010.04101v1",
+      "url": "http://arxiv.org/abs/2010.04101v1",
+      "title": "Human-Drone Interactions with Semi-Autonomous Cohorts of Collaborating Drones",
+      "abstract": "Research in human-drone interactions has primarily focused on cases in which a person interacts with a single drone as an active controller, recipient of information, or a social companion; or cases in which an individual, or a team of operators interacts with a swarm of drones as they perform some coordinated flight patterns. In this position paper we explore a third scenario in which multiple humans and drones collaborate in an emergency response scenario. We discuss different types of interactions, and draw examples from current DroneResponse project.",
+      "published": "2020-10-08",
+      "topic": "drones"
+    },
+    {
+      "id": "http://arxiv.org/abs/2211.07569v1",
+      "url": "http://arxiv.org/abs/2211.07569v1",
+      "title": "Millimeter Wave Drones with Cameras: Computer Vision Aided Wireless Beam Prediction",
+      "abstract": "Millimeter wave (mmWave) and terahertz (THz) drones have the potential to enable several futuristic applications such as coverage extension, enhanced security monitoring, and disaster management. However, these drones need to deploy large antenna arrays and use narrow directive beams to maintain a sufficient link budget. The large beam training overhead associated with these arrays makes adjusting these narrow beams challenging for highly-mobile drones. To address these challenges, this paper proposes a vision-aided machine learning-based approach that leverages visual data collected from cameras installed on the drones to enable fast and accurate beam prediction. Further, to facilitate the evaluation of the proposed solution, we build a synthetic drone communication dataset consisting of co-existing wireless and visual data. The proposed vision-aided solution achieves a top-$1$ beam prediction accuracy of $\\approx 91\\%$ and close to $100\\%$ top-$3$ accuracy. These results highlight the efficacy of the proposed solution towards enabling highly mobile mmWave/THz drone communication.",
+      "published": "2022-11-14",
+      "topic": "drones"
+    }
+  ]
+}
