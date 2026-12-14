@@ -489,7 +489,7 @@ def test_synthesis_separates_deterministic_and_model_output(
     monkeypatch.setattr(api_module, "get_gemini_topic_synthesis", _fake_synthesis)
     client = _make_client(in_memory_db, sample_documents)
 
-    body = client.get("/api/analytics/synthesis/quantum", headers=DEMO).get_json()
+    body = client.get("/api/analytics/synthesis/quantum", headers=FULL).get_json()
     assert body["document_count"] == 3
 
     analytics = body["analytics"]
@@ -516,7 +516,7 @@ def test_synthesis_without_gemini_key_still_returns_charts(
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(config, "GEMINI_API_KEY", None)
     client = _make_client(in_memory_db, sample_documents)
-    resp = client.get("/api/analytics/synthesis/quantum", headers=DEMO)
+    resp = client.get("/api/analytics/synthesis/quantum", headers=FULL)
     assert resp.status_code == 200
     body = resp.get_json()
     assert body["synthesis"]["status"] == "unavailable"
