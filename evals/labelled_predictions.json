@@ -1,0 +1,1378 @@
+{
+  "meta": {
+    "model": "gemini-3.5-flash-lite"
+  },
+  "runs": {
+    "http://arxiv.org/abs/2611.29983v1": [
+      {
+        "status": "ok",
+        "TRL": 6,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 6,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML",
+          "MCP"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 6,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML",
+          "MCP"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2311.00309v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "high dimensional extended B92 protocol",
+          "HD-Ext-B92",
+          "high-dimensional BB84 protocol",
+          "HD-BB84",
+          "satellite-based quantum key distribution links"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "satellite-based quantum key distribution",
+          "high dimensional extended B92 protocol",
+          "high-dimensional BB84 protocol",
+          "depolarizing channel",
+          "elliptic beam approximation"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "satellite-based quantum key distribution",
+          "high dimensional extended B92 (HD-Ext-B92) protocol",
+          "high-dimensional BB84 (HD-BB84) protocol",
+          "depolarizing channel"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/0903.3448v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution",
+          "two-way quantum key distribution protocols",
+          "frequency-shift attack"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution",
+          "two-way quantum key distribution protocols",
+          "frequency-shift attack"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2212.13089v3": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1506.08458v3": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "BB84 protocol",
+          "BBM92 protocol"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "Bennett-Brassard (BB84) protocol",
+          "Bennett-Brassard-Mermin (BBM92) protocol"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "BB84 protocol",
+          "BBM92 protocol",
+          "error correction",
+          "privacy amplification"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2602.12608v2": [
+      {
+        "status": "ok",
+        "TRL": 1,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "BCS theory"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 1,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 1,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity",
+          "phonon-based superconductivity mechanism",
+          "BCS theory"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2507.05180v4": [
+      {
+        "status": "ok",
+        "TRL": 8,
+        "technologies": [
+          "polyvinyl toluene",
+          "^6Li:ZnS(Ag)",
+          "solid scintillators",
+          "WLS fibres",
+          "photosensors"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "SoLid neutrino experiment",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "6Li:ZnS(Ag)",
+          "Inverse Beta Decay (IBD)",
+          "WLS fibres",
+          "photosensors"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "technologies": [
+          "polyvinyl toluene",
+          "6Li:ZnS(Ag) solid scintillator",
+          "WLS fibres",
+          "photosensors",
+          "Inverse Beta Decay detection setup"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1707.09430v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ]
+      },
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      }
+    ],
+    "http://arxiv.org/abs/2404.03580v5": [
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "SoLid experiment",
+          "polyvinyl toluene",
+          "^6LiF:ZnS(Ag) solid scintillator",
+          "wavelength-shifting fibres",
+          "MPPC photodetector",
+          "reconstruction algorithm"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "polyvinyl toluene",
+          "^6LiF:ZnS(Ag)",
+          "solid scintillators",
+          "wavelength-shifting fibres",
+          "photodetector (MPPC)",
+          "reconstruction algorithm"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1409.7741v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID)",
+          "SoLID spectrometer"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID)",
+          "SoLID spectrometer"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID) spectrometer"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2102.03323v2": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum systems",
+          "laser and optical quantum technologies",
+          "quantum photonic integrated circuits (QPICs)",
+          "electronics"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum systems",
+          "quantum photonic integrated circuits (QPICs)",
+          "accompanying electronics",
+          "quantum photonic integration",
+          "PIC-based platforms"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum systems",
+          "quantum photonic integrated circuits (QPICs)",
+          "accompanying electronics",
+          "quantum photonic integration",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1006.4854v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "graphene",
+          "electronic devices",
+          "photonics",
+          "optoelectronics",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers",
+          "electronic devices"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2301.12635v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "optoelectronic devices",
+          "Schottky contacts",
+          "ohmic contacts",
+          "bismuth-monolayer MoS2-bismuth device",
+          "chemical vapor deposition",
+          "integrated optoelectronic circuits"
+        ]
+      },
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "chemical vapor deposition",
+          "optoelectronic devices",
+          "Schottky contacts",
+          "semimetal-TMD-semimetal device"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2410.18550v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "integrated circuit technology",
+          "quantum information technologies",
+          "quantum circuits",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "optical fiber array",
+          "microwave quantum circuits"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "integrated circuit technology",
+          "quantum information technologies",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "microwave quantum circuits"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "integrated circuit technology",
+          "quantum information technologies",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "microwave quantum circuits"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1101.5556v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "quantum electrodynamical description",
+          "photonic media",
+          "photonic crystals",
+          "vector potential",
+          "optical modes"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "photonic media",
+          "photonic crystals",
+          "vector potential",
+          "optical modes"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "quantum electrodynamical description of photonic media",
+          "photonic crystals",
+          "optical modes",
+          "vector potential"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1606.00335v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2004.00308v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP",
+          "GaAs"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP",
+          "GaAs"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2510.19712v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV) spectroscopy",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "numerical simulations"
+        ]
+      },
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV)",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "FA0.7Cs0.3Pb(I0.9Br0.1)3 perovskite"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1909.03838v2": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "Inorganic hole extraction layers",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "Inorganic hole extraction layers",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1709.01787v2": [
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions based on germanium and III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites",
+          "organic-based solar cells"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions based on germanium and III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites",
+          "solar cells"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions based on germanium and III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites",
+          "solar cells"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2503.09748v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI) models",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1302.7081v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ]
+      },
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2005.05024v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "online tutoring agents",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System",
+          "extended reality environments"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "intelligent dialogue systems",
+          "extended reality environments"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "extended reality environments",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1812.09628v1": [
+      {
+        "status": "ok",
+        "TRL": 9,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2610.33467v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "multi-input, multi-output cognitive control framework",
+          "model-based planning"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "cognitive control framework",
+          "model-based planning",
+          "2D quadrotor landing task"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "multi-input, multi-output cognitive control framework",
+          "model-based planning"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2411.07569v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep learning models",
+          "recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning (AutoML)",
+          "supernet",
+          "Processing-In-Memory (PIM)"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep learning models",
+          "recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning (AutoML)",
+          "weight sharing",
+          "supernet",
+          "Processing-In-Memory (PIM)"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep learning models",
+          "AI-based recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning (AutoML)",
+          "Processing-In-Memory (PIM)"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1303.0093v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system",
+          "multimedia sharing system"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system",
+          "multimedia sharing system"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2009.12192v1": [
+      {
+        "status": "ok",
+        "TRL": 8,
+        "technologies": [
+          "Word2vec",
+          "recommender systems",
+          "forecasting",
+          "network analysis",
+          "Natural Language Processing (NLP)",
+          "hyperparameter optimization"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "technologies": [
+          "Word2vec",
+          "recommender systems",
+          "machine learning",
+          "Natural Language Processing (NLP)",
+          "forecasting",
+          "network analysis"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "technologies": [
+          "Word2vec",
+          "recommender systems",
+          "forecasting",
+          "network analysis"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2211.16366v1": [
+      {
+        "status": "ok",
+        "TRL": 9,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2111.13463v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "conversational recommender systems",
+          "neural text-to-text models",
+          "template-based models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "conversational recommender systems",
+          "template-based baseline models",
+          "neural text-to-text models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "conversational recommender systems",
+          "neural text-to-text models",
+          "template-based models"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2109.14357v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "self-supervised representation learning",
+          "wav2vec 2.0",
+          "XLSR-53",
+          "HMM-DNN acoustic model",
+          "Automatic Speech Recognition"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "self-supervised representation learning",
+          "wav2vec 2.0",
+          "XLSR-53",
+          "Automatic Speech Recognition",
+          "HMM-DNN acoustic model"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "self-supervised representation learning",
+          "wav2vec 2.0",
+          "XLSR-53",
+          "Automatic Speech Recognition",
+          "HMM-DNN acoustic model"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1811.04224v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep neural network",
+          "speech enhancement",
+          "automatic speech recognition",
+          "reinforcement learning",
+          "acoustic models",
+          "language models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep neural network (DNN)",
+          "speech enhancement (SE)",
+          "automatic speech recognition (ASR)",
+          "reinforcement learning algorithm",
+          "acoustic models",
+          "language models"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "deep neural network",
+          "speech enhancement",
+          "automatic speech recognition",
+          "acoustic models",
+          "language models",
+          "reinforcement learning algorithm"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2003.01277v3": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "automatic emotion recognition",
+          "dimensional speech emotion recognition",
+          "acoustic features",
+          "silence feature"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "automatic emotion recognition",
+          "dimensional speech emotion recognition",
+          "acoustic features",
+          "silence feature"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "automatic emotion recognition",
+          "dimensional emotion recognition",
+          "dimensional speech emotion recognition",
+          "silence feature extraction"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2011.04547v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "speech recognition toolkits",
+          "model architectures"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Children Speech Recognition",
+          "speech recognition toolkits",
+          "model architectures",
+          "data processing and augmentation techniques"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "speech recognition",
+          "data processing",
+          "data augmentation",
+          "speech recognition toolkits",
+          "model architectures"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1805.10339v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "deep neural networks",
+          "speech emotion recognition",
+          "machine-learning"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "deep neural networks",
+          "speech emotion recognition",
+          "machine-learning",
+          "classifiers"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "deep neural networks",
+          "speech emotion recognition",
+          "machine-learning",
+          "regression",
+          "binary classification",
+          "multi-class classification"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2112.15454v4": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "Blockchain Governance Game",
+          "Strategic Alliance for Blockchain Governance Game",
+          "blockchain",
+          "artificial intelligence",
+          "smart drone swarm"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "Blockchain Governance Game (BGG)",
+          "Strategic Alliance for Blockchain Governance Game (SABGG)",
+          "blockchain",
+          "smart drone swarm",
+          "artificial intelligence (AI)"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "technologies": [
+          "Blockchain Governance Game (BGG)",
+          "Strategic Alliance for Blockchain Governance Game (SABGG)",
+          "smart drone swarm network",
+          "blockchain-based swarm network",
+          "artificial intelligence (AI)"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2210.11745v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things (IoDT)",
+          "low-energy adaptive clustering hierarchy (R2D) protocol",
+          "Interplanetary File System (IPFS)",
+          "AES-128",
+          "proof of authority (PoA)",
+          "smart contract"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things (IoDT)",
+          "low-energy adaptive clustering hierarchy (R2D) protocol",
+          "Interplanetary File System (IPFS)",
+          "AES-128",
+          "proof of authority (PoA)",
+          "smart contract"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things",
+          "low-energy adaptive clustering hierarchy protocol",
+          "Interplanetary File System",
+          "AES-128",
+          "proof of authority",
+          "smart contract"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2601.08405v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim",
+          "ChatGPT"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim drone simulator",
+          "ChatGPT"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim drone simulator",
+          "ChatGPT",
+          "drones"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2010.04101v1": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "drones",
+          "swarm of drones"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "drones"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "technologies": [
+          "drones"
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2211.07569v1": [
+      {
+        "status": "error",
+        "TRL": 0,
+        "technologies": []
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Millimeter wave (mmWave) drones",
+          "Terahertz (THz) drones",
+          "large antenna arrays",
+          "machine learning",
+          "cameras"
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "technologies": [
+          "Millimeter wave (mmWave) drones",
+          "terahertz (THz) drones",
+          "large antenna arrays",
+          "narrow directive beams",
+          "vision-aided machine learning-based approach",
+          "synthetic drone communication dataset"
+        ]
+      }
+    ]
+  }
+}
