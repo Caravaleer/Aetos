@@ -538,7 +538,7 @@ def test_pipeline_shares_one_retry_budget_and_drops_failed_documents(in_memory_d
 
     budgets = []
 
-    def _fake_analysis(summary, budget=None):
+    def _fake_analysis(summary, budget=None, usage=None):
         budgets.append(budget)
         if len(budgets) == 2:
             return {"TRL": 0, "guardrail_status": "error", "error": "upstream 503"}
