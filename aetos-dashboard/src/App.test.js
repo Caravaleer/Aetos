@@ -122,6 +122,11 @@ test('an example topic loads the synthesis, charts and papers with provenance la
     'https://arxiv.org/abs/2102.00001'
   );
   expect(screen.getAllByTestId('chart')).toHaveLength(2);
+  const figures = screen.getByLabelText('Key figures');
+  expect(figures).toHaveTextContent('Papers1');
+  expect(figures).toHaveTextContent('Synthesis grounding100%');
+  expect(figures).toHaveTextContent('Tokens3.2k');
+  expect(figures).toHaveTextContent('Model latency2.4 s');
   const usageNote = screen.getByTestId('synthesis-usage');
   expect(usageNote).toHaveTextContent('(cached; regenerated when the stored papers change)');
   expect(usageNote).toHaveTextContent('1 model call · 3.2k tokens · 2.4 s');
