@@ -486,3 +486,40 @@ def test_retry_with_backoff_uses_rate_limiter_on_every_attempt():
     )
     assert result == "ok"
     assert clock.sleeps == pytest.approx([1.0, 1.0])
+
+
+def _analysis(technologies: list[str]) -> dict:
+    return {
+        "TRL": 3,
+        "TRL_justification": "Lab demonstration.",
+        "strategic_summary": "Summary.",
+        "technologies": technologies,
+        "provider_company": "N/A",
+        "country": "N/A",
+        "key_relationships": [],
+    }
+
+
+def test_grounding_matches_latex_and_unicode_chemical_formulas():
+    # The one rejection in evals/REPORT.md was "MoS2" against an abstract writing MoS$_2$.
+    for abstract in (
+        "We fabricate monolayer MoS$_2$ photodetectors.",
+        r"We fabricate monolayer \mathrm{MoS}_2 photodetectors.",
+        "We fabricate monolayer MoS₂ photodetectors.",
+    ):
+        grounded = evaluate_grounding(_analysis(["MoS2"]), abstract)
+        assert grounded["provenance"]["unverified_entities"] == [], abstract
+
+
+def test_grounding_works_for_devanagari_and_hinglish():
+    hindi = "यह वीडियो मशीन लर्निंग मॉडल और डेटा विश्लेषण की मूल बातें समझाता है।"
+    grounded = evaluate_grounding(_analysis(["मशीन लर्निंग", "डेटा विश्लेषण"]), hindi)
+    assert grounded["provenance"]["unverified_entities"] == []
+
+    # A Devanagari entity that is not in the text must still be rejected, not silently pass.
+    missing = evaluate_grounding(_analysis(["क्वांटम कंप्यूटिंग"]), hindi, filter_unverified=True)
+    assert missing["provenance"]["unverified_entities"] == ["क्वांटम कंप्यूटिंग"]
+
+    hinglish = "Is video mein machine learning ke basics aur neural networks samjhaye gaye hain."
+    grounded = evaluate_grounding(_analysis(["Neural Networks", "Machine Learning"]), hinglish)
+    assert grounded["provenance"]["unverified_entities"] == []
