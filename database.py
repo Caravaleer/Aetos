@@ -90,6 +90,8 @@ def ensure_indexes(db: Any) -> None:
     db.documents.create_index([("source", ASCENDING)])
     db.documents.create_index([("updated_at", ASCENDING)])
     db.topics.create_index([("topic_key", ASCENDING)], unique=True)
+    # One cached synthesis per topic; the input hash decides whether it is reused.
+    db.syntheses.create_index([("topic_key", ASCENDING)], unique=True)
 
 
 def get_db_connection(mongo_uri: str | None = None, db_name: str | None = None) -> Any:

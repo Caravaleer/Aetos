@@ -9,6 +9,9 @@
 * ``GET /api/topics`` lists analyzed topics that still match stored documents.
 * Analytics responses separate deterministic computations (``analytics``)
   from model-generated text (``synthesis``) so clients can label each.
+* The synthesis is cached in the ``syntheses`` collection, keyed by topic and
+  a hash of the exact source documents (doc_id + updated_at, in prompt order)
+  and the model name. It is regenerated only when that hash changes.
 * Errors use one envelope: ``{"error": {type, code, message, param, request_id}}``.
 
 Run locally with ``python api.py`` or ``gunicorn "api:create_app()"``.
@@ -16,6 +19,7 @@ Run locally with ``python api.py`` or ``gunicorn "api:create_app()"``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -97,12 +101,75 @@ def _published_sort_key(doc: dict[str, Any]) -> tuple[str, str]:
     return (str(published or ""), str(doc.get("doc_id") or ""))
 
 
-def _build_synthesis(documents: list[dict[str, Any]], topic: str) -> dict[str, Any]:
-    """Run the model synthesis over the newest abstracts and resolve citations."""
+def synthesis_input_hash(sources: list[dict[str, Any]], model_name: str) -> str:
+    """Hash of what the synthesis prompt is built from.
+
+    Covers each source's ``doc_id`` and ``updated_at`` in prompt order (the
+    order fixes the citation numbers) plus the model name. ``save_to_db``
+    bumps ``updated_at`` on every upsert, so re-analysing a topic invalidates
+    its cached synthesis.
+    """
+    material = {
+        "model": model_name,
+        "sources": [[doc.get("doc_id"), doc.get("updated_at")] for doc in sources],
+    }
+    encoded = json.dumps(material, sort_keys=True, default=str).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _load_cached_synthesis(db: Any, topic_key: str, input_hash: str) -> dict[str, Any] | None:
+    try:
+        entry = db.syntheses.find_one({"topic_key": topic_key, "input_hash": input_hash})
+    except Exception as exc:  # a cache outage must not take the endpoint down
+        logger.warning("Synthesis cache read failed: %s", exc)
+        return None
+    if not entry or not isinstance(entry.get("synthesis"), dict):
+        return None
+    return {
+        **entry["synthesis"],
+        "cached": True,
+        "generated_at": _isoformat_utc(entry.get("generated_at")),
+    }
+
+
+def _store_synthesis(
+    db: Any, topic_key: str, topic: str, input_hash: str, synthesis: dict[str, Any], now: datetime
+) -> None:
+    try:
+        db.syntheses.update_one(
+            {"topic_key": topic_key},
+            {
+                "$set": {
+                    "topic": topic,
+                    "input_hash": input_hash,
+                    "synthesis": synthesis,
+                    "generated_at": now,
+                }
+            },
+            upsert=True,
+        )
+    except Exception as exc:
+        logger.warning("Synthesis cache write failed: %s", exc)
+
+
+def _build_synthesis(documents: list[dict[str, Any]], topic: str, db: Any) -> dict[str, Any]:
+    """Return the topic synthesis, from cache when its inputs are unchanged.
+
+    On a miss the model is called over the newest abstracts and citations are
+    resolved to documents. Only ``status == "ok"`` results are cached, so a
+    missing key or an upstream failure is retried on the next request.
+    """
     with_summary = [
         doc for doc in documents if isinstance(doc.get("summary"), str) and doc["summary"].strip()
     ]
     sources = sorted(with_summary, key=_published_sort_key, reverse=True)[:MAX_SYNTHESIS_SOURCES]
+    topic_key = topic.casefold()
+    input_hash = synthesis_input_hash(sources, config.AETOS_GEMINI_MODEL)
+
+    cached = _load_cached_synthesis(db, topic_key, input_hash)
+    if cached is not None:
+        return cached
+
     synthesis = get_gemini_topic_synthesis([doc["summary"] for doc in sources], topic)
 
     def _source_ref(ref: int) -> dict[str, Any]:
@@ -122,7 +189,11 @@ def _build_synthesis(documents: list[dict[str, Any]], topic: str) -> dict[str, A
         synthesis[key] = resolved
 
     synthesis["method"] = "model_generated"
-    return synthesis
+    now = datetime.now(timezone.utc)
+    now = now.replace(microsecond=now.microsecond // 1000 * 1000)  # BSON stores milliseconds
+    if synthesis.get("status") == "ok":
+        _store_synthesis(db, topic_key, topic, input_hash, synthesis, now)
+    return {**synthesis, "cached": False, "generated_at": now.isoformat()}
 
 
 def _topic_query(clean_topic: str, escaped_topic: str) -> dict[str, Any]:
@@ -425,7 +496,7 @@ def create_app(
 
         include_synthesis = request.args.get("include_synthesis", "true").lower() != "false"
         if include_synthesis:
-            body["synthesis"] = _build_synthesis(documents, clean_topic)
+            body["synthesis"] = _build_synthesis(documents, clean_topic, target_db)
         return jsonify(body), 200
 
     @app.route("/api/analytics/scurve/<topic>", methods=["GET"])
