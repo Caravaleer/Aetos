@@ -21,7 +21,7 @@ dependencies = [
     "defusedxml>=0.7.1",
     "tqdm>=4.66.0",
     "celery[redis]>=5.3.0",
-    "google-generativeai>=0.8.0",
+    "google-genai>=3.9.0",
     "redis>=5.0.0",
     "selenium>=4.18.0",
     "numpy>=1.26.0",
@@ -63,7 +63,3 @@ ignore = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-filterwarnings = [
-  # google-generativeai is deprecated upstream; migrating to google-genai is tracked separately.
-  "ignore:(?s).*google.generativeai:FutureWarning",
-]

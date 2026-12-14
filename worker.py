@@ -33,6 +33,7 @@ from database import record_topic, save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
 from intelligence import get_gemini_analysis
+from llm_usage import UsageMeter
 from safeguards import RetryBudget
 
 logger = logging.getLogger(__name__)
@@ -103,9 +104,12 @@ def execute_analysis_pipeline(
     """Fetch sources, run guarded Gemini extraction per document, upsert results.
 
     Request pacing is handled by the shared rate limiter in ``intelligence``;
-    ``retry_budget`` caps retries across all documents in this run.
+    ``retry_budget`` caps retries across all documents in this run. The result's
+    ``llm_usage`` aggregates every model call the job made (calls, tokens, and
+    summed request latency), including retries and rejected responses.
     """
     started_at = datetime.now(timezone.utc).isoformat()
+    usage = UsageMeter()
     logger.info("Starting AETOS intelligence run for topic='%s' (num_documents=%s)", topic, num_documents)
 
     # Split the budget between sources only when both are active; with patents
@@ -123,6 +127,7 @@ def execute_analysis_pipeline(
             "analyzed": 0,
             "saved": 0,
             "avg_grounding_score": 0.0,
+            "llm_usage": usage.summary(),
             "started_at": started_at,
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "message": "Analysis complete. No documents fetched from sources.",
@@ -145,6 +150,7 @@ def execute_analysis_pipeline(
             "analyzed": 0,
             "saved": 0,
             "avg_grounding_score": 0.0,
+            "llm_usage": usage.summary(),
             "started_at": started_at,
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "message": "Analysis complete. No high-quality candidate documents found.",
@@ -174,7 +180,7 @@ def execute_analysis_pipeline(
                 }
             )
 
-        insights = get_gemini_analysis(summary, budget=budget)
+        insights = get_gemini_analysis(summary, budget=budget, usage=usage)
         if isinstance(insights, dict) and insights.get("TRL", 0) != 0:
             merged = row.to_dict()
             merged.update(insights)
@@ -193,6 +199,11 @@ def execute_analysis_pipeline(
         record_topic(topic, db=db)
 
     avg_grounding = round(sum(grounding_scores) / len(grounding_scores), 4) if grounding_scores else 0.0
+    llm_usage = usage.summary()
+    logger.info(
+        "Job usage for '%s': %s calls, %s tokens, %.1f s model latency",
+        topic, llm_usage["calls"], llm_usage["total_tokens"], llm_usage["llm_latency_s"],
+    )
     return {
         "topic": topic,
         "fetched": fetched_count,
@@ -203,6 +214,7 @@ def execute_analysis_pipeline(
         "saved": saved_count,
         "avg_grounding_score": avg_grounding,
         "retries_remaining": budget.remaining,
+        "llm_usage": llm_usage,
         "started_at": started_at,
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "message": f"Analysis complete. Saved {saved_count} documents.",

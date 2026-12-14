@@ -19,19 +19,20 @@ from database import save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
 from intelligence import get_gemini_analysis
+from llm_usage import UsageMeter
 from safeguards import RetryBudget
 
 logger = logging.getLogger(__name__)
 
 
-def analyze_document(row_tuple, budget: RetryBudget | None = None):
+def analyze_document(row_tuple, budget: RetryBudget | None = None, usage: UsageMeter | None = None):
     """Analyze a single DataFrame row inside a ThreadPoolExecutor."""
     _, row = row_tuple
     try:
         summary = str(row.get("summary") or "")
         if len(summary.split()) < 25:
             return {**row.to_dict(), "TRL": 0, "strategic_summary": "Skipped: Abstract too short."}
-        insights = get_gemini_analysis(summary, budget=budget)
+        insights = get_gemini_analysis(summary, budget=budget, usage=usage)
         merged = row.to_dict()
         if isinstance(insights, dict):
             merged.update(insights)
@@ -67,12 +68,14 @@ def run_pipeline(topic: str, num_documents: int = 20) -> int:
         return 0
 
     budget = RetryBudget(config.AETOS_JOB_RETRY_BUDGET)
+    usage = UsageMeter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
         results_iterator = executor.map(
-            lambda row_tuple: analyze_document(row_tuple, budget), combined_df.iterrows()
+            lambda row_tuple: analyze_document(row_tuple, budget, usage), combined_df.iterrows()
         )
         all_insights = list(tqdm(results_iterator, total=len(combined_df), desc="Analyzing Documents"))
 
+    logger.info("Model usage: %s", usage.summary())
     processed_df = pd.DataFrame(all_insights)
     if "TRL" in processed_df.columns:
         processed_df = processed_df[processed_df["TRL"] != 0]

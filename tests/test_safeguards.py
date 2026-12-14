@@ -254,16 +254,22 @@ def test_retry_with_backoff_succeeds_after_transient_failures():
 # ---------------------------------------------------------------------------
 
 class _FakeGeminiModel:
-    def __init__(self, responses: list[str | Exception]) -> None:
-        self._responses = list(responses)
-        self.prompts: list[str] = []
+    """Stands in for ``google.genai.Client``: ``client.models.generate_content(...)``."""
 
-    def generate_content(self, prompt: str) -> SimpleNamespace:
-        self.prompts.append(prompt)
+    def __init__(self, responses: list[str | Exception], usage: dict[str, int] | None = None) -> None:
+        self._responses = list(responses)
+        self._usage = usage or {}
+        self.prompts: list[str] = []
+        self.configs: list[dict] = []
+        self.models = self
+
+    def generate_content(self, *, model: str, contents: str, config: dict) -> SimpleNamespace:
+        self.prompts.append(contents)
+        self.configs.append(config)
         nxt = self._responses.pop(0)
         if isinstance(nxt, Exception):
             raise nxt
-        return SimpleNamespace(text=nxt)
+        return SimpleNamespace(text=nxt, usage_metadata=SimpleNamespace(**self._usage))
 
 
 def test_get_gemini_analysis_end_to_end_with_retry_and_grounding():
@@ -298,7 +304,7 @@ def test_get_gemini_analysis_end_to_end_with_retry_and_grounding():
         base_delay=0.1,
         max_delay=1.0,
         sleep_fn=sleeps.append,
-        model=fake_model,
+        client=fake_model,
     )
     assert len(sleeps) == 1
     assert result["TRL"] == 5
@@ -330,7 +336,7 @@ def test_get_gemini_topic_synthesis_grounds_players_and_citations(sample_documen
     fake_model = _FakeGeminiModel([json.dumps(llm_payload)])
 
     res = intelligence.get_gemini_topic_synthesis(
-        summaries, "quantum cryptography", model=fake_model, sleep_fn=lambda _: None
+        summaries, "quantum cryptography", client=fake_model, sleep_fn=lambda _: None
     )
 
     assert res["status"] == "ok"
@@ -370,7 +376,7 @@ def test_get_gemini_analysis_returns_error_record_when_model_keeps_failing():
     abstract = " ".join(["photonic quantum repeaters extend fiber links"] * 6)
     fake_model = _FakeGeminiModel(["not json", "{}", json.dumps({"TRL": 12})])
     res = intelligence.get_gemini_analysis(
-        abstract, max_retries=3, base_delay=0, sleep_fn=lambda _: None, model=fake_model
+        abstract, max_retries=3, base_delay=0, sleep_fn=lambda _: None, client=fake_model
     )
     assert res["TRL"] == 0
     assert res["guardrail_status"] == "error"
