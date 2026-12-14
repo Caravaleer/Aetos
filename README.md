@@ -1,16 +1,64 @@
-# AETOS
+# AETOS: technology intelligence from arXiv papers
 
-AETOS collects recent arXiv papers (and optionally Google Patents results) for a technology
-topic, uses Gemini to extract a Technology Readiness Level (TRL), technologies and
-relationships from each abstract, stores the results in MongoDB, and serves them to a React
-dashboard.
+**[Live demo](https://aetos-dashboard.vercel.app)** · [Design doc](docs/ARCHITECTURE.md) · [Evaluation report](evals/REPORT.md)
+
+AETOS fetches arXiv papers on a technology topic, uses the Gemini API to extract each paper's
+technologies and Technology Readiness Level (TRL), checks every extracted name against the
+abstract, and computes adoption curves, TRL trends and technology co-occurrence with plain code.
+The language model's only other job is a short topic synthesis in which every claim cites the
+papers it came from.
+
+![AETOS dashboard showing a stored analysis for photonics](docs/images/dashboard-light.png)
+
+The demo is read-only: open any stored topic (photonics, quantum computing, solid state
+batteries, drones) without signing in. Running a new analysis calls arXiv and the model, so it
+needs the operator key.
+
+### Results from the offline evaluation
+
+One live run over 20 real arXiv abstracts ([full report](evals/REPORT.md)), `gemini-3.5-flash-lite`:
+
+- 19/19 responses received were schema-valid; the 20th document failed on three upstream 503s.
+- Grounding removed 1 of 107 extracted entities as unsupported (a LaTeX false positive, since fixed).
+- Per-call latency p50 1.6 s, p95 6.6 s; about 750 tokens per document.
+
+These measure reliability (well-formed, source-supported output), not whether the TRL judgements
+are correct; there are no human labels yet.
+
+### LLM engineering in this repo
+
+- **Structured output, checked twice:** JSON constrained by a response schema derived from Pydantic
+  models, then validated again (TRL integer 1..9) before anything is stored.
+- **Grounding:** every extracted entity and cited signal is matched against its source text
+  (any script, including Devanagari; LaTeX formulas normalised); unsupported items are removed
+  and a `grounding_score` is stored.
+- **Cost and failure control:** shared rate limiter, exponential backoff with full jitter, a
+  per-job retry budget, no retries on 4xx, per-call token and latency accounting.
+- **Caching keyed on what matters:** the topic synthesis is reused until its source papers, the
+  model, or the prompt (hashed template and schema) change. Read-only credentials never trigger a
+  model call.
+- **Separation of computed and generated output:** charts are deterministic; the API and the
+  dashboard label model-generated content explicitly.
+
+### History and credits
+
+AETOS started in September 2025 as a team prototype with Kushagra Shukla
+([@kushu30](https://github.com/kushu30)), who created the
+[original repository](https://github.com/kushu30/Aetos); this repository is a fork of it. In
+December 2026 it was reworked: the google-genai migration and schema-constrained output, the
+safeguards and grounding, the synthesis cache, usage accounting, the evaluation harness, the
+async job API, authentication, the Vercel deployment, and the redesigned dashboard with dark mode.
+
+<p align="center"><img src="docs/images/dashboard-dark-charts.png" alt="Charts in dark mode" width="720"></p>
+
+## How it works
 
 The project draws a hard line between two kinds of output:
 
 | Output | Produced by | How it is checked |
 |---|---|---|
 | Per-document TRL, summary, technologies, relationships | Gemini | Schema-constrained JSON output, then the Pydantic schema again (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
-| Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text. Cached until the topic's documents change |
+| Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text. Cached until the source papers, model or prompt change |
 | Publication S-curve | `analytics.py` (pandas) | Deterministic count of stored documents per year |
 | TRL progression and trend | `analytics.py` (NumPy least squares) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
 | Technology co-occurrence | `analytics.py` (NetworkX) | Deterministic pair counts over grounded technology names |
@@ -127,7 +175,7 @@ Every route except `/api/healthz` and `/api/auth/token` needs a credential when
 | `GET /api/topics` | `read:documents` | Analyzed topics that still match stored documents, newest first, with `document_count` (capped at `AETOS_QUERY_LIMIT`). A topic is recorded when an analysis run saves documents |
 | `POST /api/analyze/<topic>` | `write:analyze` | Body `{"num_documents": 1..AETOS_MAX_DOCUMENTS}`. 202 with `job_id` and `status_url`; 200 with `result` when `SYNC_FALLBACK=true`; 503 if Redis is down |
 | `GET /api/jobs/<job_id>` | `read:documents` | `state` is Celery's (`PENDING`, `STARTED`, `PROGRESS`, `SUCCESS`, `FAILURE`) |
-| `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the Gemini call. The synthesis is cached per topic and regenerated only when its source documents change; it includes `cached`, `generated_at` and `usage` (model calls, tokens, latency) |
+| `GET /api/analytics/synthesis/<topic>` | `read:analytics` | `analytics` plus `synthesis`; `?include_synthesis=false` skips the synthesis. The synthesis is cached per topic and regenerated only when its source papers, the model or the prompt change, and only for credentials with `write:analyze`; read-only callers get the cached copy (`stale: true` if outdated) or `status: "not_generated"`. Includes `cached`, `stale`, `generated_at` and `usage` (model calls, tokens, latency) |
 | `GET /api/analytics/scurve/<topic>` | `read:analytics` | |
 | `GET /api/analytics/convergence/<topic>` | `read:analytics` | |
 | `GET /api/analytics/trl_progression/<topic>` | `read:analytics` | |

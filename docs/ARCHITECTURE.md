@@ -109,7 +109,12 @@ sample often parses.
 
 ### 4.3 Grounding
 
-`evaluate_grounding` normalizes the source text (lowercase, punctuation to spaces) and checks:
+`evaluate_grounding` normalizes the source text and every candidate the same way: NFKC
+Unicode folding (fullwidth forms, Unicode subscripts such as `MoS₂` -> `MoS2`), LaTeX markup
+removed without a space (`MoS$_2$`, `\mathrm{MoS}_2` -> `MoS2`), case folding, and every
+character that is not a letter, combining mark or digit in any script turned into a space.
+Devanagari words therefore survive intact (vowel signs are combining marks); an earlier
+ASCII-only rule deleted them. It then checks:
 
 - **Entities** (`technologies`, `key_players`, `provider_company`, `country`): exact
   normalized phrase match, or for multi-word names at least 60% of significant tokens
@@ -210,12 +215,21 @@ falls back to `source | title | published`. Upserts use `$set` for content and
 document. Timestamps are timezone-aware UTC.
 
 The `syntheses` collection caches one topic synthesis per topic (`topic_key`, unique). Each
-entry stores `input_hash`, a SHA-256 over the model name and the `[doc_id, updated_at]` pairs
-of the abstracts sent to the model, in prompt order (the order fixes citation numbers).
+entry stores `input_hash`, a SHA-256 over the model name, the prompt version and the
+`[doc_id, updated_at]` pairs of the abstracts sent to the model, in prompt order (the order
+fixes citation numbers). The prompt version (`intelligence.SYNTHESIS_PROMPT_VERSION`) is a hash
+of the prompt template and response schema, so editing either invalidates every cached
+synthesis without a manual version bump.
 A request recomputes the hash from the current documents: if it matches, the stored
 synthesis is returned with `cached: true` and its original `generated_at` and `usage`;
 otherwise the model is called and the entry is replaced. `save_to_db` updates `updated_at`
-on every upsert, so re-analysing a topic invalidates its synthesis. Only `status: ok`
+on every upsert, so re-analysing a topic invalidates its synthesis.
+
+Generating calls the paid model API, so only credentials with `write:analyze` may trigger it.
+Read-only callers (the public demo token) get the exact cached entry, or the latest cached
+synthesis for the topic marked `stale: true` if its sources have changed, or
+`status: "not_generated"`; they never cause a model call. A synchronous analysis builds the
+synthesis for its topic before returning, so the demo has one to show. Only `status: ok`
 results are cached. A cache read or write failure is logged and the request falls back to
 generating. Two simultaneous misses for the same topic both call the model; the later write
 wins.
