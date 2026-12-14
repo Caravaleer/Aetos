@@ -14,6 +14,8 @@ import {
 } from './Icons';
 import { SourceBadge } from './AnalyticsDashboard';
 import { formatUsage } from './usage';
+import ThemeToggle from './ThemeToggle';
+import { useTheme } from './theme';
 import {
   apiFetch,
   clearStoredToken,
@@ -153,6 +155,7 @@ const ProgressPanel = ({ busy, elapsed }) => {
 };
 
 function App() {
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const [topic, setTopic] = useState(readTopicFromUrl);
   const [numDocuments, setNumDocuments] = useState(DEFAULT_DOCUMENTS);
   const [busy, setBusy] = useState(null);
@@ -469,6 +472,7 @@ function App() {
             </a>
           </nav>
           <div className="mode">
+            <ThemeToggle preference={themePreference} onChange={setThemePreference} />
             <span className={`mode-pill ${isAuthenticated ? 'mode-pill-operator' : ''}`}>
               <span className="mode-dot" aria-hidden="true" />
               {modeLabel}
