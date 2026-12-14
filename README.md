@@ -192,7 +192,9 @@ the failure mode in this run; upstream availability was. Grounding is a lexical 
 high scores mean the extracted names appear in the abstract, not that the TRL is right;
 there are no human labels for TRL. The fixture also exposes an ingestion weakness: none of
 the five "solid state batteries" abstracts mentions batteries (three are about the SoLid
-neutrino detector), because the arXiv relevance filter accepts any single topic word.
+neutrino detector), because the arXiv relevance filter accepted any single topic word.
+That is now fixed: every topic word must appear (query and filter). The fixture predates
+the fix and is kept unchanged so this report stays reproducible.
 
 ```bash
 python -m evals.run_eval              # live: needs GEMINI_API_KEY; rewrites REPORT.md
