@@ -5,6 +5,28 @@
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Set the colour theme before first paint so there is no flash of the
+      // wrong theme. Mirrors src/theme.js: a saved "light"/"dark" choice wins,
+      // otherwise follow the OS. The colours match --color-browser-chrome in
+      // src/App.css (src/theme.test.js checks this).
+      (function () {
+        var chrome = { light: '#ffffff', dark: '#0d1117' };
+        var theme;
+        try {
+          theme = localStorage.getItem('aetos-theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', chrome[theme]);
+      })();
+    </script>
     <meta
       name="description"
       content="AETOS: arXiv papers turned into computed adoption curves, technology co-occurrence and TRL trends, plus a cited, source-grounded synthesis."

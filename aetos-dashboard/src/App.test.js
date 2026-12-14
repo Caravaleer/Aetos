@@ -87,6 +87,8 @@ describe('offline', () => {
       'https://github.com/Caravaleer/Aetos/blob/main/docs/ARCHITECTURE.md'
     );
     expect(screen.getByRole('button', { name: /View stored/i })).toBeDisabled();
+    const themes = screen.getByRole('group', { name: 'Colour theme' });
+    expect(within(themes).getAllByRole('button')).toHaveLength(3);
   });
 
   test('analyze without operator credentials explains that a key is needed', () => {

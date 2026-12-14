@@ -21,6 +21,11 @@ What it does:
   fields); synthesis signals link to the papers they cite.
 - API error envelopes (`{"error": {type, code, message, request_id}}`) are shown as short
   messages with the request ID.
+- Light and dark themes. The default follows the OS (`prefers-color-scheme`); the
+  System/Light/Dark switch in the top bar overrides it and is saved in `localStorage`
+  (`aetos-theme`). Every colour is a token in `src/App.css` (`:root` for light,
+  `:root[data-theme='dark']` for dark); an inline script in `public/index.html` sets
+  `data-theme` before first paint so there is no flash of the wrong theme.
 
 ## Configuration
 
