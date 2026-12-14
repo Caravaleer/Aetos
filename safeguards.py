@@ -26,6 +26,7 @@ import random
 import re
 import threading
 import time
+import unicodedata
 from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime, timezone
 from typing import Any, TypeVar
@@ -370,10 +371,22 @@ def validate_topic_synthesis(payload: dict[str, Any]) -> dict[str, Any]:
 # 3. Deterministic Source-Grounding Verification
 # ---------------------------------------------------------------------------
 
+# LaTeX commands (\\mathrm, \\text, ...), math delimiters, braces and sub/superscript
+# markers are removed without a space, so "MoS$_2$" and "\\mathrm{MoS}_2" read "MoS2".
+_LATEX_MARKUP_RE = re.compile(r"\\[A-Za-z]+|\\[()\[\]]|[$\{\}^_]")
+
+
 def _normalize_for_match(text: str) -> str:
-    lowered = text.casefold()
-    # Treat hyphens, slashes and underscores as word separators
-    return re.sub(r"[^a-z0-9]+", " ", lowered).strip()
+    """Lowercase text reduced to words of letters, combining marks and digits.
+
+    Works for any script: Devanagari vowel signs are combining marks (Mn/Mc),
+    so Hindi words stay whole instead of being deleted as non-ASCII. NFKC folds
+    fullwidth forms and Unicode subscripts ("MoS\u2082" -> "MoS2"). Everything
+    else, including hyphens and slashes, separates words.
+    """
+    folded = _LATEX_MARKUP_RE.sub("", unicodedata.normalize("NFKC", text)).casefold()
+    kept = "".join(ch if unicodedata.category(ch)[0] in "LMN" else " " for ch in folded)
+    return " ".join(kept.split())
 
 
 def _tokenize_significant(text: str) -> list[str]:
