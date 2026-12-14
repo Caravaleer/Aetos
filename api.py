@@ -28,7 +28,7 @@ from typing import Any
 
 import pandas as pd
 from bson import json_util
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, g, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from werkzeug.exceptions import HTTPException
@@ -51,7 +51,12 @@ from auth import (
     validate_job_id,
     verify_api_key,
 )
-from intelligence import MAX_SYNTHESIS_SOURCES, get_gemini_topic_synthesis
+from intelligence import (
+    MAX_SYNTHESIS_SOURCES,
+    SYNTHESIS_PROMPT_VERSION,
+    _empty_synthesis,
+    get_gemini_topic_synthesis,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,16 +106,20 @@ def _published_sort_key(doc: dict[str, Any]) -> tuple[str, str]:
     return (str(published or ""), str(doc.get("doc_id") or ""))
 
 
-def synthesis_input_hash(sources: list[dict[str, Any]], model_name: str) -> str:
-    """Hash of what the synthesis prompt is built from.
+def synthesis_input_hash(
+    sources: list[dict[str, Any]], model_name: str, prompt_version: str = SYNTHESIS_PROMPT_VERSION
+) -> str:
+    """Hash of everything the synthesis depends on.
 
     Covers each source's ``doc_id`` and ``updated_at`` in prompt order (the
-    order fixes the citation numbers) plus the model name. ``save_to_db``
-    bumps ``updated_at`` on every upsert, so re-analysing a topic invalidates
-    its cached synthesis.
+    order fixes the citation numbers), the model name, and the prompt version
+    (a hash of the prompt template and response schema). ``save_to_db`` bumps
+    ``updated_at`` on every upsert, so re-analysing a topic, switching models,
+    or editing the prompt each invalidates the cached synthesis.
     """
     material = {
         "model": model_name,
+        "prompt_version": prompt_version,
         "sources": [[doc.get("doc_id"), doc.get("updated_at")] for doc in sources],
     }
     encoded = json.dumps(material, sort_keys=True, default=str).encode("utf-8")
@@ -152,12 +161,31 @@ def _store_synthesis(
         logger.warning("Synthesis cache write failed: %s", exc)
 
 
-def _build_synthesis(documents: list[dict[str, Any]], topic: str, db: Any) -> dict[str, Any]:
+def _load_latest_synthesis(db: Any, topic_key: str) -> dict[str, Any] | None:
+    """The most recent cached synthesis for a topic, whatever inputs it was built from."""
+    try:
+        entry = db.syntheses.find_one({"topic_key": topic_key})
+    except Exception as exc:
+        logger.warning("Synthesis cache read failed: %s", exc)
+        return None
+    if not entry or not isinstance(entry.get("synthesis"), dict):
+        return None
+    return {**entry["synthesis"], "cached": True, "generated_at": _isoformat_utc(entry.get("generated_at"))}
+
+
+def _build_synthesis(
+    documents: list[dict[str, Any]], topic: str, db: Any, *, may_generate: bool = True
+) -> dict[str, Any]:
     """Return the topic synthesis, from cache when its inputs are unchanged.
 
     On a miss the model is called over the newest abstracts and citations are
     resolved to documents. Only ``status == "ok"`` results are cached, so a
     missing key or an upstream failure is retried on the next request.
+
+    ``may_generate`` is false for read-only credentials: generating calls the
+    paid model API, so a public demo token must never trigger it. Those
+    callers get the latest cached synthesis for the topic (``stale: true`` if
+    its source papers have changed since), or ``status: "not_generated"``.
     """
     with_summary = [
         doc for doc in documents if isinstance(doc.get("summary"), str) and doc["summary"].strip()
@@ -168,7 +196,21 @@ def _build_synthesis(documents: list[dict[str, Any]], topic: str, db: Any) -> di
 
     cached = _load_cached_synthesis(db, topic_key, input_hash)
     if cached is not None:
-        return cached
+        return {**cached, "stale": False}
+
+    if not may_generate:
+        latest = _load_latest_synthesis(db, topic_key)
+        if latest is not None:
+            return {**latest, "stale": True}
+        return {
+            **_empty_synthesis(
+                "not_generated",
+                len(sources),
+                "No synthesis has been generated for this topic yet; running an analysis creates one.",
+            ),
+            "cached": False,
+            "stale": False,
+        }
 
     synthesis = get_gemini_topic_synthesis([doc["summary"] for doc in sources], topic)
 
@@ -193,7 +235,7 @@ def _build_synthesis(documents: list[dict[str, Any]], topic: str, db: Any) -> di
     now = now.replace(microsecond=now.microsecond // 1000 * 1000)  # BSON stores milliseconds
     if synthesis.get("status") == "ok":
         _store_synthesis(db, topic_key, topic, input_hash, synthesis, now)
-    return {**synthesis, "cached": False, "generated_at": now.isoformat()}
+    return {**synthesis, "cached": False, "stale": False, "generated_at": now.isoformat()}
 
 
 def _topic_query(clean_topic: str, escaped_topic: str) -> dict[str, Any]:
@@ -450,6 +492,15 @@ def create_app(
         }
         if dispatch["mode"] == "sync":
             body["result"] = dispatch.get("result")
+            # Build the synthesis now, with the operator's credential, so the
+            # read-only demo has one to show without ever calling the model.
+            if (body["result"] or {}).get("analyzed"):
+                try:
+                    _, documents = get_docs_for_topic(clean_topic)
+                    if documents:
+                        _build_synthesis(documents, clean_topic, target_db, may_generate=True)
+                except Exception as exc:  # the analysis itself succeeded; don't fail the request
+                    logger.warning("Post-analysis synthesis failed for %r: %s", clean_topic, exc)
             return jsonify(body), 200
 
         response = jsonify(body)
@@ -496,7 +547,10 @@ def create_app(
 
         include_synthesis = request.args.get("include_synthesis", "true").lower() != "false"
         if include_synthesis:
-            body["synthesis"] = _build_synthesis(documents, clean_topic, target_db)
+            may_generate = config.SCOPE_WRITE_ANALYZE in g.auth_context["scopes"]
+            body["synthesis"] = _build_synthesis(
+                documents, clean_topic, target_db, may_generate=may_generate
+            )
         return jsonify(body), 200
 
     @app.route("/api/analytics/scurve/<topic>", methods=["GET"])

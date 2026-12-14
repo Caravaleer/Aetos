@@ -270,7 +270,12 @@ const SynthesisCard = ({ synthesis }) => {
                 {generatedText && (
                   <>
                     Generated {generatedText}
-                    {synthesis.cached ? ' (cached; regenerated when the stored papers change)' : ''}.
+                    {synthesis.stale
+                      ? ' from an earlier set of papers; it is refreshed when the operator next runs this topic'
+                      : synthesis.cached
+                        ? ' (cached; regenerated when the stored papers change)'
+                        : ''}
+                    .
                   </>
                 )}
                 {usageText && <> Cost to generate: {usageText}.</>}
@@ -327,9 +332,16 @@ const SynthesisCard = ({ synthesis }) => {
         </div>
       ) : (
         <p className="muted">
-          The synthesis{' '}
-          {synthesis.status === 'unavailable' ? 'is not configured on this server' : 'failed'}
-          {synthesis.error ? `: ${synthesis.error}` : '.'} The computed charts below are unaffected.
+          {synthesis.status === 'not_generated' ? (
+            <>No synthesis has been generated for this topic yet; it is created when the operator runs an analysis.</>
+          ) : (
+            <>
+              The synthesis{' '}
+              {synthesis.status === 'unavailable' ? 'is not configured on this server' : 'failed'}
+              {synthesis.error ? `: ${synthesis.error}` : '.'}
+            </>
+          )}{' '}
+          The computed charts below are unaffected.
         </p>
       )}
     </section>
