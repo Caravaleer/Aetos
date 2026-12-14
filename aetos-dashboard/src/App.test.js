@@ -54,6 +54,9 @@ const SYNTHESIS = {
     unverified_key_players: [],
     grounding_score: 1,
     guardrail_status: 'verified',
+    cached: true,
+    generated_at: '2026-12-01T10:00:00+00:00',
+    usage: { calls: 1, total_tokens: 3210, llm_latency_s: 2.37 },
   },
 };
 
@@ -119,6 +122,9 @@ test('an example topic loads the synthesis, charts and papers with provenance la
     'https://arxiv.org/abs/2102.00001'
   );
   expect(screen.getAllByTestId('chart')).toHaveLength(2);
+  const usageNote = screen.getByTestId('synthesis-usage');
+  expect(usageNote).toHaveTextContent('(cached; regenerated when the stored papers change)');
+  expect(usageNote).toHaveTextContent('1 model call · 3.2k tokens · 2.4 s');
 
   // Per-paper detail is collapsed until asked for.
   expect(screen.getByText('Model-extracted')).toBeInTheDocument();

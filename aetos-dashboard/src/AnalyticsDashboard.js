@@ -11,6 +11,7 @@ import {
   Filler,
 } from 'chart.js';
 import { apiFetch, describeApiError } from './apiClient';
+import { formatGeneratedAt, formatUsage } from './usage';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
@@ -121,6 +122,8 @@ const SynthesisCard = ({ synthesis }) => {
   const signals = synthesis.emerging_signals || [];
   const players = synthesis.key_players || [];
   const cited = collectCitedSources(signals);
+  const usageText = formatUsage(synthesis.usage);
+  const generatedText = formatGeneratedAt(synthesis.generated_at);
 
   return (
     <section className="card synthesis" aria-labelledby="synthesis-heading">
@@ -136,6 +139,17 @@ const SynthesisCard = ({ synthesis }) => {
             {groundingPct}% of checks passed ({synthesis.guardrail_status}); {removedCount}{' '}
             unsupported item(s) removed.
           </p>
+          {(generatedText || usageText) && (
+            <p className="provenance-note usage-note" data-testid="synthesis-usage">
+              {generatedText && (
+                <>
+                  Generated {generatedText}
+                  {synthesis.cached ? ' (cached; regenerated when the stored papers change)' : ''}.
+                </>
+              )}
+              {usageText && <> Cost to generate: {usageText}.</>}
+            </p>
+          )}
           {signals.length > 0 && (
             <>
               <h4>Emerging signals</h4>
