@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import './App.css';
 import AnalyticsDashboard from './AnalyticsDashboard';
 import DocumentList from './DocumentList';
+import { formatUsage } from './usage';
 import {
   apiFetch,
   clearStoredToken,
@@ -356,10 +357,12 @@ function App() {
       const failedNote = jobResult.failed
         ? ` ${jobResult.failed} paper(s) could not be analyzed (${jobResult.last_error}).`
         : '';
+      const usageText = formatUsage(jobResult.llm_usage);
+      const usageNote = usageText ? ` ${usageText}.` : '';
       setNotice({
         kind: found ? 'success' : 'info',
         title: 'Analysis complete',
-        message: `${jobResult.message || 'Done.'}${failedNote}`,
+        message: `${jobResult.message || 'Done.'}${failedNote}${usageNote}`,
       });
       loadTopics();
     } catch {
