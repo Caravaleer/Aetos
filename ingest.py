@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 
 import pandas as pd
 import requests
@@ -18,14 +19,32 @@ MIN_CANDIDATES = 20
 MAX_CANDIDATES = 100
 
 
-def _keyword_forms(topic: str) -> set[str]:
-    """Topic words plus simple singular forms, so 'photonics' also matches 'photonic'."""
-    forms: set[str] = set()
-    for word in topic.lower().split():
-        forms.add(word)
-        if len(word) > 4 and word.endswith("s"):
-            forms.add(word[:-1])
+def _word_forms(word: str) -> set[str]:
+    """A topic word plus simple singular forms ("batteries" -> "battery", "photonics" -> "photonic")."""
+    forms = {word}
+    if len(word) > 4 and word.endswith("ies"):
+        forms.add(word[:-3] + "y")
+    elif len(word) > 4 and word.endswith("s"):
+        forms.add(word[:-1])
     return forms
+
+
+def _topic_terms(topic: str) -> list[set[str]]:
+    """One set of accepted forms per topic word; every word must be present."""
+    return [_word_forms(word) for word in topic.lower().split()]
+
+
+def _arxiv_query(terms: list[set[str]]) -> str:
+    """AND the topic words together (any form of each), e.g.
+    (all:solid) AND (all:state) AND (all:batteries OR all:battery)."""
+    return " AND ".join("(" + " OR ".join(f"all:{form}" for form in sorted(forms)) + ")" for forms in terms)
+
+
+def _mentions_every_term(text: str, terms: list[set[str]]) -> bool:
+    """Each topic word must start a word in the text, so "solid" matches "solid-state"
+    but "state" does not match "estate"."""
+    lowered = text.lower()
+    return all(any(re.search(rf"\b{re.escape(form)}", lowered) for form in forms) for forms in terms)
 
 
 def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
@@ -36,8 +55,9 @@ def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
     so the relevance check doesn't shrink the batch below what was asked for.
     """
     candidates = min(MAX_CANDIDATES, max(MIN_CANDIDATES, max_results * CANDIDATE_MULTIPLIER))
+    terms = _topic_terms(topic)
     params = {
-        "search_query": f"all:{topic}",
+        "search_query": _arxiv_query(terms),
         "start": 0,
         "max_results": candidates,
         # Relevance across all years, not newest-first: the S-curve and TRL trend
@@ -82,14 +102,10 @@ def fetch_arxiv_data(topic: str, max_results: int = 10) -> pd.DataFrame:
             if paper_data["id"] and paper_data["title"] and paper_data["summary"]:
                 all_papers.append(paper_data)
 
-        topic_keywords = _keyword_forms(topic)
         relevant_papers = [
             paper
             for paper in all_papers
-            if any(
-                keyword in (paper["title"] + " " + paper["summary"]).lower()
-                for keyword in topic_keywords
-            )
+            if _mentions_every_term(paper["title"] + " " + paper["summary"], terms)
         ]
 
         logger.info(

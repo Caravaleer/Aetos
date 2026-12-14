@@ -91,3 +91,24 @@ def test_arxiv_gets_the_whole_budget_when_patents_are_disabled(monkeypatch) -> N
     monkeypatch.setattr(config, "AETOS_ENABLE_PATENTS", True)
     worker.execute_analysis_pipeline("photonics", num_documents=6)
     assert requested == {"arxiv": 3, "patents": 3}
+
+
+def test_multi_word_topics_require_every_word(monkeypatch) -> None:
+    seen: dict[str, Any] = {}
+    entries = [
+        ("Introduction to Solid State Physics", "Band theory of crystalline solids."),  # no battery
+        ("SoLid detector calibration", "A neutrino experiment called SoLid."),  # no state or battery
+        ("Advancements in solid-state sodium batteries", "Solid electrolytes for sodium battery cells."),
+    ]
+    _install_feed(monkeypatch, entries, seen)
+
+    df = ingest.fetch_arxiv_data("solid state batteries", max_results=5)
+
+    assert seen["search_query"] == "(all:solid) AND (all:state) AND (all:batteries OR all:battery)"
+    assert df["title"].tolist() == ["Advancements in solid-state sodium batteries"]
+
+
+def test_topic_words_match_at_word_starts_only() -> None:
+    terms = ingest._topic_terms("state")
+    assert ingest._mentions_every_term("A state-space model", terms)
+    assert not ingest._mentions_every_term("Real estate prices", terms)
