@@ -1,10 +1,16 @@
 /*
  * Design tokens. Every colour used anywhere in the dashboard (CSS, inline SVG
  * and the Chart.js canvases, which read these at runtime via chartTheme.js) is
- * defined here once. A theme only needs to redefine this block.
+ * defined here once. The light theme is the default; the dark theme below
+ * redefines only the colour tokens. theme.js (and, before React loads, the
+ * inline script in public/index.html) sets data-theme on <html>.
  */
 :root {
   color-scheme: light;
+
+  /* Browser UI (the <meta name="theme-color"> value). public/index.html has a
+     copy for first paint; theme.test.js checks the two agree. */
+  --color-browser-chrome: #ffffff;
 
   /* Surfaces */
   --color-bg: #f5f6f8;
@@ -19,6 +25,8 @@
   /* Borders */
   --color-border: #e3e6eb;
   --color-border-strong: #c9cfd8;
+  /* Form-field outlines: at least 3:1 against the surface (WCAG 1.4.11). */
+  --color-border-input: #8a94a3;
   --color-divider: #eef0f3;
 
   /* Text */
@@ -32,7 +40,7 @@
   --color-accent-hover: #1c47a6;
   --color-accent-soft: #eaf0fc;
   --color-accent-border: #c3d3f3;
-  --color-focus-ring: rgba(36, 87, 197, 0.4);
+  --color-focus-ring: rgba(36, 87, 197, 0.72);
 
   /* Status */
   --color-success-bg: #e8f5ec;
@@ -110,6 +118,92 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/*
+ * Dark theme. Layering goes bg < surface < raised (muted/hover surfaces,
+ * tooltips), each a step lighter; elevation comes from lighter borders and a
+ * faint top highlight rather than black shadows. Accent and status colours are
+ * lighter tints so they read on dark surfaces, which means text on a filled
+ * accent is dark.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-browser-chrome: #0d1117;
+
+  /* Surfaces */
+  --color-bg: #0d1117;
+  --color-bg-hero: #0f1522;
+  --color-surface: #151b24;
+  --color-surface-muted: #1d2430;
+  --color-surface-hover: #1a212c;
+  --color-topbar-bg: rgba(13, 17, 23, 0.84);
+  --color-hero-glow: rgba(86, 140, 255, 0.16);
+  --color-hero-grid: rgba(150, 178, 235, 0.06);
+
+  /* Borders */
+  --color-border: #29313d;
+  --color-border-strong: #3b4553;
+  --color-border-input: #6b7686;
+  --color-divider: #222a35;
+
+  /* Text */
+  --color-text: #e6eaf0;
+  --color-text-secondary: #b4bdc9;
+  --color-text-muted: #919cab;
+  --color-text-on-accent: #0a1222;
+
+  /* Accent */
+  --color-accent: #7aa5ff;
+  --color-accent-hover: #a2c0ff;
+  --color-accent-soft: #162138;
+  --color-accent-border: #2e4677;
+  --color-focus-ring: rgba(122, 165, 255, 0.7);
+
+  /* Status */
+  --color-success-bg: #10291d;
+  --color-success-fg: #6fd69a;
+  --color-success-border: #22573a;
+  --color-warning-bg: #2c2111;
+  --color-warning-fg: #f0b767;
+  --color-warning-border: #5e441c;
+  --color-danger-bg: #311719;
+  --color-danger-fg: #ff9f99;
+  --color-danger-border: #6e2c2d;
+  --color-info-bg: #142039;
+  --color-info-fg: #a3c2ff;
+  --color-info-border: #2e4677;
+
+  /* Provenance badges: teal for computed, violet for model output. */
+  --badge-computed-bg: #0e2a25;
+  --badge-computed-fg: #5fd3b3;
+  --badge-computed-border: #1f5447;
+  --badge-model-bg: #221a3c;
+  --badge-model-fg: #bba6ff;
+  --badge-model-border: #46367c;
+
+  /* Data visualisation */
+  --chart-1: #6c9dff;
+  --chart-1-fill: rgba(108, 157, 255, 0.14);
+  --chart-2: #ff9b5e;
+  --chart-grid: #242c38;
+  --chart-axis: #97a2b0;
+  --chart-tooltip-bg: #1f2633;
+  --chart-tooltip-fg: #e6eaf0;
+  --chart-tooltip-muted: #a5afbc;
+  --chart-tooltip-border: #3b4553;
+  --chart-point-ring: #151b24;
+  --chart-bar-track: #262e3b;
+
+  /* Loading placeholders */
+  --skeleton-base: #1b222d;
+  --skeleton-highlight: #252e3b;
+
+  /* Elevation: a faint top highlight plus a soft shadow onto the darker page. */
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.32);
+  --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
 *,
 *::before,
 *::after {
@@ -119,6 +213,8 @@
 html {
   /* Keep scrolled-to content clear of the sticky top bar. */
   scroll-padding-top: 76px;
+  /* Also paints the overscroll area, so it matches the theme. */
+  background: var(--color-bg);
 }
 
 body {
@@ -310,6 +406,7 @@ a:hover {
   background: var(--color-success-fg);
 }
 
+
 /* ---------- Sign-in ---------- */
 
 .signin {
@@ -372,6 +469,7 @@ a:hover {
   background-image: linear-gradient(var(--color-hero-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-hero-grid) 1px, transparent 1px);
   background-size: 32px 32px;
+  /* The mask only uses alpha (black = visible), so it is theme-independent. */
   -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 0%, black 30%, transparent 75%);
   mask-image: radial-gradient(ellipse 80% 90% at 70% 0%, black 30%, transparent 75%);
   pointer-events: none;
@@ -570,7 +668,7 @@ select {
   font: inherit;
   font-size: var(--text-md);
   padding: 9px 12px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
