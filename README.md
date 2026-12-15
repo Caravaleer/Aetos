@@ -1,6 +1,6 @@
 # AETOS: technology intelligence from arXiv papers
 
-**[Live demo](https://aetos-dashboard.vercel.app)** · [Design doc](docs/ARCHITECTURE.md) · [Evaluation report](evals/REPORT.md)
+**[Live demo](https://aetos-dashboard.vercel.app)** · [Design doc](docs/ARCHITECTURE.md) · [Evaluation report](evals/REPORT.md) · [Prompt comparison](evals/COMPARISON.md)
 
 AETOS fetches arXiv papers on a technology topic, uses the Gemini API to extract each paper's
 technologies and Technology Readiness Level (TRL), or records that no TRL applies (reviews,
@@ -22,8 +22,20 @@ One live run over 20 real arXiv abstracts ([full report](evals/REPORT.md)), `gem
 - Grounding removed 1 of 107 extracted entities as unsupported (a LaTeX false positive, since fixed).
 - Per-call latency p50 1.6 s, p95 6.6 s; about 750 tokens per document.
 
-These measure reliability (well-formed, source-supported output), not whether the TRL judgements
-are correct; there are no human labels yet.
+These measure reliability (well-formed, source-supported output). TRL correctness is measured
+separately against 40 labelled abstracts ([prompt comparison](evals/COMPARISON.md)); on the same
+model, rewriting the prompt with a TRL rubric and an explicit "not applicable" answer:
+
+| `gemini-3.5-flash-lite`, 3 runs per abstract | Exact TRL | Within ±1 | Bias | Reviews/surveys correctly given no TRL | ₹ per 1,000 documents |
+| --- | --- | --- | --- | --- | --- |
+| v1 prompt: a TRL is always required | 32% | 97% | +0.58 | 0 of 9 | ₹78.67 |
+| v2 prompt: rubric + "not applicable" | 57% | 83% | −0.43 | 8 of 9 | ₹96.54 |
+
+v2 is right far more often and stops inventing TRLs for reviews, at about 23% more cost per
+document (a longer prompt); it now leans low rather than high and is within ±1 less often. The
+labels were drafted by an LLM applying [the rubric](evals/LABELLING_GUIDE.md) and reviewed by
+a person, so they are one careful reading of the rubric, not ground truth; with 31 scorable
+abstracts, one abstract is about 3 points.
 
 ### LLM engineering in this repo
 
@@ -86,7 +98,7 @@ ingest_patents.py Google Patents scraper (Selenium, optional)
 main.py           Command-line batch run without Celery or the API
 aetos-dashboard/  React dashboard (Create React App)
 tests/            pytest suite; runs without network, Gemini, MongoDB or Redis
-evals/            Offline extraction evaluation: 20 arXiv abstracts, runner, latest report
+evals/            Offline evaluations: 20-abstract reliability run; 40 labelled abstracts, prompt comparison
 ```
 
 `engine.py` and `index.html` are an earlier prototype (local transformers models and a
@@ -249,6 +261,22 @@ the fix and is kept unchanged so this report stays reproducible.
 python -m evals.run_eval              # live: needs GEMINI_API_KEY; rewrites REPORT.md
 python -m evals.run_eval --rerender   # rebuild REPORT.md from results.json, no model calls
 python -m evals.fetch_fixtures        # refetch the abstracts (changes the fixture)
+```
+
+### Labelled TRL accuracy and prompt comparison
+
+A second set of 40 arXiv abstracts is labelled in `evals/labels/labelling_sheet.xlsx` with a
+TRL, or "not applicable" for reviews, surveys and position papers (9 of 40), following
+[evals/LABELLING_GUIDE.md](evals/LABELLING_GUIDE.md). `score_labels.py` runs a model three
+times per abstract and keeps every run in `evals/predictions/<model>__<prompt commit>.json`;
+`compare_models.py` scores each file (exact, within ±1, same stage, bias, consistency,
+abstentions, latency, tokens and cost in USD and INR) into
+[evals/COMPARISON.md](evals/COMPARISON.md). Runs are resumable, and a file is keyed by the
+last commit that changed the prompt, so comparing a new prompt or model is one command:
+
+```bash
+python -m evals.compare_models --run gemini-3.5-flash-lite   # needs GEMINI_API_KEY
+python -m evals.compare_models                               # rebuild COMPARISON.md only
 ```
 
 ## Tests and checks
