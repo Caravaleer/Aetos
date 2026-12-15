@@ -172,7 +172,7 @@ def prompt_name(fingerprint: str) -> str:
 
 def render_comparison(summaries: list[dict[str, Any]], labeller: str, labelled: int) -> str:
     lines = [
-        "# Model comparison: per-document TRL extraction against hand labels",
+        "# Model and prompt comparison: per-document TRL extraction against hand labels",
         "",
         f"Generated {datetime.now(timezone.utc).isoformat(timespec='seconds')} by "
         "`python -m evals.compare_models` from the files in `evals/predictions/`.",
@@ -253,8 +253,8 @@ def render_comparison(summaries: list[dict[str, Any]], labeller: str, labelled: 
         "| Model | Period | Input | Output (incl. thinking) |",
         "| --- | --- | --- | --- |",
     ]
-    for model, prices in PRICES.items():
-        for price in prices:
+    for model in dict.fromkeys(s["model"] for s in summaries):
+        for price in PRICES.get(model, ()):
             lines.append(f"| {model} | {price.label} | ${price.input_usd_per_m:.2f} | "
                          f"${price.output_usd_per_m:.2f} |")
     lines += [
