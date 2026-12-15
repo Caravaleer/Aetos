@@ -1,19 +1,26 @@
 """Score the extraction against hand labels (TRL, applicability, key technologies).
 
-    python -m evals.score_labels             # run the model (3x per abstract), then score
-    python -m evals.score_labels --runs 1    # fewer runs
-    python -m evals.score_labels --rescore   # score saved predictions, no model calls
+    python -m evals.score_labels                       # run the configured model (3x per abstract), score
+    python -m evals.score_labels --model gemini-3.8-flash   # another model, without editing config
+    python -m evals.score_labels --runs 1              # fewer runs
+    python -m evals.score_labels --rescore             # score saved predictions, no model calls
 
 Labels come from ``labels/labelling_sheet.xlsx`` (see LABELLING_GUIDE.md); only rows with
-column F filled in are scored. Predictions are saved to ``labelled_predictions.json`` after
-every abstract, so an interrupted run resumes without repeating model calls.
+column F filled in are scored. Predictions go to ``predictions/<model>__<git-short-sha>.json``
+(one file per model and code version, with run metadata and per-call tokens, latency and
+retries) and are saved after every run, so an interrupted run resumes without repeating
+model calls. ``compare_models.py`` turns all prediction files into ``COMPARISON.md``.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
+import shutil
 import statistics
+import subprocess  # noqa: S404 - only runs git with fixed arguments
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,7 +29,12 @@ from typing import Any
 EVAL_DIR = Path(__file__).resolve().parent
 FIXTURE = EVAL_DIR / "fixtures" / "labelled_set.json"
 SHEET_PATH = EVAL_DIR / "labels" / "labelling_sheet.xlsx"
-PREDICTIONS_PATH = EVAL_DIR / "labelled_predictions.json"
+PREDICTIONS_DIR = EVAL_DIR / "predictions"
+# Single-file predictions from before per-model files; still scorable with --predictions.
+LEGACY_PREDICTIONS_PATH = EVAL_DIR / "labelled_predictions.json"
+REPO_DIR = EVAL_DIR.parent
+# Files whose edits change what the model is asked or how its answer is judged.
+PROMPT_FILES = ("intelligence.py", "safeguards.py", "config.py", "llm_usage.py")
 REPORT_PATH = EVAL_DIR / "LABELLED_REPORT.md"
 
 BANDS = ("research (1-3)", "development (4-6)", "deployment (7-9)")
@@ -318,40 +330,194 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _load_predictions() -> dict[str, Any]:
-    if PREDICTIONS_PATH.exists():
-        return json.loads(PREDICTIONS_PATH.read_text(encoding="utf-8"))
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def git_state(repo: Path = REPO_DIR) -> tuple[str, bool]:
+    """(short commit sha, whether the prompt-affecting files have uncommitted edits)."""
+    git = shutil.which("git")
+    if not git:
+        return "nogit", False
+
+    def _git(*args: str) -> str:
+        return subprocess.run(  # noqa: S603 - fixed git arguments, no shell
+            [git, *args], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    try:
+        sha = _git("rev-parse", "--short", "HEAD")
+        dirty = bool(_git("status", "--porcelain", "--untracked-files=no", "--", *PROMPT_FILES))
+    except (OSError, subprocess.CalledProcessError):
+        return "nogit", False
+    return sha or "nogit", dirty
+
+
+def safe_model_name(model: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", model).strip("-") or "model"
+
+
+def predictions_path(model: str, commit: str, dirty: bool = False, directory: Path | None = None) -> Path:
+    """``predictions/<model>__<commit>.json``; ``-dirty`` marks uncommitted prompt edits."""
+    tag = f"{commit}-dirty" if dirty else commit
+    return (directory or PREDICTIONS_DIR) / f"{safe_model_name(model)}__{tag}.json"
+
+
+def prompt_fingerprint() -> str | None:
+    """Short hash of the per-document prompt template, response schema and request config.
+
+    Captured by sending a sample abstract through ``get_gemini_analysis`` with a stand-in
+    client that records the request and fails (no network call), so it follows whatever the
+    current code actually sends rather than a hand-maintained version number.
+    """
+    import logging
+
+    try:
+        import intelligence
+        from safeguards import sanitize_abstract
+    except ImportError:
+        return None
+
+    captured: dict[str, Any] = {}
+
+    class _Models:
+        def generate_content(self, *, model: str, contents: Any, config: Any) -> Any:
+            captured.update(prompt=contents, config=config)
+            raise RuntimeError("prompt fingerprint probe")
+
+    class _Client:
+        models = _Models()
+
+    sample = " ".join(f"token{i}" for i in range(60))
+    log = logging.getLogger(intelligence.__name__)
+    level = log.level
+    log.setLevel(logging.ERROR)
+    try:
+        intelligence.get_gemini_analysis(sample, 1, client=_Client(), sleep_fn=lambda _s: None)
+    except Exception:  # noqa: S110 - a probe failure just means no fingerprint
+        pass
+    finally:
+        log.setLevel(level)
+    if "prompt" not in captured:
+        return None
+    template = str(captured["prompt"]).replace(sanitize_abstract(sample)["sanitized_text"], "{abstract}")
+    material = template + "\n" + json.dumps(captured["config"], sort_keys=True, default=str)
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:12]
+
+
+def load_predictions(path: Path) -> dict[str, Any]:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {"meta": {}, "runs": {}}
 
 
-def predict(labels: list[dict[str, Any]], runs: int) -> dict[str, Any]:
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)  # an interrupt never leaves a half-written file
+
+
+def run_once(intelligence: Any, abstract: str, max_retries: int | None = None) -> dict[str, Any]:
+    """One analysis of one abstract, with every model attempt's tokens and latency."""
+    import time
+
+    from llm_usage import UsageMeter, record_to_dict
+
+    meter = UsageMeter()
+    started_at, started = _now(), time.perf_counter()
+    result = intelligence.get_gemini_analysis(abstract, max_retries, usage=meter)
+    calls = [record_to_dict(call) for call in meter.records]
+    ok = intelligence.analysis_succeeded(result)
+    return {
+        "status": "ok" if ok else result.get("guardrail_status", "error"),
+        "TRL": result.get("TRL"),
+        "trl_applicable": result.get("trl_applicable", True),
+        "trl_not_applicable_reason": result.get("trl_not_applicable_reason"),
+        "technologies": list(result.get("technologies") or []) if ok else [],
+        "error": None if ok else result.get("error"),
+        "analysis_model": result.get("analysis_model"),
+        "started_at": started_at,
+        "wall_s": round(time.perf_counter() - started, 3),
+        "attempts": len(calls),
+        "calls": calls,
+    }
+
+
+def predict(
+    labels: list[dict[str, Any]],
+    runs: int,
+    model: str | None = None,
+    path: Path | None = None,
+    max_retries: int | None = None,
+    workers: int = 1,
+) -> tuple[dict[str, Any], Path]:
+    """Run the model ``runs`` times per labelled abstract, resuming from ``path`` if present.
+
+    ``workers`` > 1 analyses that many abstracts at once (calls still pass through the
+    process-wide rate limiter); useful for slow thinking models.
+    """
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
     import config
     import intelligence
 
-    saved = _load_predictions()
-    model = config.AETOS_GEMINI_MODEL
-    if saved["meta"].get("model") not in (None, model):
-        raise SystemExit(f"{PREDICTIONS_PATH} was made with {saved['meta']['model']}; move it aside first.")
-    saved["meta"] = {"model": model}
+    model = model or config.AETOS_GEMINI_MODEL
+    # intelligence reads config.AETOS_GEMINI_MODEL on every call, so this switches the model
+    # for this process without touching the environment or config.py.
+    config.AETOS_GEMINI_MODEL = model
+    commit, dirty = git_state()
+    fingerprint = prompt_fingerprint()
+    path = path or predictions_path(model, commit, dirty)
+    saved = load_predictions(path)
+    meta = saved.setdefault("meta", {})
+    if meta.get("model") not in (None, model):
+        raise SystemExit(f"{path} was made with {meta['model']}, not {model}; move it aside first.")
+    if meta.get("prompt_fingerprint") and fingerprint and meta["prompt_fingerprint"] != fingerprint:
+        raise SystemExit(f"{path} was made with a different prompt ({meta['prompt_fingerprint']}, now "
+                         f"{fingerprint}); commit the change or move the file aside first.")
+    saved["meta"] = {
+        **meta,
+        "model": model,
+        "git_commit": meta.get("git_commit") or commit,
+        "git_dirty": meta.get("git_dirty", dirty),
+        "prompt_fingerprint": meta.get("prompt_fingerprint") or fingerprint,
+        "fixture": FIXTURE.relative_to(REPO_DIR).as_posix(),
+        "runs_requested": max(runs, int(meta.get("runs_requested") or 0)),
+        "created_at": meta.get("created_at") or _now(),
+    }
+    saved.setdefault("runs", {})
+    print(f"Model {model} · commit {commit}{' (dirty)' if dirty else ''} · prompt {fingerprint} · {path}")
     documents = {d["id"]: d for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["documents"]}
-    for index, label in enumerate(labels, start=1):
-        done = saved["runs"].setdefault(label["id"], [])
+    lock = threading.Lock()
+
+    def _document(index: int, label: dict[str, Any]) -> None:
+        with lock:
+            done = saved["runs"].setdefault(label["id"], [])
         while len(done) < runs:
-            result = intelligence.get_gemini_analysis(documents[label["id"]]["abstract"])
-            succeeded = intelligence.analysis_succeeded(result)
-            status = "ok" if succeeded else result.get("guardrail_status", "error")
-            done.append({"status": status, "TRL": result.get("TRL"),
-                         "trl_applicable": result.get("trl_applicable", True),
-                         "trl_not_applicable_reason": result.get("trl_not_applicable_reason"),
-                         "technologies": list(result.get("technologies") or [])})
-            PREDICTIONS_PATH.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"[{index}/{len(labels)}] {label['id']}: {[r['TRL'] for r in done]}")
-    return saved
+            run = run_once(intelligence, documents[label["id"]]["abstract"], max_retries)
+            with lock:
+                done.append(run)
+                saved["meta"]["updated_at"] = _now()
+                _write_json(path, saved)
+        outcomes = ["n/a" if _says_not_applicable(r) else r.get("TRL") or r["status"] for r in done]
+        print(f"[{index}/{len(labels)}] {label['id']}: {outcomes}", flush=True)
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for future in [pool.submit(_document, i, label) for i, label in enumerate(labels, start=1)]:
+            future.result()
+    return saved, path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--model", help="Model id for this run (default: config.AETOS_GEMINI_MODEL).")
+    parser.add_argument("--predictions", type=Path,
+                        help="Prediction file to use (default: predictions/<model>__<git-sha>.json).")
+    parser.add_argument("--max-retries", type=int, help="Attempts per analysis (default: config).")
+    parser.add_argument("--workers", type=int, default=1, help="Abstracts analysed concurrently.")
     parser.add_argument("--rescore", action="store_true", help="Score saved predictions without model calls.")
     args = parser.parse_args()
 
@@ -362,10 +528,19 @@ def main() -> None:
         raise SystemExit("No labelled rows yet (fill in column F of the Labels sheet).")
     print(f"{len(labels)} labelled rows ({unlabelled} not yet labelled)")
 
-    saved = _load_predictions() if args.rescore else predict(labels, args.runs)
+    if args.rescore:
+        import config
+
+        path = args.predictions or predictions_path(args.model or config.AETOS_GEMINI_MODEL, *git_state())
+        if not path.exists():
+            raise SystemExit(f"No predictions at {path}; pass --predictions or run without --rescore.")
+        saved = load_predictions(path)
+    else:
+        saved, path = predict(labels, args.runs, args.model, args.predictions, args.max_retries,
+                              args.workers)
     metrics = score(labels, {k: v[: args.runs] for k, v in saved["runs"].items()})
     meta = {
-        "scored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "scored_at": _now(),
         "model": saved["meta"].get("model", "unknown"),
         "runs": args.runs,
         "labeller": read_labeller(),
@@ -373,7 +548,7 @@ def main() -> None:
     REPORT_PATH.write_text(render_report(metrics, meta), encoding="utf-8")
     o = metrics["overall"]
     print(f"Exact {_pct(o['exact'])} · within ±1 {_pct(o['within_1'])} · stage {_pct(o['band'])} "
-          f"· report: {REPORT_PATH}")
+          f"· predictions: {path} · report: {REPORT_PATH}")
 
 
 if __name__ == "__main__":
