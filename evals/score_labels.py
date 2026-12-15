@@ -6,10 +6,11 @@
     python -m evals.score_labels --rescore             # score saved predictions, no model calls
 
 Labels come from ``labels/labelling_sheet.xlsx`` (see LABELLING_GUIDE.md); only rows with
-column F filled in are scored. Predictions go to ``predictions/<model>__<git-short-sha>.json``
-(one file per model and code version, with run metadata and per-call tokens, latency and
-retries) and are saved after every run, so an interrupted run resumes without repeating
-model calls. ``compare_models.py`` turns all prediction files into ``COMPARISON.md``.
+column F filled in are scored. Predictions go to ``predictions/<model>__<prompt-commit>.json``
+(one file per model and prompt commit, the last commit that changed the prompt code; with
+run metadata and per-call tokens, latency and retries) and are saved after every run, so an
+interrupted run resumes without repeating model calls. ``compare_models.py`` turns all
+prediction files into ``COMPARISON.md``.
 """
 
 from __future__ import annotations
@@ -334,23 +335,35 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def git_state(repo: Path = REPO_DIR) -> tuple[str, bool]:
-    """(short commit sha, whether the prompt-affecting files have uncommitted edits)."""
+def _git(*args: str, repo: Path = REPO_DIR) -> str:
     git = shutil.which("git")
     if not git:
-        return "nogit", False
+        raise OSError("git not found")
+    return subprocess.run(  # noqa: S603 - fixed git arguments, no shell
+        [git, *args], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
 
-    def _git(*args: str) -> str:
-        return subprocess.run(  # noqa: S603 - fixed git arguments, no shell
-            [git, *args], cwd=repo, capture_output=True, text=True, check=True
-        ).stdout.strip()
 
+def git_state(repo: Path = REPO_DIR) -> tuple[str, bool]:
+    """(prompt commit, whether the prompt-affecting files have uncommitted edits).
+
+    The prompt commit is the last commit that changed ``PROMPT_FILES``, not HEAD, so
+    committing results or unrelated code does not start a new prediction file.
+    """
     try:
-        sha = _git("rev-parse", "--short", "HEAD")
-        dirty = bool(_git("status", "--porcelain", "--untracked-files=no", "--", *PROMPT_FILES))
+        sha = _git("log", "-1", "--format=%h", "HEAD", "--", *PROMPT_FILES, repo=repo)
+        sha = sha or _git("rev-parse", "--short", "HEAD", repo=repo)
+        dirty = bool(_git("status", "--porcelain", "--untracked-files=no", "--", *PROMPT_FILES, repo=repo))
     except (OSError, subprocess.CalledProcessError):
         return "nogit", False
     return sha or "nogit", dirty
+
+
+def head_commit() -> str | None:
+    try:
+        return _git("rev-parse", "--short", "HEAD") or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def safe_model_name(model: str) -> str:
@@ -481,6 +494,7 @@ def predict(
         **meta,
         "model": model,
         "git_commit": meta.get("git_commit") or commit,
+        "head_commit": head_commit(),
         "git_dirty": meta.get("git_dirty", dirty),
         "prompt_fingerprint": meta.get("prompt_fingerprint") or fingerprint,
         "fixture": FIXTURE.relative_to(REPO_DIR).as_posix(),
@@ -515,7 +529,7 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--model", help="Model id for this run (default: config.AETOS_GEMINI_MODEL).")
     parser.add_argument("--predictions", type=Path,
-                        help="Prediction file to use (default: predictions/<model>__<git-sha>.json).")
+                        help="Prediction file (default: predictions/<model>__<prompt-commit>.json).")
     parser.add_argument("--max-retries", type=int, help="Attempts per analysis (default: config).")
     parser.add_argument("--workers", type=int, default=1, help="Abstracts analysed concurrently.")
     parser.add_argument("--rescore", action="store_true", help="Score saved predictions without model calls.")

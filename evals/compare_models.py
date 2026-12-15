@@ -3,7 +3,7 @@
     python -m evals.compare_models                                   # rebuild COMPARISON.md
     python -m evals.compare_models --run gemini-3.5-flash-lite gemini-3.8-flash   # run, then rebuild
 
-Every file in ``predictions/`` (written by ``score_labels.py``, one per model and git
+Every file in ``predictions/`` (written by ``score_labels.py``, one per model and prompt
 commit) becomes one row, scored against ``labels/labelling_sheet.xlsx`` with the metric
 functions in ``score_labels``. ``--run`` first runs the given models on the current
 checkout (resuming any partial file for this commit), so adding a new (model, commit)
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from evals import score_labels
-from evals.score_labels import PREDICTIONS_DIR, score
+from evals.score_labels import PREDICTIONS_DIR, PROMPT_FILES, score
 
 EVAL_DIR = Path(__file__).resolve().parent
 COMPARISON_PATH = EVAL_DIR / "COMPARISON.md"
@@ -181,9 +181,8 @@ def render_comparison(summaries: list[dict[str, Any]], labeller: str, labelled: 
         "",
         f"- **Small sample.** {labelled} arXiv abstracts, each analysed several times per model. One "
         "abstract is 2-3 percentage points of accuracy, so differences of a few points are noise.",
-        f"- **One labeller.** Labels: {labeller}. They follow the rubric in `evals/LABELLING_GUIDE.md` "
-        "and were made blind to model output. Agreement with them is agreement with one careful "
-        "reading of the rubric, not ground truth.",
+        f"- **One labeller.** {labeller.rstrip('.')}. Rubric: `evals/LABELLING_GUIDE.md`. Agreement "
+        "with these labels is agreement with one careful reading of the rubric, not ground truth.",
         "- **Consensus TRL** is the median of a model's successful runs on an abstract; accuracy "
         "rows score that consensus on abstracts the labeller gave a TRL. Consistency is the share "
         "of abstracts where every run gave the same answer.",
@@ -191,6 +190,9 @@ def render_comparison(summaries: list[dict[str, Any]], labeller: str, labelled: 
         "having no TRL. \"Said n/a\" counts papers where most runs answered n/a; a prompt without an "
         "n/a option (v1) always gives a TRL. Papers a model called n/a are left out of its accuracy "
         "columns, so read accuracy together with \"TRL papers said n/a\".",
+        "- **Commit** is the last commit that changed the prompt code "
+        f"({', '.join(f'`{f}`' for f in PROMPT_FILES)}) when the run was made; the prompt label and "
+        "fingerprint identify what the model was asked.",
         "- **Latency** is model time per document (all attempts, excluding rate-limit pacing and "
         "retry backoff). **Tokens** and **cost** include retries and rejected responses. Runs shared "
         "an API quota with other jobs, so failures and retries partly reflect load, not the model.",
@@ -215,7 +217,8 @@ def render_comparison(summaries: list[dict[str, Any]], labeller: str, labelled: 
         )
     partial = [s for s in summaries if s["documents"] < labelled]
     if partial:
-        lines += ["", "**Partial runs** (fewer abstracts than labelled; not comparable with full rows): "
+        lines += ["", "**Partial runs** (fewer abstracts than labelled; not comparable with full rows "
+                  "until resumed with the command under Runs): "
                   + "; ".join(f"{s['model']} `{s['commit']}`: {s['documents']} of {labelled} abstracts"
                               for s in partial) + "."]
     lines += [
