@@ -1,7 +1,8 @@
 # Labelled evaluation: TRL accuracy against hand labels
 
-- Scored: 2026-12-14T18:20:01+00:00 · model `gemini-3.5-flash-lite` · 3 run(s) per abstract
-- Labels: 40 abstracts, labelled by **Claude (AI model, Anthropic) applying LABELLING_GUIDE.md; reviewed by Abhimanyu Dutta (human), no changes**, blind to the model's output (rubric: `evals/LABELLING_GUIDE.md`)
+- Scored: 2026-12-15T03:15:38+00:00 · model `gemini-3.5-flash-lite` · 3 run(s) per abstract
+- Labels: 40 abstracts; rubric `evals/LABELLING_GUIDE.md`
+- Labelling: AI-assisted: an LLM applied LABELLING_GUIDE.md blind to the extraction model's output; reviewed by Abhimanyu Dutta (human), no changes
 - 31 with a TRL, 9 marked not applicable
 
 One labeller and a small sample: read these as indicative, not as a benchmark. If the labeller is a language model, this measures agreement between models, not correctness.
