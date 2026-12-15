@@ -145,6 +145,10 @@ def technology_recall(human: list[str], model: list[str]) -> float | None:
     return found / len(human)
 
 
+def _says_not_applicable(run: dict[str, Any]) -> bool:
+    return run.get("trl_applicable") is False
+
+
 def _rate(hits: int, total: int) -> float | None:
     return round(hits / total, 3) if total else None
 
@@ -155,14 +159,19 @@ def score(labels: list[dict[str, Any]], predictions: dict[str, list[dict[str, An
     confusion = {h: Counter() for h in BANDS}
     for label in labels:
         runs = predictions.get(label["id"], [])
-        trls = [r.get("TRL") for r in runs if r.get("status") == "ok"]
-        model_trl = consensus_trl(trls)
+        ok_runs = [r for r in runs if r.get("status") == "ok"]
+        # Each successful run answers either a TRL or "n/a" (older prediction files have no
+        # trl_applicable field and always carry a TRL).
+        answers = ["n/a" if _says_not_applicable(r) else r.get("TRL") for r in ok_runs]
+        trls = [a for a in answers if a != "n/a"]
+        model_na = bool(ok_runs) and answers.count("n/a") > len(ok_runs) / 2
+        model_trl = None if model_na else consensus_trl(trls)
         for run in runs:
             if run.get("status") == "ok":
                 recall = technology_recall(label["technologies"], run.get("technologies") or [])
                 if recall is not None:
                     tech_recalls.append(recall)
-        entry = {**label, "run_trls": trls, "model_trl": model_trl}
+        entry = {**label, "run_trls": trls, "answers": answers, "model_na": model_na, "model_trl": model_trl}
         (applicable if label["applies"] else not_applicable).append(entry)
 
     scored = [e for e in applicable if e["model_trl"] is not None]
@@ -180,15 +189,18 @@ def score(labels: list[dict[str, Any]], predictions: dict[str, list[dict[str, An
             "bias": round(statistics.mean(e["model_trl"] - e["trl"] for e in rows), 2) if n else None,
         }
 
-    multi = [e for e in applicable + not_applicable if len(e["run_trls"]) >= 2]
+    multi = [e for e in applicable + not_applicable if len(e["answers"]) >= 2]
+    numeric_multi = [e for e in multi if len(e["run_trls"]) >= 2]
+    abstained = [e for e in applicable if e["model_na"]]
     per_run_total = sum(len(e["run_trls"]) for e in applicable)
     per_run_hits = sum(sum(t == e["trl"] for t in e["run_trls"]) for e in applicable)
     na_scored = [e for e in not_applicable if e["model_trl"] is not None]
+    na_correct = [e for e in not_applicable if e["model_na"]]
     return {
         "labelled": len(labels),
         "applicable": len(applicable),
         "not_applicable": len(not_applicable),
-        "missing_predictions": len(applicable) - len(scored),
+        "missing_predictions": len(applicable) - len(scored) - len(abstained),
         "overall": accuracy(scored),
         "per_run_exact": _rate(per_run_hits, per_run_total),
         "by_confidence": {
@@ -198,17 +210,23 @@ def score(labels: list[dict[str, Any]], predictions: dict[str, list[dict[str, An
         "confusion": {h: dict(confusion[h]) for h in BANDS},
         "consistency": {
             "documents": len(multi),
-            "identical_trl": _rate(sum(len(set(e["run_trls"])) == 1 for e in multi), len(multi)),
-            "same_band": _rate(sum(len({band(t) for t in e["run_trls"]}) == 1 for e in multi), len(multi)),
-            "mean_range": round(statistics.mean(max(e["run_trls"]) - min(e["run_trls"]) for e in multi), 2)
-            if multi
+            "identical_trl": _rate(sum(len(set(e["answers"])) == 1 for e in multi), len(multi)),
+            "same_band": _rate(
+                sum(len({a if a == "n/a" else band(a) for a in e["answers"]}) == 1 for e in multi), len(multi)
+            ),
+            "mean_range": round(
+                statistics.mean(max(e["run_trls"]) - min(e["run_trls"]) for e in numeric_multi), 2
+            )
+            if numeric_multi
             else None,
         },
         "not_applicable_given_trl": {
             "count": len(na_scored),
             "of": len(not_applicable),
             "trls": dict(Counter(e["model_trl"] for e in na_scored)),
+            "correctly_abstained": len(na_correct),
         },
+        "abstained_on_applicable": len(abstained),
         "technology_recall": round(statistics.mean(tech_recalls), 3) if tech_recalls else None,
         "rows": applicable + not_applicable,
     }
@@ -270,9 +288,11 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any]) -> str:
         "",
         "## Papers where a TRL does not apply",
         "",
-        f"The schema always requires a TRL, so the model assigned one to {na['count']} of {na['of']} "
-        f"papers the labeller marked not applicable (reviews, surveys, position papers). "
-        f"TRLs given: {na['trls'] or 'none'}.",
+        f"Of the {na['of']} papers the labeller marked not applicable (reviews, surveys, position "
+        f"papers), the model said not applicable for {na['correctly_abstained']} and assigned a TRL to "
+        f"{na['count']} (TRLs given: {na['trls'] or 'none'}). It said not applicable for "
+        f"{metrics['abstained_on_applicable']} of the {metrics['applicable']} papers that do have a TRL; "
+        "those are left out of the accuracy table above.",
         "",
         "## Key technologies",
         "",
@@ -287,8 +307,9 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any]) -> str:
     ]
     for e in metrics["rows"]:
         human = str(e["trl"]) if e["applies"] else "N/A"
-        runs = ", ".join(str(t) for t in e["run_trls"]) or "—"
-        lines.append(f"| {e['id']} | {human} | {runs} | {e['model_trl'] or '—'} | {e['confidence']} |")
+        runs = ", ".join(str(a) for a in e["answers"]) or "—"
+        consensus = "n/a" if e["model_na"] else (e["model_trl"] or "—")
+        lines.append(f"| {e['id']} | {human} | {runs} | {consensus} | {e['confidence']} |")
     return "\n".join(lines) + "\n"
 
 
@@ -317,8 +338,11 @@ def predict(labels: list[dict[str, Any]], runs: int) -> dict[str, Any]:
         done = saved["runs"].setdefault(label["id"], [])
         while len(done) < runs:
             result = intelligence.get_gemini_analysis(documents[label["id"]]["abstract"])
-            status = "ok" if result.get("TRL", 0) else result.get("guardrail_status", "error")
-            done.append({"status": status, "TRL": result.get("TRL", 0),
+            succeeded = intelligence.analysis_succeeded(result)
+            status = "ok" if succeeded else result.get("guardrail_status", "error")
+            done.append({"status": status, "TRL": result.get("TRL"),
+                         "trl_applicable": result.get("trl_applicable", True),
+                         "trl_not_applicable_reason": result.get("trl_not_applicable_reason"),
                          "technologies": list(result.get("technologies") or [])})
             PREDICTIONS_PATH.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[{index}/{len(labels)}] {label['id']}: {[r['TRL'] for r in done]}")

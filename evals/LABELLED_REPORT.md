@@ -1,6 +1,6 @@
 # Labelled evaluation: TRL accuracy against hand labels
 
-- Scored: 2026-12-15T03:15:38+00:00 · model `gemini-3.5-flash-lite` · 3 run(s) per abstract
+- Scored: 2026-12-15T03:21:04+00:00 · model `gemini-3.5-flash-lite` · 3 run(s) per abstract
 - Labels: 40 abstracts; rubric `evals/LABELLING_GUIDE.md`
 - Labelling: AI-assisted: an LLM applied LABELLING_GUIDE.md blind to the extraction model's output; reviewed by Abhimanyu Dutta (human), no changes
 - 31 with a TRL, 9 marked not applicable
@@ -37,7 +37,7 @@ Per-run exact accuracy (every run scored separately): 35%.
 
 ## Papers where a TRL does not apply
 
-The schema always requires a TRL, so the model assigned one to 9 of 9 papers the labeller marked not applicable (reviews, surveys, position papers). TRLs given: {1: 1, 4: 4, 3: 2, 9: 1, 2: 1}.
+Of the 9 papers the labeller marked not applicable (reviews, surveys, position papers), the model said not applicable for 0 and assigned a TRL to 9 (TRLs given: {1: 1, 4: 4, 3: 2, 9: 1, 2: 1}). It said not applicable for 0 of the 31 papers that do have a TRL; those are left out of the accuracy table above.
 
 ## Key technologies
 

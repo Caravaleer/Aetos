@@ -77,7 +77,7 @@ def test_score_computes_accuracy_consistency_and_applicability():
     assert m["overall"]["bias"] == -2.0          # (0 + -4) / 2
     assert m["per_run_exact"] == round(2 / 6, 3)
     assert m["consistency"]["identical_trl"] == round(2 / 3, 3)   # b and c identical, a not
-    assert m["not_applicable_given_trl"] == {"count": 1, "of": 1, "trls": {2: 1}}
+    assert m["not_applicable_given_trl"] == {"count": 1, "of": 1, "trls": {2: 1}, "correctly_abstained": 0}
     assert m["confusion"]["deployment (7-9)"] == {"research (1-3)": 1}
     assert m["technology_recall"] == round(2 / 3, 3)            # a: found in 2 of 3 runs
     report = score_labels.render_report(m, {"scored_at": "t", "model": "m", "runs": 3, "labeller": "X"})
@@ -114,3 +114,24 @@ def test_read_labels_from_generated_workbook(tmp_path, monkeypatch):
     # The generator refuses to overwrite a sheet that already holds labels.
     with pytest.raises(SystemExit):
         make_labelling_sheet.main()
+
+
+def test_score_credits_not_applicable_answers():
+    labels = [
+        {"id": "rev", "applies": False, "trl": None, "technologies": [], "confidence": "H", "notes": ""},
+        {"id": "exp", "applies": True, "trl": 4, "technologies": [], "confidence": "H", "notes": ""},
+        {"id": "exp2", "applies": True, "trl": 3, "technologies": [], "confidence": "M", "notes": ""},
+    ]
+    na = {"status": "ok", "TRL": None, "trl_applicable": False, "technologies": []}
+    ok = lambda trl: {"status": "ok", "TRL": trl, "trl_applicable": True, "technologies": []}  # noqa: E731
+    m = score(labels, {"rev": [na, na, ok(3)], "exp": [ok(4), ok(4), ok(4)], "exp2": [na, na, na]})
+
+    assert m["not_applicable_given_trl"]["correctly_abstained"] == 1
+    assert m["not_applicable_given_trl"]["count"] == 0
+    assert m["abstained_on_applicable"] == 1           # exp2 has a TRL but the model said n/a
+    assert m["overall"]["n"] == 1 and m["overall"]["exact"] == 1.0
+    assert m["missing_predictions"] == 0
+    assert m["consistency"]["identical_trl"] == round(2 / 3, 3)  # rev mixed, exp and exp2 identical
+    report = score_labels.render_report(m, {"scored_at": "t", "model": "m", "runs": 3, "labeller": "X"})
+    assert "said not applicable for 1 and assigned a TRL to 0" in report
+    assert "| rev | N/A | n/a, n/a, 3 | n/a | H |" in report
