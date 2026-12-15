@@ -1617,6 +1617,16 @@ a.citation:hover {
   border-color: var(--color-accent-border);
 }
 
+/* No TRL applies (review, survey, ...): neutral rather than accent, no meter. */
+.badge-trl-na {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
+  font-weight: 600;
+  /* The model's reason is free text (up to 120 characters); let it wrap. */
+  white-space: normal;
+}
+
 .badge-trl-scale {
   font-weight: 500;
   opacity: 0.75;
