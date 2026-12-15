@@ -67,7 +67,9 @@ ANALYTICS_NOTES = {
     "trl_progression": (
         "Yearly mean of per-document TRL scores with a least-squares linear trend, "
         "clamped to 1..9. The aggregation is deterministic; each input TRL was "
-        "assigned by the model and schema-checked, not measured."
+        "assigned by the model and schema-checked, not measured. Papers the model "
+        "judged to have no applicable TRL (reviews, surveys, roadmaps, position "
+        "papers, policy studies, dataset-only papers) are left out."
     ),
     "convergence": (
         "Pairs of technologies named together in the same document, weighted by "
@@ -78,7 +80,12 @@ ANALYTICS_NOTES = {
 
 
 def _serialize_mongo_docs(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return json.loads(json_util.dumps(documents))
+    serialized = json.loads(json_util.dumps(documents))
+    for doc in serialized:
+        # Documents stored before trl_applicable existed all carry an integer TRL.
+        doc.setdefault("trl_applicable", True)
+        doc.setdefault("trl_not_applicable_reason", None)
+    return serialized
 
 
 def _check_mongo_health(db: Any) -> str:

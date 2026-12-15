@@ -82,6 +82,8 @@ def test_sanitize_abstract_clean_input_passes_without_flags():
 
 def test_pydantic_schema_normalizes_and_deduplicates_technologies():
     payload = {
+        "trl_applicable": True,
+        "trl_not_applicable_reason": None,
         "TRL": 6,
         "TRL_justification": "Demonstrated prototype in relevant testbed.",
         "strategic_summary": "Enables resilient optical quantum communications.",
@@ -114,6 +116,7 @@ def test_pydantic_schema_rejects_out_of_bounds_or_invalid_trl(bad_trl):
     with pytest.raises(ValidationError):
         DocumentAnalysisSchema.model_validate(
             {
+                "trl_applicable": True,
                 "TRL": bad_trl,
                 "TRL_justification": "Valid justification text here.",
                 "strategic_summary": "Valid strategic summary text here.",
@@ -121,10 +124,59 @@ def test_pydantic_schema_rejects_out_of_bounds_or_invalid_trl(bad_trl):
         )
 
 
+_BASE_ANALYSIS = {
+    "TRL_justification": "Valid justification text here.",
+    "strategic_summary": "Valid strategic summary text here.",
+}
+
+
+@pytest.mark.parametrize(
+    "reason, expected",
+    [("literature review", "literature review"), ("  survey\n paper ", "survey paper")],
+)
+def test_schema_accepts_not_applicable_trl_with_reason(reason, expected):
+    validated = validate_document_analysis(
+        {**_BASE_ANALYSIS, "trl_applicable": False, "TRL": None, "trl_not_applicable_reason": reason}
+    )
+    assert validated["trl_applicable"] is False
+    assert validated["TRL"] is None
+    assert validated["trl_not_applicable_reason"] == expected
+
+
+def test_schema_accepts_applicable_trl_and_normalizes_placeholder_reason():
+    validated = validate_document_analysis(
+        {**_BASE_ANALYSIS, "trl_applicable": True, "TRL": 3, "trl_not_applicable_reason": "N/A"}
+    )
+    assert validated["TRL"] == 3
+    assert validated["trl_not_applicable_reason"] is None
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"trl_applicable": False, "TRL": 8, "trl_not_applicable_reason": "literature review"},
+        {"trl_applicable": False, "TRL": None, "trl_not_applicable_reason": None},
+        {"trl_applicable": False, "TRL": None, "trl_not_applicable_reason": "  "},
+        {"trl_applicable": False, "TRL": None, "trl_not_applicable_reason": "N/A"},
+        {"trl_applicable": False, "TRL": None, "trl_not_applicable_reason": "x" * 121},
+        {"trl_applicable": False, "TRL": None, "trl_not_applicable_reason": 7},
+        {"trl_applicable": True, "TRL": None, "trl_not_applicable_reason": None},
+        {"trl_applicable": True, "TRL": 4, "trl_not_applicable_reason": "survey"},
+        {"trl_applicable": "false", "TRL": None, "trl_not_applicable_reason": "survey"},
+        {"trl_applicable": 0, "TRL": None, "trl_not_applicable_reason": "survey"},
+        {"TRL": 4},  # the applicability decision is required
+    ],
+)
+def test_schema_rejects_inconsistent_trl_applicability(fields):
+    with pytest.raises(ValidationError):
+        DocumentAnalysisSchema.model_validate({**_BASE_ANALYSIS, **fields})
+
+
 def test_pydantic_schema_rejects_empty_justification_and_bad_triples():
     with pytest.raises(ValidationError):
         DocumentAnalysisSchema.model_validate(
             {
+                "trl_applicable": True,
                 "TRL": 4,
                 "TRL_justification": "   ",
                 "strategic_summary": "Valid strategic summary text here.",
@@ -134,6 +186,7 @@ def test_pydantic_schema_rejects_empty_justification_and_bad_triples():
     with pytest.raises(ValidationError):
         DocumentAnalysisSchema.model_validate(
             {
+                "trl_applicable": True,
                 "TRL": 4,
                 "TRL_justification": "Validated in lab environment.",
                 "strategic_summary": "Valid strategic summary text here.",
@@ -280,6 +333,8 @@ def test_get_gemini_analysis_end_to_end_with_retry_and_grounding():
         "low dark count rates across field testbeds."
     )
     payload = {
+        "trl_applicable": True,
+        "trl_not_applicable_reason": None,
         "TRL": 5,
         "TRL_justification": "Validated across metropolitan fiber testbeds.",
         "strategic_summary": "Cryogenic detectors advance long-haul quantum key distribution.",
@@ -378,8 +433,9 @@ def test_get_gemini_analysis_returns_error_record_when_model_keeps_failing():
     res = intelligence.get_gemini_analysis(
         abstract, max_retries=3, base_delay=0, sleep_fn=lambda _: None, client=fake_model
     )
-    assert res["TRL"] == 0
+    assert res["TRL"] is None
     assert res["guardrail_status"] == "error"
+    assert not intelligence.analysis_succeeded(res)
     assert len(fake_model.prompts) == 3
 
 

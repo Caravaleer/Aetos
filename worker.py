@@ -32,7 +32,7 @@ import config
 from database import record_topic, save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
-from intelligence import get_gemini_analysis
+from intelligence import analysis_succeeded, get_gemini_analysis
 from llm_usage import UsageMeter
 from safeguards import RetryBudget
 
@@ -162,6 +162,7 @@ def execute_analysis_pipeline(
 
     all_insights: list[dict[str, Any]] = []
     grounding_scores: list[float] = []
+    trl_not_applicable = 0
     failed = 0
     last_error: str | None = None
 
@@ -181,10 +182,14 @@ def execute_analysis_pipeline(
             )
 
         insights = get_gemini_analysis(summary, budget=budget, usage=usage)
-        if isinstance(insights, dict) and insights.get("TRL", 0) != 0:
+        # A review paper is a successful analysis with TRL None, so success is
+        # decided by the guardrail status, not by the TRL value.
+        if analysis_succeeded(insights):
             merged = row.to_dict()
             merged.update(insights)
             all_insights.append(merged)
+            if insights.get("trl_applicable") is False:
+                trl_not_applicable += 1
             if isinstance(insights.get("grounding_score"), (int, float)):
                 grounding_scores.append(float(insights["grounding_score"]))
         elif isinstance(insights, dict) and insights.get("guardrail_status") == "error":
@@ -209,6 +214,9 @@ def execute_analysis_pipeline(
         "fetched": fetched_count,
         "candidates": candidate_count,
         "analyzed": len(all_insights),
+        # Analyzed papers split by whether a TRL applies (reviews, surveys... get none).
+        "trl_scored": len(all_insights) - trl_not_applicable,
+        "trl_not_applicable": trl_not_applicable,
         "failed": failed,
         "last_error": last_error,
         "saved": saved_count,

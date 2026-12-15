@@ -469,6 +469,39 @@ def test_analytics_endpoints_return_deterministic_results(in_memory_db, sample_d
     )
 
 
+def test_not_applicable_trl_is_serialized_and_legacy_documents_default_to_applicable(
+    in_memory_db, sample_documents
+):
+    review = dict(
+        sample_documents[0],
+        doc_id="d" * 64,
+        id="https://arxiv.org/abs/2305.00004",
+        source_url="https://arxiv.org/abs/2305.00004",
+        title="Quantum Cryptography: A Review",
+        published="2023-03-01",
+        TRL=None,
+        trl_applicable=False,
+        trl_not_applicable_reason="literature review",
+    )
+    # sample_documents are legacy records: integer TRL, no trl_applicable field.
+    client = _make_client(in_memory_db, [*sample_documents, review])
+
+    docs = {d["title"]: d for d in client.get("/api/documents/quantum", headers=DEMO).get_json()}
+    assert docs["Quantum Cryptography: A Review"]["TRL"] is None
+    assert docs["Quantum Cryptography: A Review"]["trl_applicable"] is False
+    assert docs["Quantum Cryptography: A Review"]["trl_not_applicable_reason"] == "literature review"
+    legacy = docs["Post-Quantum Cryptography Hardware Accelerators"]
+    assert legacy["TRL"] == 5 and legacy["trl_applicable"] is True
+    assert legacy["trl_not_applicable_reason"] is None
+
+    body = client.get("/api/analytics/synthesis/quantum?include_synthesis=false", headers=DEMO).get_json()
+    trl = body["analytics"]["trl_progression"]
+    assert [p["avg_trl"] for p in trl["history"]] == [3.0, 5.0, 7.0]  # the 2023 review adds no year
+    assert trl["scored_documents"] == 3 and trl["not_applicable_documents"] == 1
+    assert body["document_count"] == 4
+    assert "left out" in body["analytics"]["notes"]["trl_progression"]
+
+
 def test_synthesis_separates_deterministic_and_model_output(
     in_memory_db, sample_documents, monkeypatch
 ):
@@ -541,8 +574,14 @@ def test_pipeline_shares_one_retry_budget_and_drops_failed_documents(in_memory_d
     def _fake_analysis(summary, budget=None, usage=None):
         budgets.append(budget)
         if len(budgets) == 2:
-            return {"TRL": 0, "guardrail_status": "error", "error": "upstream 503"}
-        return {"TRL": 4, "technologies": ["Photonic Quantum Repeaters"], "grounding_score": 1.0}
+            return {"TRL": None, "guardrail_status": "error", "error": "upstream 503"}
+        return {
+            "trl_applicable": True,
+            "TRL": 4,
+            "technologies": ["Photonic Quantum Repeaters"],
+            "grounding_score": 1.0,
+            "guardrail_status": "verified",
+        }
 
     monkeypatch.setattr(worker, "get_gemini_analysis", _fake_analysis)
 
