@@ -62,11 +62,12 @@ reuse one model call until the topic's stored documents change.
 
 | Field | Source | Notes |
 |---|---|---|
-| `TRL`, `TRL_justification`, `strategic_summary` | Gemini | TRL is schema-checked to an integer in 1..9 |
+| `trl_applicable`, `trl_not_applicable_reason` | Gemini | False (with a short reason such as "literature review") when the paper presents no specific technology to rate; see 3.1 |
+| `TRL`, `TRL_justification`, `strategic_summary` | Gemini | TRL is schema-checked to an integer in 1..9, or null when `trl_applicable` is false |
 | `technologies`, `key_relationships`, `country`, `provider_company` | Gemini | Kept only if found in the abstract |
 | `grounding_score`, `guardrail_status`, `provenance` | `safeguards.evaluate_grounding` | Deterministic |
 | `analytics.s_curve` | `calculate_s_curve` | Count of stored documents per publication year |
-| `analytics.trl_progression` | `calculate_trl_progression` | Yearly mean of model-assigned TRLs and a least-squares line, clamped to 1..9 |
+| `analytics.trl_progression` | `calculate_trl_progression` | Yearly mean of model-assigned TRLs and a least-squares line, clamped to 1..9. Papers without an applicable TRL are left out; `scored_documents` and `not_applicable_documents` give the counts |
 | `analytics.convergence` | `find_technology_convergence` | Per-document technology pairs, deduplicated case-insensitively, weighted by document count |
 | `synthesis.*` | Gemini | Signals must cite sources; see 4.3 |
 
@@ -76,6 +77,25 @@ model scored newer abstracts higher, not that maturity was measured. The S-curve
 counts what AETOS fetched (at most `num_documents` per run, newest first), not the field's
 total output, so it is an index of collection activity as much as of adoption.
 
+### 3.1 When no TRL applies
+
+A TRL rates one specific technology. Literature reviews, surveys, tutorials, roadmaps,
+position and white papers, pure social-science or policy studies, and papers whose
+contribution is only a dataset or benchmark have none, and forcing a number on them produced
+results such as a 2018 review rated TRL 8. The extraction prompt therefore asks first whether
+a TRL applies, using the same rules and the same 1–9 rubric as the hand-labelling guide
+(`evals/LABELLING_GUIDE.md`, sections 1 and 2). The model returns `trl_applicable`; when it is
+false, `TRL` must be null and `trl_not_applicable_reason` (for example "literature review")
+is required, and when it is true, `TRL` must be an integer in 1..9 and the reason null. Any
+other combination fails validation and is retried.
+
+Such a paper is a successful analysis: it is stored, shown in the dashboard as
+"TRL n/a · <reason>" instead of a meter, and left out of `trl_progression`. Callers therefore
+decide success with `intelligence.analysis_succeeded` (the guardrail status), never by testing
+`TRL`. Documents stored before this field existed have an integer TRL and no
+`trl_applicable`; the API, analytics and dashboard all treat a missing field as applicable,
+so no migration is needed. Re-analysing a topic overwrites the stored TRL fields.
+
 ## 4. Safeguards for model output
 
 Applied in order to every Gemini call (`safeguards.py`).
@@ -83,7 +103,7 @@ Applied in order to every Gemini call (`safeguards.py`).
 Calls go through the `google-genai` SDK (`client.models.generate_content`). Each request sets
 `response_mime_type="application/json"` and a `response_json_schema` derived from the
 Pydantic model by `intelligence.response_schema_for`: `$ref`s are inlined, every property is
-required, TRL carries `minimum: 1, maximum: 9`, and keywords the API does not support
+required, TRL is `anyOf` an integer with `minimum: 1, maximum: 9` or null, and keywords the API does not support
 (`minLength`, `maxLength`, `default`) are dropped. The API then constrains decoding to that
 shape, which removes most malformed responses before they arrive. It does not remove the
 need for the checks below: string-length rules are not sent, the schema says nothing about
@@ -102,7 +122,9 @@ cannot introduce entities that are not in the source text.
 ### 4.2 Schema validation
 
 `DocumentAnalysisSchema` and `TopicSynthesisSchema` (Pydantic v2) reject: TRL outside 1..9,
-booleans, non-integral floats and non-numeric strings for TRL; empty justifications and
+booleans, non-integral floats and non-numeric strings for TRL; a TRL that disagrees with
+`trl_applicable` (a number on a not-applicable paper, null on an applicable one) or a missing
+reason when no TRL applies; empty justifications and
 summaries; malformed relationship triples. Lists are trimmed, deduplicated case-insensitively
 and capped. A validation failure counts as a failed attempt and is retried, because a second
 sample often parses.
@@ -163,8 +185,8 @@ computed.
 
 `evals/run_eval.py` runs the production extraction path over 20 committed arXiv abstracts
 (`evals/fixtures/`) and writes `evals/REPORT.md`: schema-valid rate, grounding-score
-distribution, share of entities removed by grounding, TRL distribution, retries, latency
-p50/p95 and tokens. There are no human labels, so it measures reliability, not whether TRL
+distribution, share of entities removed by grounding, TRL distribution (with a separate n/a
+count for papers judged to have no applicable TRL), retries, latency p50/p95 and tokens. There are no human labels, so it measures reliability, not whether TRL
 scores are right.
 
 ## 5. API security
