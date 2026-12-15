@@ -4,8 +4,9 @@ The model output is treated as untrusted input. Four layers, all deterministic:
 
 1. Input sanitization: strip control characters and known prompt-injection
    phrasings from abstracts before they are placed inside a delimited prompt.
-2. Schema validation (Pydantic v2): TRL must be an integer in 1..9, text fields
-   must be non-empty, lists are normalized and deduplicated.
+2. Schema validation (Pydantic v2): TRL must be an integer in 1..9, or null
+   with ``trl_applicable`` false and a short reason; text fields must be
+   non-empty, lists are normalized and deduplicated.
 3. Source grounding: every extracted entity, relationship and cited signal is
    checked against the source text it claims to come from. Items that cannot
    be found are removed and listed separately; a ``grounding_score`` in [0, 1]
@@ -31,9 +32,12 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime, timezone
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 T = TypeVar("T")
+
+# Upper bound for the short "why no TRL" label, e.g. "literature review".
+TRL_REASON_MAX_LENGTH = 120
 
 # Control characters (excluding standard whitespace \t, \n, \r) and invisible bidi/zero-width marks
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\ufeff]")
@@ -192,11 +196,29 @@ class RelationshipTriple(BaseModel):
 
 
 class DocumentAnalysisSchema(BaseModel):
-    """Strict schema for single-document LLM intelligence analysis."""
+    """Strict schema for single-document LLM intelligence analysis.
+
+    ``trl_applicable`` is decided first. When true, ``TRL`` is an integer in
+    1..9 and ``trl_not_applicable_reason`` is null. When false (reviews,
+    surveys, roadmaps, position papers, policy studies, dataset-only papers),
+    ``TRL`` must be null and a short reason is required. Field order here is
+    the order the model generates them in.
+    """
 
     model_config = ConfigDict(extra="ignore")
 
-    TRL: int = Field(..., ge=1, le=9)
+    trl_applicable: StrictBool = Field(
+        ...,
+        description="False when the paper presents no specific technology whose maturity can be judged.",
+    )
+    trl_not_applicable_reason: str | None = Field(
+        default=None,
+        max_length=TRL_REASON_MAX_LENGTH,
+        description='Short reason when trl_applicable is false, e.g. "literature review"; else null.',
+    )
+    TRL: int | None = Field(
+        default=None, ge=1, le=9, description="Integer 1..9 when trl_applicable is true; else null."
+    )
     TRL_justification: str = Field(..., min_length=5, max_length=1200)
     strategic_summary: str = Field(..., min_length=5, max_length=1500)
     technologies: list[str] = Field(default_factory=list)
@@ -207,7 +229,9 @@ class DocumentAnalysisSchema(BaseModel):
 
     @field_validator("TRL", mode="before")
     @classmethod
-    def _validate_trl_strict(cls, value: Any) -> int:
+    def _validate_trl_strict(cls, value: Any) -> int | None:
+        if value is None:
+            return None  # allowed only when trl_applicable is false; see _check_trl_applicability
         if isinstance(value, bool):
             raise ValueError("TRL must be an integer between 1 and 9, not a boolean.")
         if isinstance(value, float) and not value.is_integer():
@@ -222,6 +246,32 @@ class DocumentAnalysisSchema(BaseModel):
         if value < 1 or value > 9:
             raise ValueError("TRL must be between 1 and 9 inclusive.")
         return value
+
+    @field_validator("trl_not_applicable_reason", mode="before")
+    @classmethod
+    def _clean_reason(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("trl_not_applicable_reason must be a string or null.")
+        cleaned = re.sub(r"\s+", " ", _CONTROL_CHARS_RE.sub("", value)).strip()
+        if cleaned.lower() in _PLACEHOLDER_VALUES:
+            return None
+        return cleaned
+
+    @model_validator(mode="after")
+    def _check_trl_applicability(self) -> DocumentAnalysisSchema:
+        if self.trl_applicable:
+            if self.TRL is None:
+                raise ValueError("TRL must be an integer between 1 and 9 when trl_applicable is true.")
+            if self.trl_not_applicable_reason is not None:
+                raise ValueError("trl_not_applicable_reason must be null when trl_applicable is true.")
+        else:
+            if self.TRL is not None:
+                raise ValueError("TRL must be null when trl_applicable is false.")
+            if not self.trl_not_applicable_reason or len(self.trl_not_applicable_reason) < 3:
+                raise ValueError("trl_not_applicable_reason is required when trl_applicable is false.")
+        return self
 
     @field_validator("TRL_justification", "strategic_summary", mode="before")
     @classmethod

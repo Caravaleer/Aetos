@@ -126,6 +126,12 @@ def prepare_document_record(record: dict[str, Any], now: datetime | None = None)
     if not cleaned.get("id"):
         cleaned["id"] = doc_id
 
+    # A DataFrame column mixing integer TRLs with None (no TRL applies) becomes
+    # float64, so 4 arrives as 4.0; store whole numbers as integers again.
+    trl = cleaned.get("TRL")
+    if isinstance(trl, float) and trl.is_integer():
+        cleaned["TRL"] = int(trl)
+
     if "authors" in cleaned and isinstance(cleaned["authors"], list):
         cleaned["authors"] = [str(a).strip() for a in cleaned["authors"] if a is not None and str(a).strip()]
 

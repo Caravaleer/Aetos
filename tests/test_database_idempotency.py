@@ -111,3 +111,24 @@ def test_prepare_document_record_cleans_nan_values():
     assert rec["published"] is None
     assert rec["TRL"] is None
     assert rec["updated_at"].tzinfo == timezone.utc
+
+
+def test_not_applicable_trl_is_stored_as_null_and_integer_trls_stay_integers(in_memory_db):
+    df = pd.DataFrame(
+        [
+            {"id": "https://arxiv.org/abs/1", "title": "Prototype", "TRL": 4, "trl_applicable": True,
+             "trl_not_applicable_reason": None},
+            {"id": "https://arxiv.org/abs/2", "title": "A survey", "TRL": None, "trl_applicable": False,
+             "trl_not_applicable_reason": "survey"},
+        ]
+    )
+    assert df["TRL"].dtype == "float64"  # what pandas does to a column of 4 and None
+    assert save_to_db(df, db=in_memory_db) == 2
+
+    prototype = in_memory_db.documents.find_one({"title": "Prototype"})
+    assert prototype["TRL"] == 4 and isinstance(prototype["TRL"], int)
+    assert prototype["trl_applicable"] is True
+    survey = in_memory_db.documents.find_one({"title": "A survey"})
+    assert survey["TRL"] is None
+    assert survey["trl_applicable"] is False
+    assert survey["trl_not_applicable_reason"] == "survey"

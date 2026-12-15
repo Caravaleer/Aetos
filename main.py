@@ -18,7 +18,7 @@ from auth import validate_and_sanitize_topic
 from database import save_to_db
 from ingest import fetch_arxiv_data
 from ingest_patents import fetch_patent_data
-from intelligence import get_gemini_analysis
+from intelligence import analysis_succeeded, get_gemini_analysis
 from llm_usage import UsageMeter
 from safeguards import RetryBudget
 
@@ -31,7 +31,8 @@ def analyze_document(row_tuple, budget: RetryBudget | None = None, usage: UsageM
     try:
         summary = str(row.get("summary") or "")
         if len(summary.split()) < 25:
-            return {**row.to_dict(), "TRL": 0, "strategic_summary": "Skipped: Abstract too short."}
+            skipped = {"guardrail_status": "skipped", "strategic_summary": "Skipped: Abstract too short."}
+            return {**row.to_dict(), **skipped}
         insights = get_gemini_analysis(summary, budget=budget, usage=usage)
         merged = row.to_dict()
         if isinstance(insights, dict):
@@ -39,7 +40,7 @@ def analyze_document(row_tuple, budget: RetryBudget | None = None, usage: UsageM
         return merged
     except Exception as exc:
         logger.warning("Error analyzing document: %s", exc)
-        return {**row.to_dict(), "TRL": 0}
+        return {**row.to_dict(), "guardrail_status": "error"}
 
 
 def run_pipeline(topic: str, num_documents: int = 20) -> int:
@@ -76,9 +77,8 @@ def run_pipeline(topic: str, num_documents: int = 20) -> int:
         all_insights = list(tqdm(results_iterator, total=len(combined_df), desc="Analyzing Documents"))
 
     logger.info("Model usage: %s", usage.summary())
-    processed_df = pd.DataFrame(all_insights)
-    if "TRL" in processed_df.columns:
-        processed_df = processed_df[processed_df["TRL"] != 0]
+    # Not-applicable TRLs are None, so success is the guardrail status, not TRL != 0.
+    processed_df = pd.DataFrame([doc for doc in all_insights if analysis_succeeded(doc)])
 
     if processed_df.empty:
         return 0

@@ -21,6 +21,8 @@ ABSTRACT = (
 )
 
 VALID_PAYLOAD = {
+    "trl_applicable": True,
+    "trl_not_applicable_reason": None,
     "TRL": 4,
     "TRL_justification": "Component validated in a laboratory testbed.",
     "strategic_summary": "Packaged photonic sources move QKD toward field use.",
@@ -78,9 +80,17 @@ def test_response_schema_is_derived_from_pydantic_and_uses_supported_keywords(mo
         }
 
 
-def test_document_schema_carries_trl_bounds():
-    trl = intelligence.DOCUMENT_RESPONSE_SCHEMA["properties"]["TRL"]
-    assert trl == {"type": "integer", "minimum": 1, "maximum": 9}
+def test_document_schema_carries_trl_bounds_and_allows_not_applicable():
+    props = intelligence.DOCUMENT_RESPONSE_SCHEMA["properties"]
+    trl = props["TRL"]
+    assert {"type": "integer", "minimum": 1, "maximum": 9} in trl["anyOf"]
+    assert {"type": "null"} in trl["anyOf"]
+    assert props["trl_applicable"]["type"] == "boolean"
+    reason_types = {option["type"] for option in props["trl_not_applicable_reason"]["anyOf"]}
+    assert reason_types == {"string", "null"}
+    # The applicability decision is generated first and every field is required.
+    assert list(props)[:3] == ["trl_applicable", "trl_not_applicable_reason", "TRL"]
+    assert set(intelligence.DOCUMENT_RESPONSE_SCHEMA["required"]) == set(props)
     rel = intelligence.DOCUMENT_RESPONSE_SCHEMA["properties"]["key_relationships"]["items"]
     assert rel["required"] == ["subject", "relationship", "object"]
 
@@ -229,3 +239,100 @@ def test_analysis_job_reports_aggregated_usage(in_memory_db, monkeypatch):
     assert usage["prompt_tokens"] == 1200
     assert usage["total_tokens"] == 1680
     assert usage["llm_latency_s"] >= 0
+
+
+REVIEW_ABSTRACT = (
+    "This review surveys integrated quantum photonics, summarising progress in silicon nitride "
+    "waveguides, microring resonator photon sources and superconducting detectors, and sets out a "
+    "roadmap of open challenges for quantum key distribution and photonic quantum computing over "
+    "the coming decade."
+)
+
+NOT_APPLICABLE_PAYLOAD = {
+    "trl_applicable": False,
+    "trl_not_applicable_reason": "literature review",
+    "TRL": None,
+    "TRL_justification": "A review and roadmap; it presents no single technology to assess.",
+    "strategic_summary": "Maps open challenges for integrated quantum photonics.",
+    "technologies": ["Microring Resonator", "Quantum Key Distribution"],
+    "key_relationships": [],
+    "country": "N/A",
+    "provider_company": "N/A",
+    "funding_details": "N/A",
+}
+
+
+def test_extraction_prompt_states_when_trl_does_not_apply_and_the_rubric():
+    client = FakeClient([json.dumps(NOT_APPLICABLE_PAYLOAD)])
+    intelligence.get_gemini_analysis(REVIEW_ABSTRACT, client=client)
+    prompt = client.calls[0]["contents"]
+    for rule in (
+        "literature reviews, surveys, tutorials, roadmaps, position or white papers",
+        "pure social-science or policy studies",
+        "dataset or benchmark only",
+        "trl_applicable to false, TRL to null",
+        "Do not invent a TRL",
+        "1 Basic principles observed",
+        "3 Proof of concept",
+        "9 Proven in operation: deployed and used in production at scale",
+        "simulation-only work is usually 2-3",
+    ):
+        assert rule in prompt, rule
+    assert REVIEW_ABSTRACT in prompt
+
+
+def test_not_applicable_analysis_is_validated_grounded_and_counts_as_success():
+    client = FakeClient([json.dumps(NOT_APPLICABLE_PAYLOAD)])
+    result = intelligence.get_gemini_analysis(REVIEW_ABSTRACT, client=client)
+    assert result["trl_applicable"] is False
+    assert result["TRL"] is None
+    assert result["trl_not_applicable_reason"] == "literature review"
+    assert result["guardrail_status"] == "verified"
+    assert intelligence.analysis_succeeded(result)
+
+
+def test_not_applicable_response_with_an_invented_trl_is_rejected_and_retried():
+    invented = dict(NOT_APPLICABLE_PAYLOAD, TRL=8)
+    client = FakeClient([json.dumps(invented), json.dumps(NOT_APPLICABLE_PAYLOAD)])
+    meter = UsageMeter()
+    result = intelligence.get_gemini_analysis(
+        REVIEW_ABSTRACT, client=client, usage=meter, base_delay=0, sleep_fn=lambda _: None
+    )
+    assert result["TRL"] is None and result["trl_applicable"] is False
+    assert meter.summary()["invalid_responses"] == 1
+
+
+def test_analysis_succeeded_uses_guardrail_status_not_trl():
+    review = {"TRL": None, "trl_applicable": False, "guardrail_status": "partial"}
+    assert intelligence.analysis_succeeded(review)
+    assert intelligence.analysis_succeeded({"TRL": 4, "guardrail_status": "flagged"})
+    assert not intelligence.analysis_succeeded({"TRL": 4, "guardrail_status": "error"})
+    assert not intelligence.analysis_succeeded({"TRL": None, "guardrail_status": "skipped"})
+    assert not intelligence.analysis_succeeded(None)
+
+
+def test_analysis_job_stores_not_applicable_documents(in_memory_db, monkeypatch):
+    rows = [
+        {"id": "https://arxiv.org/abs/2401.00001", "title": "Packaged photonic source", "summary": ABSTRACT,
+         "published": "2024-01-01", "source": "arxiv"},
+        {"id": "https://arxiv.org/abs/2401.00002", "title": "Roadmap on quantum photonics",
+         "summary": REVIEW_ABSTRACT, "published": "2024-02-01", "source": "arxiv"},
+    ]
+    monkeypatch.setattr(worker, "fetch_arxiv_data", lambda topic, max_results: pd.DataFrame(rows))
+    monkeypatch.setattr(worker, "fetch_patent_data", lambda topic, max_results: pd.DataFrame())
+    client = FakeClient([json.dumps(VALID_PAYLOAD), json.dumps(NOT_APPLICABLE_PAYLOAD)])
+    monkeypatch.setattr(intelligence, "_get_client", lambda: client)
+    monkeypatch.setattr(intelligence, "_SHARED_RATE_LIMITER", RateLimiter(0))
+
+    result = worker.execute_analysis_pipeline("photonics", num_documents=2, db=in_memory_db)
+
+    assert result["analyzed"] == 2 and result["saved"] == 2 and result["failed"] == 0
+    assert result["trl_scored"] == 1 and result["trl_not_applicable"] == 1
+    review = in_memory_db.documents.find_one({"title": "Roadmap on quantum photonics"})
+    assert review["trl_applicable"] is False
+    assert review["TRL"] is None
+    assert review["trl_not_applicable_reason"] == "literature review"
+    scored = in_memory_db.documents.find_one({"title": "Packaged photonic source"})
+    # The TRL column mixes 4 and None, which pandas turns into floats; it is stored as an int.
+    assert scored["TRL"] == 4 and isinstance(scored["TRL"], int)
+    assert scored["trl_applicable"] is True

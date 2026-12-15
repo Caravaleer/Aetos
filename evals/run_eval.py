@@ -7,7 +7,8 @@ Runs ``intelligence.get_gemini_analysis`` (the production path: structured
 output, Pydantic validation, grounding, retries, rate limiter) on every
 abstract in ``fixtures/arxiv_abstracts.json`` and reports reliability figures:
 schema-valid rate, grounding scores, share of extracted entities removed as
-unsupported, TRL distribution, retries, call latency and token usage.
+unsupported, TRL distribution (and how many papers were judged to have no
+applicable TRL), retries, call latency and token usage.
 
 There are no human labels, so this measures whether outputs are well-formed
 and supported by the source text, not whether TRL judgements are correct.
@@ -50,6 +51,7 @@ def _share(part: int, whole: int) -> float:
 
 def evaluate_document(doc: dict[str, Any], analyze: Any) -> dict[str, Any]:
     """Run ``analyze(abstract, usage=meter)`` on one fixture document and record the outcome."""
+    from intelligence import analysis_succeeded
     from llm_usage import UsageMeter, record_to_dict
 
     meter = UsageMeter()
@@ -58,13 +60,16 @@ def evaluate_document(doc: dict[str, Any], analyze: Any) -> dict[str, Any]:
     wall = round(time.perf_counter() - started, 3)
 
     provenance = result.get("provenance") or {}
-    status = "ok" if result.get("TRL", 0) else result.get("guardrail_status", "error")
+    # A review paper is a successful analysis with TRL None; success is the guardrail status.
+    status = "ok" if analysis_succeeded(result) else result.get("guardrail_status", "error")
     return {
         "id": doc["id"],
         "topic": doc.get("topic"),
         "status": status,
         "error": result.get("error"),
-        "TRL": result.get("TRL", 0),
+        "TRL": result.get("TRL"),
+        "trl_applicable": result.get("trl_applicable"),
+        "trl_not_applicable_reason": result.get("trl_not_applicable_reason"),
         "grounding_score": result.get("grounding_score"),
         "guardrail_status": result.get("guardrail_status"),
         "entities_kept": len(provenance.get("verified_entities") or []),
@@ -97,7 +102,9 @@ def compute_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     def _tokens(key: str) -> int:
         return sum(int(c.get(key) or 0) for c in calls)
 
-    trl_counts = Counter(rec["TRL"] for rec in ok_docs)
+    # Records from before trl_applicable existed have no such key: treat them as applicable.
+    not_applicable = [rec for rec in ok_docs if rec.get("trl_applicable") is False]
+    trl_counts = Counter(rec["TRL"] for rec in ok_docs if rec.get("trl_applicable") is not False)
     return {
         "documents": len(records),
         "status_counts": dict(sorted(Counter(rec["status"] for rec in records).items())),
@@ -128,6 +135,10 @@ def compute_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
             "stripped_share": _share(rels_stripped, rels_kept + rels_stripped),
         },
         "trl_distribution": {trl: trl_counts.get(trl, 0) for trl in range(1, 10)},
+        "trl_not_applicable": len(not_applicable),
+        "trl_not_applicable_reasons": dict(
+            Counter(str(rec.get("trl_not_applicable_reason") or "unspecified") for rec in not_applicable)
+        ),
         "latency_s": {
             "p50": round(percentile(latencies, 50), 3),
             "p95": round(percentile(latencies, 95), 3),
@@ -142,6 +153,15 @@ def compute_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
             "mean_per_document": round(_tokens("total_tokens") / len(attempted), 1) if attempted else 0.0,
         },
     }
+
+
+def _trl_cell(rec: dict[str, Any]) -> str:
+    if rec["status"] != "ok":
+        return ""
+    if rec.get("trl_applicable") is False:
+        reason = rec.get("trl_not_applicable_reason")
+        return f"n/a ({reason})" if reason else "n/a"
+    return str(rec.get("TRL") or "")
 
 
 def render_report(metrics: dict[str, Any], meta: dict[str, Any], records: list[dict[str, Any]]) -> str:
@@ -192,9 +212,12 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any], records: list[d
         "",
         "## TRL distribution",
         "",
-        "| TRL | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-        f"| Documents | {trl_row} |",
+        "| TRL | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | n/a |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        f"| Documents | {trl_row} | {metrics.get('trl_not_applicable', 0)} |",
+        "",
+        "n/a: the model judged that no TRL applies (literature review, survey, roadmap, position",
+        "paper, policy study or dataset-only paper).",
         "",
         "## Entities removed by grounding",
         "",
@@ -226,7 +249,7 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any], records: list[d
         grounding = f"{rec['grounding_score']:.2f}" if rec["status"] == "ok" else ""
         arxiv_id = str(rec["id"]).rsplit("/", 1)[-1]
         lines.append(
-            f"| {rec['topic']} | {arxiv_id} | {rec['status']} | {rec['TRL'] or ''} | {grounding} "
+            f"| {rec['topic']} | {arxiv_id} | {rec['status']} | {_trl_cell(rec)} | {grounding} "
             f"| {len(rec['calls'])} | {tokens:,} |"
         )
     lines += ["", f"Raw per-call records: `{meta['results_file']}`.", ""]
@@ -259,7 +282,8 @@ def main() -> None:
     records = []
     for index, doc in enumerate(documents, start=1):
         record = evaluate_document(doc, intelligence.get_gemini_analysis)
-        print(f"[{index}/{len(documents)}] {record['status']} TRL={record['TRL']} {doc['title'][:60]}")
+        trl = "n/a" if record["trl_applicable"] is False else record["TRL"]
+        print(f"[{index}/{len(documents)}] {record['status']} TRL={trl} {doc['title'][:60]}")
         records.append(record)
 
     from google.genai import version as genai_version

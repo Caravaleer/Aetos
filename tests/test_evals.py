@@ -39,8 +39,8 @@ def test_compute_metrics_aggregates_validity_retries_grounding_and_tokens():
         _record("ok", 4, 1.0, [_call("ok", 1.0, 500)], kept=4, stripped=0, rel_kept=2),
         _record("ok", 6, 0.5, [_call("invalid", 2.0, 400), _call("ok", 3.0, 600)], kept=2, stripped=2,
                 rel_stripped=1),
-        _record("error", 0, 0.0, [_call("error", 4.0), _call("error", 5.0), _call("invalid", 6.0, 300)]),
-        _record("skipped", 0, 0.0, []),
+        _record("error", None, 0.0, [_call("error", 4.0), _call("error", 5.0), _call("invalid", 6.0, 300)]),
+        _record("skipped", None, 0.0, []),
     ]
     m = compute_metrics(records)
     assert m["documents"] == 4
@@ -83,3 +83,35 @@ def test_committed_fixture_has_real_arxiv_abstracts():
     assert len({d["id"] for d in docs}) == len(docs)
     assert all(d["url"].startswith("http://arxiv.org/abs/") for d in docs)
     assert all(len(d["abstract"].split()) >= 25 for d in docs)
+
+
+def test_metrics_and_report_count_not_applicable_trls_separately():
+    review = dict(_record("ok", None, 0.9, [_call("ok", 1.0, 100)]), trl_applicable=False,
+                  trl_not_applicable_reason="literature review")
+    legacy = _record("ok", 5, 1.0, [_call("ok", 1.0, 100)])  # old results.json: no trl_applicable key
+    m = compute_metrics([review, legacy])
+    assert m["status_counts"] == {"ok": 2}
+    assert m["trl_distribution"][5] == 1 and sum(m["trl_distribution"].values()) == 1
+    assert m["trl_not_applicable"] == 1
+    assert m["trl_not_applicable_reasons"] == {"literature review": 1}
+
+    report = render_report(
+        m,
+        {"run_at": "2026-01-01T00:00:00+00:00", "model": "m", "sdk_version": "1.0", "fixture": "f.json",
+         "fixture_fetched_at": "2026-01-01", "topics": ["t"], "results_file": "r.json"},
+        [review, legacy],
+    )
+    assert "| Documents | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |" in report
+    assert "| ok | n/a (literature review) |" in report
+
+
+def test_evaluate_document_counts_a_not_applicable_analysis_as_ok():
+    from test_llm_structured_output import NOT_APPLICABLE_PAYLOAD, REVIEW_ABSTRACT
+
+    client = FakeClient([json.dumps(NOT_APPLICABLE_PAYLOAD)])
+    analyze = partial(intelligence.get_gemini_analysis, client=client)
+    doc = {"id": "https://arxiv.org/abs/2", "topic": "t", "abstract": REVIEW_ABSTRACT}
+    record = evaluate_document(doc, analyze)
+    assert record["status"] == "ok"
+    assert record["TRL"] is None and record["trl_applicable"] is False
+    assert record["trl_not_applicable_reason"] == "literature review"
