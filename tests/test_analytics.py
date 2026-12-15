@@ -93,3 +93,53 @@ def test_calculate_trl_progression_single_year_returns_history_without_forecast(
     res = calculate_trl_progression(df)
     assert res["history"] == [{"year": 2024, "avg_trl": 5.0}]
     assert res["forecast"] == []
+
+
+def test_calculate_trl_progression_ignores_documents_without_an_applicable_trl():
+    df = pd.DataFrame(
+        [
+            {"published": "2020-01-01", "TRL": 2, "trl_applicable": True},
+            {"published": "2020-06-01", "TRL": None, "trl_applicable": False,
+             "trl_not_applicable_reason": "literature review"},
+            # A stray integer on a not-applicable record must not leak into the mean.
+            {"published": "2021-03-01", "TRL": 8, "trl_applicable": False,
+             "trl_not_applicable_reason": "survey"},
+            {"published": "2021-06-01", "TRL": 4, "trl_applicable": True},
+        ]
+    )
+    res = calculate_trl_progression(df)
+    assert res["history"] == [{"year": 2020, "avg_trl": 2.0}, {"year": 2021, "avg_trl": 4.0}]
+    assert res["scored_documents"] == 2
+    assert res["not_applicable_documents"] == 2
+    json.dumps(res)
+
+
+def test_calculate_trl_progression_treats_legacy_documents_as_applicable():
+    # Documents stored before trl_applicable existed have no such field; mixed with new
+    # documents the column holds NaN for them.
+    legacy_only = pd.DataFrame([{"published": "2022-01-01", "TRL": 5}])
+    assert calculate_trl_progression(legacy_only)["scored_documents"] == 1
+
+    mixed = pd.DataFrame(
+        [
+            {"published": "2022-01-01", "TRL": 5},
+            {"published": "2022-05-01", "TRL": None, "trl_applicable": False,
+             "trl_not_applicable_reason": "roadmap"},
+        ]
+    )
+    res = calculate_trl_progression(mixed)
+    assert res["history"] == [{"year": 2022, "avg_trl": 5.0}]
+    assert res["scored_documents"] == 1 and res["not_applicable_documents"] == 1
+
+
+def test_calculate_trl_progression_with_only_not_applicable_documents_is_empty():
+    df = pd.DataFrame(
+        [{"published": "2023-01-01", "TRL": None, "trl_applicable": False,
+          "trl_not_applicable_reason": "position paper"}]
+    )
+    assert calculate_trl_progression(df) == {
+        "history": [],
+        "forecast": [],
+        "scored_documents": 0,
+        "not_applicable_documents": 1,
+    }

@@ -30,6 +30,18 @@ def _prepare_published_dates(df: pd.DataFrame) -> pd.Series:
     return parsed
 
 
+def trl_not_applicable_mask(df: pd.DataFrame) -> pd.Series:
+    """True for documents the model judged to have no applicable TRL.
+
+    Only an explicit boolean false counts. Documents stored before
+    ``trl_applicable`` existed have no such field (or NaN once in a
+    DataFrame) and are treated as applicable.
+    """
+    if "trl_applicable" not in df.columns:
+        return pd.Series(False, index=df.index)
+    return df["trl_applicable"].map(lambda value: isinstance(value, (bool, np.bool_)) and not value)
+
+
 def calculate_s_curve(df: pd.DataFrame) -> list[dict[str, int]]:
     """Calculate yearly and cumulative publication counts (S-curve adoption)."""
     if df is None or df.empty or "published" not in df.columns:
@@ -104,29 +116,39 @@ def find_technology_convergence(df: pd.DataFrame, top_n: int = 10) -> list[dict[
     ]
 
 
-def calculate_trl_progression(
-    df: pd.DataFrame, forecast_years: int = 3
-) -> dict[str, list[dict[str, Any]]]:
+def calculate_trl_progression(df: pd.DataFrame, forecast_years: int = 3) -> dict[str, Any]:
     """Calculate historical yearly average TRL and linear-regression forecast.
+
+    Documents with ``trl_applicable`` false (reviews, surveys, roadmaps, ...)
+    have no TRL and are left out, as are documents without a usable TRL or
+    publication date. ``scored_documents`` counts the documents that went
+    into the means; ``not_applicable_documents`` counts those left out
+    because no TRL applies.
 
     Forecast values are strictly clamped to valid TRL bounds [1.0, 9.0].
     """
-    if (
-        df is None
-        or df.empty
-        or "published" not in df.columns
-        or "TRL" not in df.columns
-    ):
-        return {"history": [], "forecast": []}
+    empty: dict[str, Any] = {
+        "history": [],
+        "forecast": [],
+        "scored_documents": 0,
+        "not_applicable_documents": 0,
+    }
+    if df is None or df.empty:
+        return empty
 
-    work = df.copy()
+    not_applicable = trl_not_applicable_mask(df)
+    empty["not_applicable_documents"] = int(not_applicable.sum())
+    if "published" not in df.columns or "TRL" not in df.columns:
+        return empty
+
+    work = df[~not_applicable].copy()
     work["published_date"] = _prepare_published_dates(work)
     work["TRL_num"] = pd.to_numeric(work["TRL"], errors="coerce")
     work = work.dropna(subset=["published_date", "TRL_num"])
     work = work[(work["TRL_num"] >= 1) & (work["TRL_num"] <= 9)]
 
     if work.empty:
-        return {"history": [], "forecast": []}
+        return empty
 
     work["year"] = work["published_date"].dt.year
     yearly_trl = work.groupby("year")["TRL_num"].mean().round(2).sort_index()
@@ -153,4 +175,9 @@ def calculate_trl_progression(
             for year, trl in zip(future_years.flatten(), predicted, strict=True)
         ]
 
-    return {"history": history, "forecast": forecast}
+    return {
+        "history": history,
+        "forecast": forecast,
+        "scored_documents": len(work),
+        "not_applicable_documents": empty["not_applicable_documents"],
+    }
