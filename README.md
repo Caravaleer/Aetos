@@ -3,8 +3,8 @@
 **[Live demo](https://aetos-dashboard.vercel.app)** · [Design doc](docs/ARCHITECTURE.md) · [Evaluation report](evals/REPORT.md)
 
 AETOS fetches arXiv papers on a technology topic, uses the Gemini API to extract each paper's
-technologies and Technology Readiness Level (TRL), checks every extracted name against the
-abstract, and computes adoption curves, TRL trends and technology co-occurrence with plain code.
+technologies and Technology Readiness Level (TRL), or records that no TRL applies (reviews,
+surveys, roadmaps and similar papers), checks every extracted name against the abstract, and computes adoption curves, TRL trends and technology co-occurrence with plain code.
 The language model's only other job is a short topic synthesis in which every claim cites the
 papers it came from.
 
@@ -28,7 +28,8 @@ are correct; there are no human labels yet.
 ### LLM engineering in this repo
 
 - **Structured output, checked twice:** JSON constrained by a response schema derived from Pydantic
-  models, then validated again (TRL integer 1..9) before anything is stored.
+  models, then validated again (TRL integer 1..9, or null with `trl_applicable: false` and a
+  reason for reviews, surveys and similar papers) before anything is stored.
 - **Grounding:** every extracted entity and cited signal is matched against its source text
   (any script, including Devanagari; LaTeX formulas normalised); unsupported items are removed
   and a `grounding_score` is stored.
@@ -57,10 +58,10 @@ The project draws a hard line between two kinds of output:
 
 | Output | Produced by | How it is checked |
 |---|---|---|
-| Per-document TRL, summary, technologies, relationships | Gemini | Schema-constrained JSON output, then the Pydantic schema again (TRL integer 1..9), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
+| Per-document TRL, summary, technologies, relationships | Gemini | Schema-constrained JSON output, then the Pydantic schema again (TRL integer 1..9, or null with `trl_applicable: false` and a reason), then every entity is looked up in the abstract; unmatched items are removed and a `grounding_score` is stored |
 | Topic synthesis (summary, emerging signals, organizations) | Gemini | Same schema and grounding; each signal must cite numbered source abstracts and overlap the cited text. Cached until the source papers, model or prompt change |
 | Publication S-curve | `analytics.py` (pandas) | Deterministic count of stored documents per year |
-| TRL progression and trend | `analytics.py` (NumPy least squares) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9 |
+| TRL progression and trend | `analytics.py` (NumPy least squares) | Deterministic mean and linear fit over the model-assigned TRLs, clamped to 1..9; papers without an applicable TRL are left out and counted separately |
 | Technology co-occurrence | `analytics.py` (NetworkX) | Deterministic pair counts over grounded technology names |
 
 The API returns these in separate `analytics` (method `deterministic`) and `synthesis`
