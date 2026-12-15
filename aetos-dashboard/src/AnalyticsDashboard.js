@@ -402,6 +402,17 @@ const ConvergenceCard = ({ pairs, note }) => {
   );
 };
 
+// Older API responses carry no counts (scored === null): keep the plain subtitle.
+export function trlSubtitle(scored, notApplicable) {
+  const base = 'Mean TRL per publication year, on the fixed 1–9 scale';
+  if (scored === null || scored === undefined) return base;
+  const total = scored + notApplicable;
+  const counted = `${scored} of ${total} ${total === 1 ? 'paper' : 'papers'} scored`;
+  return notApplicable > 0
+    ? `${base} · ${counted}; ${notApplicable} without an applicable TRL`
+    : `${base} · ${counted}`;
+}
+
 const ChartCard = ({ id, title, subtitle, note, empty, legend, children }) => (
   <section className="card chart-card" aria-labelledby={id}>
     <div className="card-head">
@@ -526,6 +537,12 @@ const AnalyticsDashboard = ({ topic }) => {
   const convergencePairs = Array.isArray(analytics.convergence) ? analytics.convergence : [];
   const history = Array.isArray(trlData.history) ? trlData.history : [];
   const forecast = Array.isArray(trlData.forecast) ? trlData.forecast : [];
+  const trlScored = Number.isFinite(trlData.scored_documents) ? trlData.scored_documents : null;
+  const trlNotApplicable = Number(trlData.not_applicable_documents) || 0;
+  const trlEmpty =
+    trlScored === 0 && trlNotApplicable > 0
+      ? 'No paper here has an applicable TRL: reviews, surveys and similar papers are not scored.'
+      : 'Not enough TRL records to compute a trend.';
   const synthesisModel = payload.synthesis?.model;
   const count = payload.document_count;
 
@@ -625,9 +642,9 @@ const AnalyticsDashboard = ({ topic }) => {
         <ChartCard
           id="trl-heading"
           title="TRL progression"
-          subtitle="Mean TRL per publication year, on the fixed 1–9 scale"
+          subtitle={trlSubtitle(trlScored, trlNotApplicable)}
           note={notes.trl_progression}
-          empty={history.length === 0 ? 'Not enough TRL records to compute a trend.' : ''}
+          empty={history.length === 0 ? trlEmpty : ''}
           legend={trlLegend}
         >
           <Line

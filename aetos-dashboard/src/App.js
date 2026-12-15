@@ -396,12 +396,15 @@ function App() {
       const failedNote = jobResult.failed
         ? ` ${jobResult.failed} paper(s) could not be analyzed (${jobResult.last_error}).`
         : '';
+      const trlNote = jobResult.trl_not_applicable
+        ? ` ${jobResult.trl_not_applicable} paper(s) got no TRL (reviews, surveys and similar).`
+        : '';
       const usageText = formatUsage(jobResult.llm_usage);
       const usageNote = usageText ? ` ${usageText}.` : '';
       setNotice({
         kind: found ? 'success' : 'info',
         title: 'Analysis complete',
-        message: `${jobResult.message || 'Done.'}${failedNote}${usageNote}`,
+        message: `${jobResult.message || 'Done.'}${failedNote}${trlNote}${usageNote}`,
       });
       loadTopics();
     } catch {

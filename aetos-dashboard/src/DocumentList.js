@@ -48,6 +48,33 @@ const TrlMeter = ({ value }) => {
   );
 };
 
+// Documents stored before trl_applicable existed carry an integer TRL, so a
+// missing flag means a TRL applies.
+export const isTrlApplicable = (doc) => doc?.trl_applicable !== false;
+
+const TrlBadge = ({ doc }) => {
+  if (!isTrlApplicable(doc)) {
+    const reason = isPresent(doc.trl_not_applicable_reason) ? doc.trl_not_applicable_reason : null;
+    return (
+      <span
+        className="badge badge-trl badge-trl-na"
+        title="No Technology Readiness Level: the paper presents no single technology whose maturity can be judged (for example a review, survey or roadmap)"
+      >
+        TRL n/a{reason ? ` · ${reason}` : ''}
+      </span>
+    );
+  }
+  return (
+    <span className="badge badge-trl" title="Technology Readiness Level, 1 (basic research) to 9 (proven in operation)">
+      <span>
+        TRL {doc.TRL ?? 'n/a'}
+        <span className="badge-trl-scale">/9</span>
+      </span>
+      <TrlMeter value={doc.TRL} />
+    </span>
+  );
+};
+
 const DetailRow = ({ label, children }) => (
   <div className="detail-row">
     <dt>{label}</dt>
@@ -88,13 +115,7 @@ const PaperCard = ({ doc, index, expanded, onToggle }) => {
           .join(' · ')}
       </p>
       <div className="badge-row">
-        <span className="badge badge-trl" title="Technology Readiness Level, 1 (basic research) to 9 (proven in operation)">
-          <span>
-            TRL {doc.TRL ?? 'n/a'}
-            <span className="badge-trl-scale">/9</span>
-          </span>
-          <TrlMeter value={doc.TRL} />
-        </span>
+        <TrlBadge doc={doc} />
         <GroundingBadge status={doc.guardrail_status} score={doc.grounding_score} />
       </div>
       <p className="paper-summary">{doc.strategic_summary || 'No summary extracted.'}</p>
@@ -112,7 +133,11 @@ const PaperCard = ({ doc, index, expanded, onToggle }) => {
 
       {expanded && (
         <dl className="paper-details" id={detailsId}>
-          {doc.TRL_justification && <DetailRow label="Why this TRL">{doc.TRL_justification}</DetailRow>}
+          {doc.TRL_justification && (
+            <DetailRow label={isTrlApplicable(doc) ? 'Why this TRL' : 'Why no TRL'}>
+              {doc.TRL_justification}
+            </DetailRow>
+          )}
           <DetailRow label="Technologies">
             {technologies.length > 0 ? (
               <ul className="tag-list">
@@ -153,12 +178,25 @@ const PaperCard = ({ doc, index, expanded, onToggle }) => {
   );
 };
 
+export function trlCountNote(total, notApplicable) {
+  const scored = total - notApplicable;
+  if (scored === 0) {
+    return 'None of these papers has a TRL: each is a review, survey or similar paper where a TRL does not apply.';
+  }
+  const rest =
+    notApplicable === 1
+      ? 'the other is a review, survey or similar paper'
+      : `the other ${notApplicable} are reviews, surveys or similar papers`;
+  return `${scored} of ${total} papers ${scored === 1 ? 'has' : 'have'} a TRL; ${rest} where a TRL does not apply.`;
+}
+
 const DocumentList = ({ documents }) => {
   const [expanded, setExpanded] = useState(() => new Set());
   if (!Array.isArray(documents) || documents.length === 0) return null;
 
   const keys = documents.map((doc, i) => doc.doc_id || doc.id || `doc-${i}`);
   const allExpanded = keys.every((k) => expanded.has(k));
+  const notApplicable = documents.filter((doc) => !isTrlApplicable(doc)).length;
 
   const toggle = (key) =>
     setExpanded((prev) => {
@@ -190,6 +228,9 @@ const DocumentList = ({ documents }) => {
         TRL, summary, technologies and relationships are extracted by the model and schema-checked;
         entities not found in the paper&apos;s abstract are removed. The grounding badge shows the
         share of extracted items that were found.
+        {notApplicable > 0 && (
+          <span data-testid="trl-scored-count"> {trlCountNote(documents.length, notApplicable)}</span>
+        )}
       </p>
       <div className="paper-list">
         {documents.map((doc, index) => (
