@@ -229,8 +229,8 @@ def render_report(metrics: dict[str, Any], meta: dict[str, Any]) -> str:
         "# Labelled evaluation: TRL accuracy against hand labels",
         "",
         f"- Scored: {meta['scored_at']} · model `{meta['model']}` · {meta['runs']} run(s) per abstract",
-        f"- Labels: {metrics['labelled']} abstracts, labelled by **{meta['labeller']}**, blind to the "
-        "model's output (rubric: `evals/LABELLING_GUIDE.md`)",
+        f"- Labels: {metrics['labelled']} abstracts; rubric `evals/LABELLING_GUIDE.md`",
+        f"- Labelling: {meta['labeller']}",
         f"- {metrics['applicable']} with a TRL, {metrics['not_applicable']} marked not applicable",
         "",
         "One labeller and a small sample: read these as indicative, not as a benchmark. If the "

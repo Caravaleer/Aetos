@@ -81,7 +81,7 @@ def test_score_computes_accuracy_consistency_and_applicability():
     assert m["confusion"]["deployment (7-9)"] == {"research (1-3)": 1}
     assert m["technology_recall"] == round(2 / 3, 3)            # a: found in 2 of 3 runs
     report = score_labels.render_report(m, {"scored_at": "t", "model": "m", "runs": 3, "labeller": "X"})
-    assert "labelled by **X**" in report
+    assert "- Labelling: X" in report
     assert "Exact TRL | 50%" in report
 
 
