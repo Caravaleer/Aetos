@@ -57,6 +57,12 @@ def test_prediction_file_name_includes_model_and_commit(tmp_path):
         "models-odd-name__abc1234-dirty.json")
 
 
+def test_git_state_keys_on_the_last_prompt_commit():
+    commit, dirty = score_labels.git_state()
+    expected = score_labels._git("log", "-1", "--format=%h", "HEAD", "--", *score_labels.PROMPT_FILES)
+    assert commit == expected and isinstance(dirty, bool)
+
+
 def test_prompt_fingerprint_is_stable_and_offline():
     first = score_labels.prompt_fingerprint()
     assert first and len(first) == 12
