@@ -1,0 +1,3361 @@
+{
+  "meta": {
+    "model": "gemini-3.5-flash-lite",
+    "git_commit": "43759e3",
+    "head_commit": "4c23dda",
+    "git_dirty": false,
+    "prompt_fingerprint": "341490a7e324",
+    "fixture": "evals/fixtures/labelled_set.json",
+    "runs_requested": 3,
+    "created_at": "2026-12-15T03:16:03+00:00",
+    "updated_at": "2026-12-15T03:24:28+00:00"
+  },
+  "runs": {
+    "http://arxiv.org/abs/2611.29983v1": [
+      {
+        "status": "ok",
+        "TRL": 6,
+        "trl_applicable": null,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML",
+          "MCP-based tools"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:03+00:00",
+        "wall_s": 8.069,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 5.9712,
+            "prompt_tokens": 585,
+            "output_tokens": 442,
+            "thoughts_tokens": 0,
+            "total_tokens": 1027
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 6,
+        "trl_applicable": null,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:11+00:00",
+        "wall_s": 5.386,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 5.3827,
+            "prompt_tokens": 585,
+            "output_tokens": 444,
+            "thoughts_tokens": 0,
+            "total_tokens": 1029
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 6,
+        "trl_applicable": null,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:17+00:00",
+        "wall_s": 1.759,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7567,
+            "prompt_tokens": 585,
+            "output_tokens": 452,
+            "thoughts_tokens": 0,
+            "total_tokens": 1037
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2311.00309v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "high dimensional extended B92 protocol",
+          "HD-Ext-B92",
+          "high-dimensional BB84 protocol",
+          "HD-BB84",
+          "satellite-based quantum key distribution links",
+          "depolarizing channel"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:19+00:00",
+        "wall_s": 6.946,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.7083,
+            "prompt_tokens": 522,
+            "output_tokens": 257,
+            "thoughts_tokens": 0,
+            "total_tokens": 779
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "high dimensional extended B92 protocol",
+          "high-dimensional BB84 protocol",
+          "satellite-based quantum key distribution"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:25+00:00",
+        "wall_s": 4.598,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.5956,
+            "prompt_tokens": 522,
+            "output_tokens": 236,
+            "thoughts_tokens": 0,
+            "total_tokens": 758
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "high dimensional extended B92 (HD-Ext-B92) protocol",
+          "high-dimensional BB84 (HD-BB84) protocol",
+          "quantum key distribution",
+          "depolarizing channel"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:30+00:00",
+        "wall_s": 4.796,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.7939,
+            "prompt_tokens": 522,
+            "output_tokens": 269,
+            "thoughts_tokens": 0,
+            "total_tokens": 791
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/0903.3448v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:35+00:00",
+        "wall_s": 1.271,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2703,
+            "prompt_tokens": 288,
+            "output_tokens": 205,
+            "thoughts_tokens": 0,
+            "total_tokens": 493
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "two-way quantum key distribution protocols"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:36+00:00",
+        "wall_s": 6.918,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.1826,
+            "prompt_tokens": 288,
+            "output_tokens": 203,
+            "thoughts_tokens": 0,
+            "total_tokens": 491
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "two-way quantum key distribution protocols",
+          "frequency-shift attack"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:43+00:00",
+        "wall_s": 1.265,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.265,
+            "prompt_tokens": 288,
+            "output_tokens": 213,
+            "thoughts_tokens": 0,
+            "total_tokens": 501
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2212.13089v3": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:44+00:00",
+        "wall_s": 5.651,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.931,
+            "prompt_tokens": 393,
+            "output_tokens": 245,
+            "thoughts_tokens": 0,
+            "total_tokens": 638
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:50+00:00",
+        "wall_s": 2.373,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2921,
+            "prompt_tokens": 393,
+            "output_tokens": 241,
+            "thoughts_tokens": 0,
+            "total_tokens": 634
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:52+00:00",
+        "wall_s": 3.977,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2873,
+            "prompt_tokens": 393,
+            "output_tokens": 250,
+            "thoughts_tokens": 0,
+            "total_tokens": 643
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1506.08458v3": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "BB84",
+          "BBM92",
+          "error correction",
+          "privacy amplification"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:16:56+00:00",
+        "wall_s": 7.159,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.4383,
+            "prompt_tokens": 544,
+            "output_tokens": 308,
+            "thoughts_tokens": 0,
+            "total_tokens": 852
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "BB84 protocol",
+          "BBM92 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:03+00:00",
+        "wall_s": 1.455,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4533,
+            "prompt_tokens": 544,
+            "output_tokens": 291,
+            "thoughts_tokens": 0,
+            "total_tokens": 835
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "Bennett-Brassard (BB84) protocol",
+          "Bennett-Brassard-Mermin (BBM92) protocol",
+          "quantum cryptographic protocols"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:05+00:00",
+        "wall_s": 7.135,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.585,
+            "prompt_tokens": 544,
+            "output_tokens": 300,
+            "thoughts_tokens": 0,
+            "total_tokens": 844
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2602.12608v2": [
+      {
+        "status": "ok",
+        "TRL": 1,
+        "trl_applicable": null,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity",
+          "BCS theory"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:12+00:00",
+        "wall_s": 3.439,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.4362,
+            "prompt_tokens": 535,
+            "output_tokens": 217,
+            "thoughts_tokens": 0,
+            "total_tokens": 752
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 1,
+        "trl_applicable": null,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity",
+          "phonon-based superconductivity mechanism",
+          "BCS theory"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:16+00:00",
+        "wall_s": 1.862,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2971,
+            "prompt_tokens": 535,
+            "output_tokens": 213,
+            "thoughts_tokens": 0,
+            "total_tokens": 748
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity",
+          "phonon-based superconductivity mechanism"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:17+00:00",
+        "wall_s": 7.138,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.4323,
+            "prompt_tokens": 535,
+            "output_tokens": 266,
+            "thoughts_tokens": 0,
+            "total_tokens": 801
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2507.05180v4": [
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "polyvinyl toluene",
+          "^6Li:ZnS(Ag)",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:25+00:00",
+        "wall_s": 1.18,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.1782,
+            "prompt_tokens": 628,
+            "output_tokens": 290,
+            "thoughts_tokens": 0,
+            "total_tokens": 918
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "SoLid neutrino experiment",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "6Li:ZnS(Ag)",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:26+00:00",
+        "wall_s": 4.219,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3879,
+            "prompt_tokens": 628,
+            "output_tokens": 294,
+            "thoughts_tokens": 0,
+            "total_tokens": 922
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "polyvinyl toluene",
+          "6Li:ZnS(Ag)",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:30+00:00",
+        "wall_s": 6.207,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.5951,
+            "prompt_tokens": 628,
+            "output_tokens": 321,
+            "thoughts_tokens": 0,
+            "total_tokens": 949
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1707.09430v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:36+00:00",
+        "wall_s": 4.789,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.3966,
+            "prompt_tokens": 361,
+            "output_tokens": 215,
+            "thoughts_tokens": 0,
+            "total_tokens": 576
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:41+00:00",
+        "wall_s": 1.226,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2254,
+            "prompt_tokens": 361,
+            "output_tokens": 229,
+            "thoughts_tokens": 0,
+            "total_tokens": 590
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:42+00:00",
+        "wall_s": 4.065,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2827,
+            "prompt_tokens": 361,
+            "output_tokens": 213,
+            "thoughts_tokens": 0,
+            "total_tokens": 574
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2404.03580v5": [
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "SoLid experiment",
+          "polyvinyl toluene",
+          "LiF:ZnS(Ag)",
+          "solid scintillators",
+          "neutron-gamma discrimination",
+          "Inverse Beta Decay (IBD)",
+          "wavelength-shifting fibres",
+          "MPPC",
+          "optical-fibre readout",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:46+00:00",
+        "wall_s": 5.683,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.9779,
+            "prompt_tokens": 497,
+            "output_tokens": 361,
+            "thoughts_tokens": 0,
+            "total_tokens": 858
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "SoLid experiment",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "LiF:ZnS(Ag)",
+          "wavelength-shifting fibres",
+          "MPPC",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:52+00:00",
+        "wall_s": 3.795,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.7773,
+            "prompt_tokens": 497,
+            "output_tokens": 346,
+            "thoughts_tokens": 0,
+            "total_tokens": 843
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "polyvinyl toluene",
+          "^6LiF:ZnS(Ag)",
+          "wavelength-shifting fibres",
+          "photodetector (MPPC)",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:56+00:00",
+        "wall_s": 2.751,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5145,
+            "prompt_tokens": 497,
+            "output_tokens": 325,
+            "thoughts_tokens": 0,
+            "total_tokens": 822
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1409.7741v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID)",
+          "SoLID spectrometer"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:17:58+00:00",
+        "wall_s": 4.662,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.191,
+            "prompt_tokens": 456,
+            "output_tokens": 317,
+            "thoughts_tokens": 0,
+            "total_tokens": 773
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID)",
+          "SoLID spectrometer",
+          "SoLID instrumentation"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:03+00:00",
+        "wall_s": 3.123,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.308,
+            "prompt_tokens": 456,
+            "output_tokens": 232,
+            "thoughts_tokens": 0,
+            "total_tokens": 688
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID) spectrometer",
+          "semi-inclusive DIS",
+          "parity-violating Deep Inelastic Scattering (DIS)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:06+00:00",
+        "wall_s": 4.15,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4602,
+            "prompt_tokens": 456,
+            "output_tokens": 346,
+            "thoughts_tokens": 0,
+            "total_tokens": 802
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2102.03323v2": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum photonic integrated circuits (QPICs)",
+          "PIC-based platforms",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:10+00:00",
+        "wall_s": 4.038,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.505,
+            "prompt_tokens": 559,
+            "output_tokens": 352,
+            "thoughts_tokens": 0,
+            "total_tokens": 911
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum systems",
+          "quantum photonic integrated circuits (QPICs)",
+          "electronics",
+          "quantum photonic integration",
+          "PIC-based platforms",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing",
+          "integrated quantum photonics"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:14+00:00",
+        "wall_s": 9.62,
+        "attempts": 2,
+        "calls": [
+          {
+            "outcome": "error",
+            "latency_s": 0.9944,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thoughts_tokens": 0,
+            "total_tokens": 0
+          },
+          {
+            "outcome": "ok",
+            "latency_s": 3.1275,
+            "prompt_tokens": 559,
+            "output_tokens": 375,
+            "thoughts_tokens": 0,
+            "total_tokens": 934
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum photonic integrated circuits (QPICs)",
+          "PIC-based platforms"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:24+00:00",
+        "wall_s": 3.699,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.835,
+            "prompt_tokens": 559,
+            "output_tokens": 279,
+            "thoughts_tokens": 0,
+            "total_tokens": 838
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1006.4854v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers",
+          "electronic devices"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:28+00:00",
+        "wall_s": 3.672,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.514,
+            "prompt_tokens": 408,
+            "output_tokens": 240,
+            "thoughts_tokens": 0,
+            "total_tokens": 648
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:31+00:00",
+        "wall_s": 3.127,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6401,
+            "prompt_tokens": 408,
+            "output_tokens": 417,
+            "thoughts_tokens": 0,
+            "total_tokens": 825
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:35+00:00",
+        "wall_s": 4.259,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.9136,
+            "prompt_tokens": 408,
+            "output_tokens": 366,
+            "thoughts_tokens": 0,
+            "total_tokens": 774
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2301.12635v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "optoelectronic devices",
+          "Schottky contacts",
+          "semimetal-TMD-semimetal device",
+          "ohmic contacts",
+          "bismuth-monolayer MoS2-bismuth device",
+          "chemical vapor deposition",
+          "integrated optoelectronic circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:39+00:00",
+        "wall_s": 3.438,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3417,
+            "prompt_tokens": 569,
+            "output_tokens": 395,
+            "thoughts_tokens": 0,
+            "total_tokens": 964
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "chemical vapor deposition",
+          "optoelectronic devices",
+          "bismuth-monolayer MoS2-bismuth device"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:42+00:00",
+        "wall_s": 4.226,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5683,
+            "prompt_tokens": 569,
+            "output_tokens": 311,
+            "thoughts_tokens": 0,
+            "total_tokens": 880
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "semimetal-TMD-semimetal device",
+          "chemical vapor deposition",
+          "integrated optoelectronic circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:47+00:00",
+        "wall_s": 5.525,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.1014,
+            "prompt_tokens": 569,
+            "output_tokens": 319,
+            "thoughts_tokens": 0,
+            "total_tokens": 888
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2410.18550v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "microwave quantum circuits",
+          "quantum information technologies"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:52+00:00",
+        "wall_s": 2.586,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6927,
+            "prompt_tokens": 502,
+            "output_tokens": 276,
+            "thoughts_tokens": 0,
+            "total_tokens": 778
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "integrated circuit technology",
+          "quantum information technologies",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "microwave quantum circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:18:55+00:00",
+        "wall_s": 5.482,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.1825,
+            "prompt_tokens": 502,
+            "output_tokens": 283,
+            "thoughts_tokens": 0,
+            "total_tokens": 785
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "integrated circuit technology",
+          "quantum information technologies",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "optical fiber array",
+          "microwave quantum circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:00+00:00",
+        "wall_s": 2.673,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8575,
+            "prompt_tokens": 502,
+            "output_tokens": 331,
+            "thoughts_tokens": 0,
+            "total_tokens": 833
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1101.5556v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "photonic media",
+          "photonic crystals",
+          "quantum electrodynamical description"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:03+00:00",
+        "wall_s": 3.494,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3513,
+            "prompt_tokens": 406,
+            "output_tokens": 233,
+            "thoughts_tokens": 0,
+            "total_tokens": 639
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "photonic media",
+          "photonic crystals",
+          "quantum optics",
+          "vector potential"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:06+00:00",
+        "wall_s": 3.794,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.1361,
+            "prompt_tokens": 406,
+            "output_tokens": 232,
+            "thoughts_tokens": 0,
+            "total_tokens": 638
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "photonic media",
+          "photonic crystals",
+          "quantum electrodynamical description"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:10+00:00",
+        "wall_s": 5.933,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.0872,
+            "prompt_tokens": 406,
+            "output_tokens": 231,
+            "thoughts_tokens": 0,
+            "total_tokens": 637
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1606.00335v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:16+00:00",
+        "wall_s": 6.927,
+        "attempts": 2,
+        "calls": [
+          {
+            "outcome": "error",
+            "latency_s": 1.0527,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thoughts_tokens": 0,
+            "total_tokens": 0
+          },
+          {
+            "outcome": "ok",
+            "latency_s": 2.0121,
+            "prompt_tokens": 438,
+            "output_tokens": 249,
+            "thoughts_tokens": 0,
+            "total_tokens": 687
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:23+00:00",
+        "wall_s": 3.199,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2283,
+            "prompt_tokens": 438,
+            "output_tokens": 249,
+            "thoughts_tokens": 0,
+            "total_tokens": 687
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:26+00:00",
+        "wall_s": 4.028,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2448,
+            "prompt_tokens": 438,
+            "output_tokens": 242,
+            "thoughts_tokens": 0,
+            "total_tokens": 680
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2004.00308v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:30+00:00",
+        "wall_s": 4.88,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.1287,
+            "prompt_tokens": 473,
+            "output_tokens": 214,
+            "thoughts_tokens": 0,
+            "total_tokens": 687
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP",
+          "GaAs"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:35+00:00",
+        "wall_s": 4.107,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.2298,
+            "prompt_tokens": 473,
+            "output_tokens": 243,
+            "thoughts_tokens": 0,
+            "total_tokens": 716
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP",
+          "GaAs"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:39+00:00",
+        "wall_s": 4.445,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.6943,
+            "prompt_tokens": 473,
+            "output_tokens": 262,
+            "thoughts_tokens": 0,
+            "total_tokens": 735
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2510.19712v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV) spectroscopy",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "numerical simulations"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:44+00:00",
+        "wall_s": 2.884,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5843,
+            "prompt_tokens": 604,
+            "output_tokens": 340,
+            "thoughts_tokens": 0,
+            "total_tokens": 944
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV)",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "vacuum-deposited FA0.7Cs0.3Pb(I0.9Br0.1)3 perovskite"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:47+00:00",
+        "wall_s": 4.005,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5972,
+            "prompt_tokens": 604,
+            "output_tokens": 367,
+            "thoughts_tokens": 0,
+            "total_tokens": 971
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "halide perovskites",
+          "current-voltage (IV) spectroscopy",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "numerical simulations"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:19:51+00:00",
+        "wall_s": 9.842,
+        "attempts": 2,
+        "calls": [
+          {
+            "outcome": "error",
+            "latency_s": 0.6191,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thoughts_tokens": 0,
+            "total_tokens": 0
+          },
+          {
+            "outcome": "ok",
+            "latency_s": 3.4356,
+            "prompt_tokens": 604,
+            "output_tokens": 350,
+            "thoughts_tokens": 0,
+            "total_tokens": 954
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1909.03838v2": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "Inorganic hole extraction layers",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:00+00:00",
+        "wall_s": 3.418,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.8528,
+            "prompt_tokens": 617,
+            "output_tokens": 364,
+            "thoughts_tokens": 0,
+            "total_tokens": 981
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "Inorganic hole extraction layers (HEL)",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:04+00:00",
+        "wall_s": 2.857,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7133,
+            "prompt_tokens": 617,
+            "output_tokens": 329,
+            "thoughts_tokens": 0,
+            "total_tokens": 946
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "perovskite solar cells",
+          "n-i-p architecture",
+          "p-i-n architecture",
+          "PEDOT:PSS",
+          "hole transporting layer",
+          "inorganic hole extraction layers",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:07+00:00",
+        "wall_s": 5.518,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.2344,
+            "prompt_tokens": 617,
+            "output_tokens": 391,
+            "thoughts_tokens": 0,
+            "total_tokens": 1008
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1709.01787v2": [
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon solar cells",
+          "triple junction solar cells",
+          "germanium and III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:12+00:00",
+        "wall_s": 2.852,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0833,
+            "prompt_tokens": 411,
+            "output_tokens": 257,
+            "thoughts_tokens": 0,
+            "total_tokens": 668
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon solar cells",
+          "triple junctions",
+          "organic-based photovoltaics",
+          "hybrid perovskites",
+          "organic-based solar cells"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:15+00:00",
+        "wall_s": 3.921,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0128,
+            "prompt_tokens": 411,
+            "output_tokens": 241,
+            "thoughts_tokens": 0,
+            "total_tokens": 652
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 7,
+        "trl_applicable": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions",
+          "germanium",
+          "III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites",
+          "organic-based solar cell"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:19+00:00",
+        "wall_s": 3.998,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0119,
+            "prompt_tokens": 411,
+            "output_tokens": 248,
+            "thoughts_tokens": 0,
+            "total_tokens": 659
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2503.09748v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:23+00:00",
+        "wall_s": 4.624,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.6372,
+            "prompt_tokens": 510,
+            "output_tokens": 301,
+            "thoughts_tokens": 0,
+            "total_tokens": 811
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:28+00:00",
+        "wall_s": 2.842,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4952,
+            "prompt_tokens": 510,
+            "output_tokens": 358,
+            "thoughts_tokens": 0,
+            "total_tokens": 868
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Tutoring Systems",
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models",
+          "computer-based ITS",
+          "robot-based RTS",
+          "multimodal systems"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:30+00:00",
+        "wall_s": 4.292,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7892,
+            "prompt_tokens": 510,
+            "output_tokens": 386,
+            "thoughts_tokens": 0,
+            "total_tokens": 896
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1302.7081v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:35+00:00",
+        "wall_s": 3.557,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3522,
+            "prompt_tokens": 377,
+            "output_tokens": 259,
+            "thoughts_tokens": 0,
+            "total_tokens": 636
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:38+00:00",
+        "wall_s": 4.912,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.2544,
+            "prompt_tokens": 377,
+            "output_tokens": 260,
+            "thoughts_tokens": 0,
+            "total_tokens": 637
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:43+00:00",
+        "wall_s": 4.719,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.9663,
+            "prompt_tokens": 377,
+            "output_tokens": 257,
+            "thoughts_tokens": 0,
+            "total_tokens": 634
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2005.05024v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "extended reality environments",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:48+00:00",
+        "wall_s": 3.051,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.033,
+            "prompt_tokens": 451,
+            "output_tokens": 260,
+            "thoughts_tokens": 0,
+            "total_tokens": 711
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System",
+          "extended reality environments"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:51+00:00",
+        "wall_s": 3.783,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8283,
+            "prompt_tokens": 451,
+            "output_tokens": 258,
+            "thoughts_tokens": 0,
+            "total_tokens": 709
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "neural networks",
+          "intelligent tutoring software agents",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System",
+          "extended reality environments"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:20:55+00:00",
+        "wall_s": 5.32,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.1465,
+            "prompt_tokens": 451,
+            "output_tokens": 258,
+            "thoughts_tokens": 0,
+            "total_tokens": 709
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1812.09628v1": [
+      {
+        "status": "ok",
+        "TRL": 9,
+        "trl_applicable": null,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:00+00:00",
+        "wall_s": 2.287,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4418,
+            "prompt_tokens": 390,
+            "output_tokens": 192,
+            "thoughts_tokens": 0,
+            "total_tokens": 582
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "trl_applicable": null,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:02+00:00",
+        "wall_s": 5.186,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.6216,
+            "prompt_tokens": 390,
+            "output_tokens": 195,
+            "thoughts_tokens": 0,
+            "total_tokens": 585
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "trl_applicable": null,
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "artificial intelligence techniques"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:08+00:00",
+        "wall_s": 4.873,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.497,
+            "prompt_tokens": 390,
+            "output_tokens": 184,
+            "thoughts_tokens": 0,
+            "total_tokens": 574
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2610.33467v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "model-based planning",
+          "cognitive control framework"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:12+00:00",
+        "wall_s": 1.996,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5089,
+            "prompt_tokens": 568,
+            "output_tokens": 295,
+            "thoughts_tokens": 0,
+            "total_tokens": 863
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "multi-input, multi-output cognitive control framework",
+          "model-based planning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:14+00:00",
+        "wall_s": 3.939,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4379,
+            "prompt_tokens": 568,
+            "output_tokens": 273,
+            "thoughts_tokens": 0,
+            "total_tokens": 841
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "intelligent tutoring systems",
+          "online personalization algorithm",
+          "actor-critic-inspired algorithm",
+          "multi-input, multi-output cognitive control framework",
+          "model-based planning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:18+00:00",
+        "wall_s": 4.618,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0532,
+            "prompt_tokens": 568,
+            "output_tokens": 260,
+            "thoughts_tokens": 0,
+            "total_tokens": 828
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2411.07569v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep learning models",
+          "AI-based recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning",
+          "AutoML",
+          "weight sharing",
+          "supernet",
+          "Processing-In-Memory",
+          "PIM",
+          "Click-Through Rates prediction benchmarks"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:23+00:00",
+        "wall_s": 5.721,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.7785,
+            "prompt_tokens": 548,
+            "output_tokens": 346,
+            "thoughts_tokens": 0,
+            "total_tokens": 894
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep learning models",
+          "recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning (AutoML)",
+          "weight sharing",
+          "supernet",
+          "Processing-In-Memory (PIM)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:29+00:00",
+        "wall_s": 1.712,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5187,
+            "prompt_tokens": 548,
+            "output_tokens": 341,
+            "thoughts_tokens": 0,
+            "total_tokens": 889
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep learning models",
+          "recommender systems",
+          "deep neural networks",
+          "Automated Machine Learning (AutoML)",
+          "supernet",
+          "Processing-In-Memory (PIM)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:30+00:00",
+        "wall_s": 3.862,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3882,
+            "prompt_tokens": 548,
+            "output_tokens": 295,
+            "thoughts_tokens": 0,
+            "total_tokens": 843
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1303.0093v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:34+00:00",
+        "wall_s": 6.069,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.4724,
+            "prompt_tokens": 503,
+            "output_tokens": 202,
+            "thoughts_tokens": 0,
+            "total_tokens": 705
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system",
+          "multimedia sharing system"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:40+00:00",
+        "wall_s": 3.988,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.4702,
+            "prompt_tokens": 503,
+            "output_tokens": 299,
+            "thoughts_tokens": 0,
+            "total_tokens": 802
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "online sharing systems",
+          "multidimensional social network",
+          "social recommender system",
+          "multimedia sharing system"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:44+00:00",
+        "wall_s": 4.181,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.6482,
+            "prompt_tokens": 503,
+            "output_tokens": 284,
+            "thoughts_tokens": 0,
+            "total_tokens": 787
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2009.12192v1": [
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "Word2vec",
+          "machine learning",
+          "recommender systems"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:49+00:00",
+        "wall_s": 1.765,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4189,
+            "prompt_tokens": 531,
+            "output_tokens": 252,
+            "thoughts_tokens": 0,
+            "total_tokens": 783
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "Word2vec",
+          "machine learning",
+          "recommender systems",
+          "forecasting",
+          "network analysis"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:50+00:00",
+        "wall_s": 4.207,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6265,
+            "prompt_tokens": 531,
+            "output_tokens": 286,
+            "thoughts_tokens": 0,
+            "total_tokens": 817
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "Word2vec",
+          "recommender systems",
+          "machine learning",
+          "Natural Language Processing"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:21:55+00:00",
+        "wall_s": 6.432,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.0699,
+            "prompt_tokens": 531,
+            "output_tokens": 258,
+            "thoughts_tokens": 0,
+            "total_tokens": 789
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2211.16366v1": [
+      {
+        "status": "ok",
+        "TRL": 8,
+        "trl_applicable": null,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:01+00:00",
+        "wall_s": 3.804,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.8028,
+            "prompt_tokens": 495,
+            "output_tokens": 275,
+            "thoughts_tokens": 0,
+            "total_tokens": 770
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "trl_applicable": null,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:05+00:00",
+        "wall_s": 1.792,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6037,
+            "prompt_tokens": 495,
+            "output_tokens": 265,
+            "thoughts_tokens": 0,
+            "total_tokens": 760
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 9,
+        "trl_applicable": null,
+        "technologies": [
+          "self-attention models",
+          "deep-learning recommenders",
+          "Attention-based Fashion Recommendation Algorithm (AFRA)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:07+00:00",
+        "wall_s": 6.574,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.1826,
+            "prompt_tokens": 495,
+            "output_tokens": 268,
+            "thoughts_tokens": 0,
+            "total_tokens": 763
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2111.13463v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "conversational recommender systems",
+          "neural text-to-text models",
+          "template-based models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:13+00:00",
+        "wall_s": 1.505,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5038,
+            "prompt_tokens": 570,
+            "output_tokens": 272,
+            "thoughts_tokens": 0,
+            "total_tokens": 842
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "conversational recommender systems",
+          "template-based baseline models",
+          "neural text-to-text models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:15+00:00",
+        "wall_s": 4.232,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7452,
+            "prompt_tokens": 570,
+            "output_tokens": 246,
+            "thoughts_tokens": 0,
+            "total_tokens": 816
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "conversational recommender systems",
+          "template-based models",
+          "neural text-to-text models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:19+00:00",
+        "wall_s": 6.309,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.0412,
+            "prompt_tokens": 570,
+            "output_tokens": 273,
+            "thoughts_tokens": 0,
+            "total_tokens": 843
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2109.14357v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "self-supervised representation learning",
+          "wav2vec 2.0",
+          "XLSR-53",
+          "HMM-DNN acoustic model",
+          "Automatic Speech Recognition"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:25+00:00",
+        "wall_s": 1.69,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6893,
+            "prompt_tokens": 442,
+            "output_tokens": 324,
+            "thoughts_tokens": 0,
+            "total_tokens": 766
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "unsupervised representation learning",
+          "self-supervised representation learning",
+          "wav2vec 2.0",
+          "XLSR-53",
+          "Automatic Speech Recognition",
+          "HMM-DNN acoustic model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:27+00:00",
+        "wall_s": 3.824,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5103,
+            "prompt_tokens": 442,
+            "output_tokens": 294,
+            "thoughts_tokens": 0,
+            "total_tokens": 736
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "wav2vec 2.0",
+          "XLSR-53",
+          "HMM-DNN acoustic model",
+          "self-supervised representation learning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:31+00:00",
+        "wall_s": 7.144,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.6586,
+            "prompt_tokens": 442,
+            "output_tokens": 344,
+            "thoughts_tokens": 0,
+            "total_tokens": 786
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1811.04224v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural network",
+          "speech enhancement",
+          "automatic speech recognition",
+          "reinforcement learning",
+          "acoustic and language models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:38+00:00",
+        "wall_s": 1.328,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3267,
+            "prompt_tokens": 455,
+            "output_tokens": 258,
+            "thoughts_tokens": 0,
+            "total_tokens": 713
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural network",
+          "speech enhancement",
+          "automatic speech recognition",
+          "acoustic model",
+          "language model",
+          "reinforcement learning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:39+00:00",
+        "wall_s": 4.069,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3963,
+            "prompt_tokens": 455,
+            "output_tokens": 261,
+            "thoughts_tokens": 0,
+            "total_tokens": 716
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural network",
+          "speech enhancement",
+          "automatic speech recognition",
+          "reinforcement learning",
+          "acoustic and language models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:43+00:00",
+        "wall_s": 4.466,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.885,
+            "prompt_tokens": 455,
+            "output_tokens": 250,
+            "thoughts_tokens": 0,
+            "total_tokens": 705
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2003.01277v3": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "automatic emotion recognition",
+          "dimensional speech emotion recognition",
+          "acoustic features",
+          "silence feature"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:48+00:00",
+        "wall_s": 6.173,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.0613,
+            "prompt_tokens": 409,
+            "output_tokens": 246,
+            "thoughts_tokens": 0,
+            "total_tokens": 655
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "dimensional speech emotion recognition",
+          "silence feature extraction",
+          "acoustic features"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:54+00:00",
+        "wall_s": 1.444,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4428,
+            "prompt_tokens": 409,
+            "output_tokens": 239,
+            "thoughts_tokens": 0,
+            "total_tokens": 648
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "silence feature",
+          "dimensional speech emotion recognition",
+          "acoustic features"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:55+00:00",
+        "wall_s": 4.025,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4767,
+            "prompt_tokens": 409,
+            "output_tokens": 233,
+            "thoughts_tokens": 0,
+            "total_tokens": 642
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2011.04547v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Speech Recognition",
+          "Data Processing",
+          "Data Augmentation"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:22:59+00:00",
+        "wall_s": 6.793,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.2747,
+            "prompt_tokens": 454,
+            "output_tokens": 224,
+            "thoughts_tokens": 0,
+            "total_tokens": 678
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Children Speech Recognition",
+          "speech recognition toolkits",
+          "model architectures"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:06+00:00",
+        "wall_s": 4.124,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.123,
+            "prompt_tokens": 454,
+            "output_tokens": 277,
+            "thoughts_tokens": 0,
+            "total_tokens": 731
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "speech recognition",
+          "speech recognition toolkits",
+          "model architectures"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:10+00:00",
+        "wall_s": 3.983,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.9826,
+            "prompt_tokens": 454,
+            "output_tokens": 217,
+            "thoughts_tokens": 0,
+            "total_tokens": 671
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1805.10339v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural networks",
+          "speech emotion recognition",
+          "machine-learning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:14+00:00",
+        "wall_s": 1.444,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.443,
+            "prompt_tokens": 473,
+            "output_tokens": 218,
+            "thoughts_tokens": 0,
+            "total_tokens": 691
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural networks",
+          "speech emotion recognition",
+          "machine-learning"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:16+00:00",
+        "wall_s": 4.215,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6507,
+            "prompt_tokens": 473,
+            "output_tokens": 207,
+            "thoughts_tokens": 0,
+            "total_tokens": 680
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "deep neural networks",
+          "machine-learning",
+          "speech emotion recognition"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:20+00:00",
+        "wall_s": 4.767,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.4216,
+            "prompt_tokens": 473,
+            "output_tokens": 222,
+            "thoughts_tokens": 0,
+            "total_tokens": 695
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2112.15454v4": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "Blockchain Governance Game (BGG)",
+          "Strategic Alliance for Blockchain Governance Game (SABGG)",
+          "smart drone swarm network",
+          "blockchain-based swarm network",
+          "artificial intelligence (AI)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:25+00:00",
+        "wall_s": 7.149,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 5.5846,
+            "prompt_tokens": 442,
+            "output_tokens": 334,
+            "thoughts_tokens": 0,
+            "total_tokens": 776
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "Blockchain Governance Game (BGG)",
+          "Strategic Alliance for Blockchain Governance Game (SABGG)",
+          "blockchain-based swarm network",
+          "smart drones",
+          "artificial intelligence (AI)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:32+00:00",
+        "wall_s": 1.573,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5713,
+            "prompt_tokens": 442,
+            "output_tokens": 290,
+            "thoughts_tokens": 0,
+            "total_tokens": 732
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": null,
+        "technologies": [
+          "Blockchain Governance Game (BGG)",
+          "Strategic Alliance for Blockchain Governance Game (SABGG)",
+          "smart drone swarm network",
+          "blockchain-based swarm network",
+          "artificial intelligence (AI)"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:34+00:00",
+        "wall_s": 5.634,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.2104,
+            "prompt_tokens": 442,
+            "output_tokens": 293,
+            "thoughts_tokens": 0,
+            "total_tokens": 735
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2210.11745v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things (IoDT)",
+          "low-energy adaptive clustering hierarchy (R2D) protocol",
+          "Interplanetary File System (IPFS)",
+          "AES-128",
+          "proof of authority (PoA)",
+          "smart contract"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:39+00:00",
+        "wall_s": 5.11,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.3267,
+            "prompt_tokens": 524,
+            "output_tokens": 376,
+            "thoughts_tokens": 0,
+            "total_tokens": 900
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things (IoDT)",
+          "low-energy adaptive clustering hierarchy (R2D) protocol",
+          "Interplanetary File System (IPFS)",
+          "AES-128",
+          "proof of authority (PoA)",
+          "smart contract"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:44+00:00",
+        "wall_s": 4.559,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 4.5579,
+            "prompt_tokens": 524,
+            "output_tokens": 374,
+            "thoughts_tokens": 0,
+            "total_tokens": 898
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "blockchain technology",
+          "internet of drone things (IoDT)",
+          "low-energy adaptive clustering hierarchy (R2D) protocol",
+          "Interplanetary File System (IPFS)",
+          "AES-128",
+          "proof of authority (PoA)",
+          "smart contract"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:49+00:00",
+        "wall_s": 3.212,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.2102,
+            "prompt_tokens": 524,
+            "output_tokens": 421,
+            "thoughts_tokens": 0,
+            "total_tokens": 945
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2601.08405v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim drone simulator",
+          "ChatGPT",
+          "drone technologies"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:52+00:00",
+        "wall_s": 2.142,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3432,
+            "prompt_tokens": 477,
+            "output_tokens": 309,
+            "thoughts_tokens": 0,
+            "total_tokens": 786
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim drone simulator",
+          "ChatGPT"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:23:54+00:00",
+        "wall_s": 5.367,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.7238,
+            "prompt_tokens": 477,
+            "output_tokens": 255,
+            "thoughts_tokens": 0,
+            "total_tokens": 732
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "large language models",
+          "CodeT5",
+          "Unreal Engine",
+          "AirSim drone simulator",
+          "ChatGPT"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:00+00:00",
+        "wall_s": 2.428,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.1597,
+            "prompt_tokens": 477,
+            "output_tokens": 297,
+            "thoughts_tokens": 0,
+            "total_tokens": 774
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2010.04101v1": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "drones",
+          "swarm of drones"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:02+00:00",
+        "wall_s": 3.806,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 0.961,
+            "prompt_tokens": 349,
+            "output_tokens": 186,
+            "thoughts_tokens": 0,
+            "total_tokens": 535
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "drones",
+          "swarm of drones"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:06+00:00",
+        "wall_s": 5.138,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.1066,
+            "prompt_tokens": 349,
+            "output_tokens": 188,
+            "thoughts_tokens": 0,
+            "total_tokens": 537
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": null,
+        "technologies": [
+          "drones"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:11+00:00",
+        "wall_s": 3.057,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.1641,
+            "prompt_tokens": 349,
+            "output_tokens": 177,
+            "thoughts_tokens": 0,
+            "total_tokens": 526
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2211.07569v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Millimeter wave (mmWave) drones",
+          "Terahertz (THz) drones",
+          "large antenna arrays",
+          "vision-aided machine learning-based approach",
+          "synthetic drone communication dataset"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:14+00:00",
+        "wall_s": 4.219,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.389,
+            "prompt_tokens": 449,
+            "output_tokens": 275,
+            "thoughts_tokens": 0,
+            "total_tokens": 724
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Millimeter wave (mmWave) drones",
+          "terahertz (THz) drones",
+          "large antenna arrays",
+          "vision-aided machine learning-based approach",
+          "cameras"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:18+00:00",
+        "wall_s": 6.238,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.6426,
+            "prompt_tokens": 449,
+            "output_tokens": 275,
+            "thoughts_tokens": 0,
+            "total_tokens": 724
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": null,
+        "technologies": [
+          "Millimeter wave (mmWave)",
+          "terahertz (THz) drones",
+          "large antenna arrays",
+          "vision-aided machine learning-based approach",
+          "cameras"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:24:24+00:00",
+        "wall_s": 3.37,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 3.0099,
+            "prompt_tokens": 449,
+            "output_tokens": 268,
+            "thoughts_tokens": 0,
+            "total_tokens": 717
+          }
+        ]
+      }
+    ]
+  }
+}

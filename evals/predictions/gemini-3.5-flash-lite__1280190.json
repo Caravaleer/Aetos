@@ -1,0 +1,1915 @@
+{
+  "meta": {
+    "model": "gemini-3.5-flash-lite",
+    "git_commit": "1280190",
+    "head_commit": "03aa381",
+    "git_dirty": false,
+    "prompt_fingerprint": "0a373ebf7d1a",
+    "fixture": "evals/fixtures/labelled_set.json",
+    "runs_requested": 3,
+    "created_at": "2026-12-15T03:40:03+00:00",
+    "updated_at": "2026-12-15T03:45:20+00:00"
+  },
+  "runs": {
+    "http://arxiv.org/abs/2611.29983v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Cqlib",
+          "Rust core",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:03+00:00",
+        "wall_s": 2.375,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8724,
+            "prompt_tokens": 1052,
+            "output_tokens": 463,
+            "thoughts_tokens": 0,
+            "total_tokens": 1515
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML",
+          "MCP-based tools"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:06+00:00",
+        "wall_s": 11.682,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0551,
+            "prompt_tokens": 1052,
+            "output_tokens": 453,
+            "thoughts_tokens": 0,
+            "total_tokens": 1505
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Cqlib",
+          "Rust",
+          "Python",
+          "C",
+          "OpenQASM",
+          "Quantum Control Instruction Set (QCIS)",
+          "Cqlib-Tianyan",
+          "Benchpress",
+          "Cqlib-Algorithm",
+          "Cqlib-VQE",
+          "Cqlib-QAOA",
+          "Cqlib-QML"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:18+00:00",
+        "wall_s": 11.578,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6389,
+            "prompt_tokens": 1052,
+            "output_tokens": 480,
+            "thoughts_tokens": 0,
+            "total_tokens": 1532
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2311.00309v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "high dimensional extended B92 (HD-Ext-B92) protocol",
+          "high-dimensional BB84 (HD-BB84) protocol",
+          "quantum key distribution",
+          "satellite-based quantum key distribution links",
+          "depolarizing channel"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:03+00:00",
+        "wall_s": 5.973,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.9875,
+            "prompt_tokens": 989,
+            "output_tokens": 333,
+            "thoughts_tokens": 0,
+            "total_tokens": 1322
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "high dimensional extended B92 protocol",
+          "high-dimensional BB84 protocol",
+          "satellite-based quantum key distribution",
+          "depolarizing channel"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:09+00:00",
+        "wall_s": 11.72,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6881,
+            "prompt_tokens": 989,
+            "output_tokens": 261,
+            "thoughts_tokens": 0,
+            "total_tokens": 1250
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "high dimensional extended B92 (HD-Ext-B92) protocol",
+          "high-dimensional BB84 (HD-BB84) protocol",
+          "satellite-based quantum key distribution",
+          "depolarizing channel",
+          "elliptic beam approximation"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:21+00:00",
+        "wall_s": 11.919,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6203,
+            "prompt_tokens": 989,
+            "output_tokens": 312,
+            "thoughts_tokens": 0,
+            "total_tokens": 1301
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/0903.3448v1": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution",
+          "quantum key distribution with classical Bob",
+          "frequency-shift attack",
+          "two-way quantum key distribution protocols"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:03+00:00",
+        "wall_s": 9.742,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7574,
+            "prompt_tokens": 755,
+            "output_tokens": 249,
+            "thoughts_tokens": 0,
+            "total_tokens": 1004
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:13+00:00",
+        "wall_s": 11.619,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3682,
+            "prompt_tokens": 755,
+            "output_tokens": 225,
+            "thoughts_tokens": 0,
+            "total_tokens": 980
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:25+00:00",
+        "wall_s": 12.008,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3818,
+            "prompt_tokens": 755,
+            "output_tokens": 216,
+            "thoughts_tokens": 0,
+            "total_tokens": 971
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2212.13089v3": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon source",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:29+00:00",
+        "wall_s": 11.72,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3434,
+            "prompt_tokens": 860,
+            "output_tokens": 273,
+            "thoughts_tokens": 0,
+            "total_tokens": 1133
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon source",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:41+00:00",
+        "wall_s": 12.535,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8919,
+            "prompt_tokens": 860,
+            "output_tokens": 267,
+            "thoughts_tokens": 0,
+            "total_tokens": 1127
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum key distribution",
+          "single-photon sources",
+          "SARG04 protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:53+00:00",
+        "wall_s": 23.382,
+        "attempts": 2,
+        "calls": [
+          {
+            "outcome": "error",
+            "latency_s": 0.0975,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thoughts_tokens": 0,
+            "total_tokens": 0
+          },
+          {
+            "outcome": "ok",
+            "latency_s": 1.2885,
+            "prompt_tokens": 860,
+            "output_tokens": 273,
+            "thoughts_tokens": 0,
+            "total_tokens": 1133
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1506.08458v3": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review and theoretical security analysis",
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "Bennett-Brassard (BB84) protocol",
+          "Bennett-Brassard-Mermin (BBM92) protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:33+00:00",
+        "wall_s": 11.802,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4242,
+            "prompt_tokens": 1011,
+            "output_tokens": 371,
+            "thoughts_tokens": 0,
+            "total_tokens": 1382
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "Bennett-Brassard (BB84) protocol",
+          "Bennett-Brassard-Mermin (BBM92) protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:45+00:00",
+        "wall_s": 12.378,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.798,
+            "prompt_tokens": 1011,
+            "output_tokens": 373,
+            "thoughts_tokens": 0,
+            "total_tokens": 1384
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review and theoretical analysis",
+        "technologies": [
+          "quantum key distribution",
+          "entanglement-based protocols",
+          "prepare-and-measure protocols",
+          "Bennett-Brassard (BB84) protocol",
+          "Bennett-Brassard-Mermin (BBM92) protocol"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:57+00:00",
+        "wall_s": 11.94,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.752,
+            "prompt_tokens": 1011,
+            "output_tokens": 324,
+            "thoughts_tokens": 0,
+            "total_tokens": 1335
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2602.12608v2": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review and tutorial",
+        "technologies": [
+          "superconductivity",
+          "copper oxide superconductors",
+          "cuprate superconductivity"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:37+00:00",
+        "wall_s": 12.028,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4008,
+            "prompt_tokens": 1002,
+            "output_tokens": 260,
+            "thoughts_tokens": 0,
+            "total_tokens": 1262
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "tutorial review article",
+        "technologies": [
+          "Superconductivity",
+          "Copper oxide superconductors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:40:49+00:00",
+        "wall_s": 11.813,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2173,
+            "prompt_tokens": 1002,
+            "output_tokens": 215,
+            "thoughts_tokens": 0,
+            "total_tokens": 1217
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "Superconductivity",
+          "Copper oxide superconductors",
+          "Cuprate superconductivity",
+          "Phonon-based superconductivity mechanism"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:01+00:00",
+        "wall_s": 12.355,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.573,
+            "prompt_tokens": 1002,
+            "output_tokens": 234,
+            "thoughts_tokens": 0,
+            "total_tokens": 1236
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2507.05180v4": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid detector",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "^6Li:ZnS(Ag)",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:09+00:00",
+        "wall_s": 11.974,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7217,
+            "prompt_tokens": 1095,
+            "output_tokens": 335,
+            "thoughts_tokens": 0,
+            "total_tokens": 1430
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid detector",
+          "polyvinyl toluene",
+          "^6Li:ZnS(Ag) scintillator",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:21+00:00",
+        "wall_s": 11.79,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5214,
+            "prompt_tokens": 1095,
+            "output_tokens": 343,
+            "thoughts_tokens": 0,
+            "total_tokens": 1438
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid detector",
+          "polyvinyl toluene",
+          "6Li:ZnS(Ag)",
+          "WLS fibres",
+          "photosensors"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:33+00:00",
+        "wall_s": 12.203,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7164,
+            "prompt_tokens": 1095,
+            "output_tokens": 335,
+            "thoughts_tokens": 0,
+            "total_tokens": 1430
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1707.09430v1": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:13+00:00",
+        "wall_s": 11.596,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.1728,
+            "prompt_tokens": 828,
+            "output_tokens": 236,
+            "thoughts_tokens": 0,
+            "total_tokens": 1064
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:25+00:00",
+        "wall_s": 12.131,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3176,
+            "prompt_tokens": 828,
+            "output_tokens": 238,
+            "thoughts_tokens": 0,
+            "total_tokens": 1066
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "evidence-driven state-merging (EDSM) algorithm",
+          "finite state automata"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:37+00:00",
+        "wall_s": 12.137,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4479,
+            "prompt_tokens": 828,
+            "output_tokens": 226,
+            "thoughts_tokens": 0,
+            "total_tokens": 1054
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2404.03580v5": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid experiment",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "LiF:ZnS(Ag)",
+          "wavelength-shifting fibres",
+          "photodetector",
+          "MPPC",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:17+00:00",
+        "wall_s": 12.23,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5083,
+            "prompt_tokens": 964,
+            "output_tokens": 373,
+            "thoughts_tokens": 0,
+            "total_tokens": 1337
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid experiment",
+          "solid scintillators",
+          "polyvinyl toluene",
+          "6LiF:ZnS(Ag)",
+          "wavelength-shifting fibres",
+          "photodetector",
+          "MPPC",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:29+00:00",
+        "wall_s": 12.381,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8951,
+            "prompt_tokens": 964,
+            "output_tokens": 357,
+            "thoughts_tokens": 0,
+            "total_tokens": 1321
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "SoLid experiment",
+          "polyvinyl toluene",
+          "LiF:ZnS(Ag)",
+          "solid scintillators",
+          "wavelength-shifting fibres",
+          "photodetector (MPPC)",
+          "reconstruction algorithm"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:41+00:00",
+        "wall_s": 12.848,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.7516,
+            "prompt_tokens": 964,
+            "output_tokens": 311,
+            "thoughts_tokens": 0,
+            "total_tokens": 1275
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1409.7741v1": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID) spectrometer"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:45+00:00",
+        "wall_s": 12.51,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.228,
+            "prompt_tokens": 923,
+            "output_tokens": 287,
+            "thoughts_tokens": 0,
+            "total_tokens": 1210
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID) spectrometer",
+          "SoLID instrumentation"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:58+00:00",
+        "wall_s": 11.366,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5983,
+            "prompt_tokens": 923,
+            "output_tokens": 245,
+            "thoughts_tokens": 0,
+            "total_tokens": 1168
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Solenoidal Large Acceptance Device (SoLID) spectrometer",
+          "SoLID instrumentation"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:09+00:00",
+        "wall_s": 12.127,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7193,
+            "prompt_tokens": 923,
+            "output_tokens": 244,
+            "thoughts_tokens": 0,
+            "total_tokens": 1167
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2102.03323v2": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "roadmap",
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum photonic integrated circuits (QPICs)",
+          "electronics",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:49+00:00",
+        "wall_s": 12.156,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6064,
+            "prompt_tokens": 1026,
+            "output_tokens": 396,
+            "thoughts_tokens": 0,
+            "total_tokens": 1422
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "roadmap",
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum photonic integrated circuits (QPICs)",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:01+00:00",
+        "wall_s": 12.269,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8602,
+            "prompt_tokens": 1026,
+            "output_tokens": 386,
+            "thoughts_tokens": 0,
+            "total_tokens": 1412
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "roadmap",
+        "technologies": [
+          "integrated photonics",
+          "optical communications",
+          "biosensors",
+          "LIDAR",
+          "data center fiber interconnects",
+          "quantum photonic integrated circuits (QPICs)",
+          "quantum computing",
+          "quantum communications",
+          "quantum metrology",
+          "quantum sensing"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:13+00:00",
+        "wall_s": 12.076,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.948,
+            "prompt_tokens": 1026,
+            "output_tokens": 336,
+            "thoughts_tokens": 0,
+            "total_tokens": 1362
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1006.4854v1": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:41:54+00:00",
+        "wall_s": 10.543,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.291,
+            "prompt_tokens": 875,
+            "output_tokens": 253,
+            "thoughts_tokens": 0,
+            "total_tokens": 1128
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "graphene",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:05+00:00",
+        "wall_s": 11.727,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.0218,
+            "prompt_tokens": 875,
+            "output_tokens": 259,
+            "thoughts_tokens": 0,
+            "total_tokens": 1134
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "graphene",
+          "electronic devices",
+          "photonics",
+          "optoelectronics",
+          "solar cells",
+          "light emitting devices",
+          "touch screens",
+          "photodetectors",
+          "ultrafast lasers"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:16+00:00",
+        "wall_s": 12.218,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2321,
+            "prompt_tokens": 875,
+            "output_tokens": 405,
+            "thoughts_tokens": 0,
+            "total_tokens": 1280
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2301.12635v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "semimetal-TMD-semimetal device",
+          "bismuth-monolayer MoS2-bismuth device",
+          "chemical vapor deposition",
+          "optoelectronic devices"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:21+00:00",
+        "wall_s": 12.758,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.4891,
+            "prompt_tokens": 1036,
+            "output_tokens": 346,
+            "thoughts_tokens": 0,
+            "total_tokens": 1382
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "transition metal dichalcogenides (TMDs)",
+          "MoS2",
+          "bismuth-monolayer MoS2-bismuth device",
+          "chemical vapor deposition"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:34+00:00",
+        "wall_s": 11.317,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7989,
+            "prompt_tokens": 1036,
+            "output_tokens": 321,
+            "thoughts_tokens": 0,
+            "total_tokens": 1357
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "transition metal dichalcogenides",
+          "MoS2",
+          "nanoscale photonics",
+          "semimetal-TMD-semimetal device",
+          "bismuth-monolayer MoS2-bismuth device",
+          "chemical vapor deposition"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:45+00:00",
+        "wall_s": 11.603,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4143,
+            "prompt_tokens": 1036,
+            "output_tokens": 342,
+            "thoughts_tokens": 0,
+            "total_tokens": 1378
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2410.18550v1": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "microwave quantum circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:25+00:00",
+        "wall_s": 11.662,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6126,
+            "prompt_tokens": 969,
+            "output_tokens": 294,
+            "thoughts_tokens": 0,
+            "total_tokens": 1263
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "integrated circuit technology",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "optical fiber array",
+          "microwave quantum circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:37+00:00",
+        "wall_s": 12.274,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8971,
+            "prompt_tokens": 969,
+            "output_tokens": 304,
+            "thoughts_tokens": 0,
+            "total_tokens": 1273
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "integrated circuit technology",
+          "photonic integrated circuit",
+          "waveguide-integrated germanium PIN photodiodes",
+          "photonic wire bonding",
+          "quantum circuits",
+          "microwave quantum circuits"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:49+00:00",
+        "wall_s": 11.843,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7324,
+            "prompt_tokens": 969,
+            "output_tokens": 316,
+            "thoughts_tokens": 0,
+            "total_tokens": 1285
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1101.5556v2": [
+      {
+        "status": "ok",
+        "TRL": 1,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum electrodynamics",
+          "photonic media",
+          "photonic crystals"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:29+00:00",
+        "wall_s": 12.206,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.4542,
+            "prompt_tokens": 873,
+            "output_tokens": 228,
+            "thoughts_tokens": 0,
+            "total_tokens": 1101
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 1,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "quantum electrodynamics",
+          "photonic media",
+          "disordered photonic crystals"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:41+00:00",
+        "wall_s": 11.67,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.121,
+            "prompt_tokens": 873,
+            "output_tokens": 228,
+            "thoughts_tokens": 0,
+            "total_tokens": 1101
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 1,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "photonic media",
+          "photonic crystals",
+          "quantum optics"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:53+00:00",
+        "wall_s": 12.077,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2013,
+            "prompt_tokens": 873,
+            "output_tokens": 219,
+            "thoughts_tokens": 0,
+            "total_tokens": 1092
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1606.00335v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:42:57+00:00",
+        "wall_s": 11.794,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2151,
+            "prompt_tokens": 905,
+            "output_tokens": 264,
+            "thoughts_tokens": 0,
+            "total_tokens": 1169
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:09+00:00",
+        "wall_s": 12.304,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5058,
+            "prompt_tokens": 905,
+            "output_tokens": 287,
+            "thoughts_tokens": 0,
+            "total_tokens": 1192
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "perovskite based solar cells",
+          "dynamic electrical model"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:21+00:00",
+        "wall_s": 12.534,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0483,
+            "prompt_tokens": 905,
+            "output_tokens": 274,
+            "thoughts_tokens": 0,
+            "total_tokens": 1179
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2004.00308v2": [
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP",
+          "GaAs"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:01+00:00",
+        "wall_s": 11.531,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2639,
+            "prompt_tokens": 940,
+            "output_tokens": 271,
+            "thoughts_tokens": 0,
+            "total_tokens": 1211
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:13+00:00",
+        "wall_s": 12.428,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6926,
+            "prompt_tokens": 940,
+            "output_tokens": 279,
+            "thoughts_tokens": 0,
+            "total_tokens": 1219
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 2,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "solar cells",
+          "GaInAsP",
+          "InP"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:25+00:00",
+        "wall_s": 11.394,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.0948,
+            "prompt_tokens": 940,
+            "output_tokens": 238,
+            "thoughts_tokens": 0,
+            "total_tokens": 1178
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2510.19712v2": [
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV) spectroscopy",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "vacuum-deposited FA0.7Cs0.3Pb(I0.9Br0.1)3 perovskite"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:05+00:00",
+        "wall_s": 12.834,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0359,
+            "prompt_tokens": 1071,
+            "output_tokens": 380,
+            "thoughts_tokens": 0,
+            "total_tokens": 1451
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV)",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "vacuum-deposited FA0.7Cs0.3Pb(I0.9Br0.1)3 perovskite"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:18+00:00",
+        "wall_s": 11.53,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.5748,
+            "prompt_tokens": 1071,
+            "output_tokens": 404,
+            "thoughts_tokens": 0,
+            "total_tokens": 1475
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 3,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "halide perovskites",
+          "solar cells",
+          "current-voltage (IV)",
+          "thermal admittance spectroscopy (TAS)",
+          "lateral photocurrent methods",
+          "thermal steady-state photocurrent (SSPC)",
+          "steady-state photocarrier grating (SSPG)",
+          "numerical simulations"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:29+00:00",
+        "wall_s": 12.186,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7622,
+            "prompt_tokens": 1071,
+            "output_tokens": 365,
+            "thoughts_tokens": 0,
+            "total_tokens": 1436
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1909.03838v2": [
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:34+00:00",
+        "wall_s": 11.835,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.8798,
+            "prompt_tokens": 1084,
+            "output_tokens": 400,
+            "thoughts_tokens": 0,
+            "total_tokens": 1484
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "perovskite solar cells",
+          "PEDOT:PSS",
+          "hole transporting layer",
+          "inorganic hole extraction layers",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:45+00:00",
+        "wall_s": 11.81,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.7136,
+            "prompt_tokens": 1084,
+            "output_tokens": 393,
+            "thoughts_tokens": 0,
+            "total_tokens": 1477
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 4,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "Hybrid perovskites",
+          "Perovskite solar cells",
+          "PEDOT:PSS",
+          "Inorganic hole extraction layers (HEL)",
+          "NiO nanoparticle thin films",
+          "CH3NH3PbI3",
+          "CH3NH3PbI2.9Cl0.1"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:57+00:00",
+        "wall_s": 11.631,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3486,
+            "prompt_tokens": 1084,
+            "output_tokens": 385,
+            "thoughts_tokens": 0,
+            "total_tokens": 1469
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1709.01787v2": [
+      {
+        "status": "ok",
+        "TRL": 6,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions",
+          "germanium",
+          "III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic solar cells",
+          "hybrid perovskites"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:37+00:00",
+        "wall_s": 12.121,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2277,
+            "prompt_tokens": 878,
+            "output_tokens": 280,
+            "thoughts_tokens": 0,
+            "total_tokens": 1158
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 5,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions",
+          "organic-based photovoltaics",
+          "hybrid perovskites"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:49+00:00",
+        "wall_s": 12.141,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3576,
+            "prompt_tokens": 878,
+            "output_tokens": 252,
+            "thoughts_tokens": 0,
+            "total_tokens": 1130
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": 6,
+        "trl_applicable": true,
+        "trl_not_applicable_reason": null,
+        "technologies": [
+          "inorganic photovoltaics",
+          "single crystalline silicon",
+          "triple junctions",
+          "germanium",
+          "III-V alloys",
+          "organic-based photovoltaics",
+          "all-organic photovoltaics",
+          "hybrid perovskites"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:44:01+00:00",
+        "wall_s": 11.905,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.2787,
+            "prompt_tokens": 878,
+            "output_tokens": 329,
+            "thoughts_tokens": 0,
+            "total_tokens": 1207
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2503.09748v1": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "Intelligent Tutoring Systems",
+          "Robot Tutoring Systems",
+          "artificial intelligence",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:41+00:00",
+        "wall_s": 12.277,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 2.0406,
+            "prompt_tokens": 977,
+            "output_tokens": 287,
+            "thoughts_tokens": 0,
+            "total_tokens": 1264
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "Intelligent Tutoring Systems (ITS)",
+          "Robot Tutoring Systems (RTS)",
+          "artificial intelligence (AI)",
+          "Bayesian Knowledge Tracing",
+          "Large Language Models"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:43:54+00:00",
+        "wall_s": 23.043,
+        "attempts": 2,
+        "calls": [
+          {
+            "outcome": "error",
+            "latency_s": 0.1163,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thoughts_tokens": 0,
+            "total_tokens": 0
+          },
+          {
+            "outcome": "ok",
+            "latency_s": 1.087,
+            "prompt_tokens": 977,
+            "output_tokens": 303,
+            "thoughts_tokens": 0,
+            "total_tokens": 1280
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/1302.7081v1": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "artificial intelligence",
+          "intelligent tutoring systems",
+          "cognitive tutors",
+          "model-tracing technology",
+          "Knowledge Based Tutoring Systems",
+          "Bayesian Networks"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:44:09+00:00",
+        "wall_s": 11.518,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 0.8607,
+            "prompt_tokens": 844,
+            "output_tokens": 240,
+            "thoughts_tokens": 0,
+            "total_tokens": 1084
+          }
+        ]
+      }
+    ],
+    "http://arxiv.org/abs/2005.05024v1": [
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "neural network based data processing",
+          "intelligent tutoring software agents",
+          "online tutoring agents",
+          "extended reality environments",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:44:13+00:00",
+        "wall_s": 12.328,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.6073,
+            "prompt_tokens": 918,
+            "output_tokens": 286,
+            "thoughts_tokens": 0,
+            "total_tokens": 1204
+          }
+        ]
+      },
+      {
+        "status": "ok",
+        "TRL": null,
+        "trl_applicable": false,
+        "trl_not_applicable_reason": "literature review",
+        "technologies": [
+          "neural network",
+          "intelligent tutoring software agents",
+          "intelligent dialogue systems",
+          "Intelligent Tutoring System",
+          "extended reality environments"
+        ],
+        "error": null,
+        "analysis_model": "gemini-3.5-flash-lite",
+        "started_at": "2026-12-15T03:44:25+00:00",
+        "wall_s": 11.722,
+        "attempts": 1,
+        "calls": [
+          {
+            "outcome": "ok",
+            "latency_s": 1.3299,
+            "prompt_tokens": 918,
+            "output_tokens": 275,
+            "thoughts_tokens": 0,
+            "total_tokens": 1193
+          }
+        ]
+      }
+    ]
+  }
+}
